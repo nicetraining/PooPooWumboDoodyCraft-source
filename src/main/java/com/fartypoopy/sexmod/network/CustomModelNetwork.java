@@ -130,23 +130,29 @@ public final class CustomModelNetwork {
                 return;
             }
             CompanionEntity girl = findGirl(player.server, payload.girl());
-            if (girl == null) {
-                return;
-            }
-            // original fw$a: valid girl-specific values go on the target first; an NPC then takes the code, while for a
-            // player form the code (and valid values) are stored for the sender's own current form, never another's
-            if (!payload.values().isEmpty() && girl.girlSpecificValid(payload.values())) {
-                girl.applyGirlSpecific(payload.values());
-            }
-            if (!girl.isPlayerForm()) {
-                girl.setModelCode(payload.code());
-                return;
-            }
-            CompanionEntity own = com.fartypoopy.sexmod.entity.PlayerForms.formOf(player);
-            if (own != null) {
-                com.fartypoopy.sexmod.entity.PlayerForms.storeLook(own, payload.code(), payload.values());
+            if (girl != null) {
+                applyFromWand(player, girl, payload.code(), payload.values());
             }
         });
+    }
+
+    /**
+     * Original fw$a: valid girl-specific values go on the target first; an NPC then takes the code, while for a player form
+     * the code (and valid values) are stored for the sender's own current form, never another's.
+     */
+    public static void applyFromWand(ServerPlayer player, CompanionEntity girl, String code, List<Integer> values) {
+        if (!values.isEmpty() && girl.girlSpecificValid(values)) {
+            girl.applyGirlSpecific(values);
+            girl.markLookEdited(); // original ff.aA: a recoloured Kobold keeps her colour instead of her tribe's
+        }
+        if (!girl.isPlayerForm()) {
+            girl.setModelCode(code);
+            return;
+        }
+        CompanionEntity own = com.fartypoopy.sexmod.entity.PlayerForms.formOf(player);
+        if (own != null) {
+            com.fartypoopy.sexmod.entity.PlayerForms.storeLook(own, code, values);
+        }
     }
 
     private static void handleVersions(Versions payload, IPayloadContext context) {

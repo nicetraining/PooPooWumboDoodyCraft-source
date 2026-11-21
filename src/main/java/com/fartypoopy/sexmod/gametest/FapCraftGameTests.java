@@ -888,14 +888,19 @@ public final class FapCraftGameTests {
         bee.setHealth(bee.getMaxHealth());
         bee.fallDistance = 60.0F; // as if she was saved mid-drop and the world loaded with her still falling
         double floorTop = helper.absoluteVec(new Vec3(0.0D, 251.0D, 0.0D)).y;
+        double[] lowest = {Double.MAX_VALUE};
+        boolean[] landed = {false};
         helper.onEachTick(() -> {
-            if (bee.getY() - floorTop > 0.5D) {
-                bee.setDeltaMovement(0.0D, -1.5D, 0.0D);
+            lowest[0] = Math.min(lowest[0], bee.getY() - floorTop);
+            if (!landed[0] && bee.getY() - floorTop > 0.5D) {
+                bee.setDeltaMovement(0.0D, -1.5D, 0.0D); // pushed down until she hits the floor, then she may fly again
+            } else {
+                landed[0] = true;
             }
         });
         helper.runAfterDelay(80, () -> {
-            if (bee.getY() - floorTop > 0.5D) { // she may hover a hair above it
-                helper.fail("the bee never reached the floor (y " + bee.getY() + ")");
+            if (!landed[0]) {
+                helper.fail("the bee never reached the floor (lowest " + lowest[0] + " above it)");
                 return;
             }
             if (!bee.isAlive() || bee.getHealth() < bee.getMaxHealth()) {
@@ -1950,6 +1955,54 @@ public final class FapCraftGameTests {
                 } else {
                     helper.fail("Manglelie shot at the zombie (target " + mang.mangTargetId() + ", health " + zombie.getHealth() + ")");
                 }
+            });
+        });
+    }
+
+    /** Bug report: changes made to a Kobold with the girl wand were never kept. */
+    @GameTest(template = "empty", timeoutTicks = 120, batch = "b_koboldwand")
+    public static void girlWandChangesToATribeKoboldStick(GameTestHelper helper) {
+        var level = helper.getLevel();
+        forceArena(helper);
+        var tribe = com.fartypoopy.sexmod.tribe.TribeManager.spawnTribe(level, helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
+        var members = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(level.getServer(), tribe);
+        CompanionEntity kobold = members.get(1);
+        // other tribes' Kobolds within 30 blocks count as enemies: none of this tribe may outlive the test
+        Runnable cleanUp = () -> members.forEach(CompanionEntity::discard);
+        var colors = com.fartypoopy.sexmod.tribe.KoboldColor.values();
+        var newColor = colors[(tribe.color.ordinal() + 1) % colors.length];
+        var newEyes = colors[(kobold.eyeColor().ordinal() + 2) % colors.length];
+        java.util.List<Integer> values = new java.util.ArrayList<>(kobold.girlSpecificValues());
+        values.set(0, 40);
+        values.set(1, newColor.ordinal());
+        values.set(2, newEyes.ordinal());
+        values.set(3, (values.get(3) + 1) % 8);
+        int horn = values.get(3);
+        var player = helper.makeMockServerPlayerInLevel();
+        com.fartypoopy.sexmod.network.CustomModelNetwork.applyFromWand(player, kobold, kobold.modelCode(), values);
+        helper.runAfterDelay(60, () -> {
+            String now = kobold.bodyColor() + " eyes " + kobold.eyeColor() + " size " + kobold.koboldSize() + " horn " + kobold.koboldGene(0);
+            if (kobold.bodyColor() != newColor || kobold.eyeColor() != newEyes || Math.abs(kobold.koboldSize() - 0.1F) > 0.001F
+                    || kobold.koboldGene(0) != horn) {
+                cleanUp.run();
+                helper.fail("3 seconds after the wand: " + now + " (wanted " + newColor + " eyes " + newEyes + " size 0.1 horn " + horn + ")");
+                return;
+            }
+            CompoundTag saved = new CompoundTag();
+            kobold.saveWithoutId(saved);
+            CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.KOBOLD).create(level);
+            loaded.load(saved);
+            loaded.moveTo(kobold.position());
+            kobold.discard();
+            level.addFreshEntity(loaded);
+            helper.runAfterDelay(40, () -> {
+                cleanUp.run();
+                loaded.discard();
+                if (loaded.bodyColor() != newColor || loaded.eyeColor() != newEyes || loaded.koboldGene(0) != horn) {
+                    helper.fail("after a save and reload: " + loaded.bodyColor() + " eyes " + loaded.eyeColor() + " horn " + loaded.koboldGene(0));
+                    return;
+                }
+                helper.succeed();
             });
         });
     }

@@ -804,6 +804,17 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         return true;
     }
 
+    /** Set when the girl wand changed her look (original ff.aA, "editedColorManually"). */
+    private boolean lookEdited;
+
+    public void markLookEdited() {
+        this.lookEdited = true;
+    }
+
+    public boolean lookEdited() {
+        return this.lookEdited;
+    }
+
     /** Original ff.a(List) / e3.a(List): write the per-girl values back (a goblin keeps her crown field). */
     public void applyGirlSpecific(List<Integer> values) {
         if (this.kind == CompanionKind.KOBOLD && values.size() >= 11) {
@@ -4924,6 +4935,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
         if (this.kind == CompanionKind.KOBOLD) {
             tag.putFloat("body_size", this.koboldSize());
+            tag.putBoolean("editedColorManually", this.lookEdited); // original ff key
             tag.putString("name", this.koboldName());
             tag.putString("bodyColor", this.bodyColor().name());
             tag.putString("eyeColor", this.eyeColor().name());
@@ -4976,6 +4988,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (tag.contains("body_size", Tag.TAG_ANY_NUMERIC)) {
                 this.setKoboldSize(tag.getFloat("body_size"));
             }
+            this.lookEdited = tag.getBoolean("editedColorManually");
             if (tag.contains("name", Tag.TAG_STRING) && !tag.getString("name").isEmpty()) {
                 this.setKoboldName(tag.getString("name"));
             }

@@ -200,8 +200,8 @@ public final class KoboldBehavior {
     }
 
     private void bookkeeping(ServerLevel level, TribeData data, Tribe tribe) {
-        // body colour follows the tribe colour
-        if (this.k.bodyColor() != tribe.color) {
+        // body colour follows the tribe colour, unless she was recoloured with the girl wand (original ff.aA)
+        if (!this.k.lookEdited() && this.k.bodyColor() != tribe.color) {
             this.k.setBodyColor(tribe.color);
         }
         if (this.k.isOwnedKobold() && tribe.master == null) {

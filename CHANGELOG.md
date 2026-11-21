@@ -2,6 +2,10 @@
 
 Newest first. The download is on [nicetraining.github.io](https://nicetraining.github.io/) (changelog page: [nicetraining.github.io/changelog.html](https://nicetraining.github.io/changelog.html)). Join the [Discord](https://discord.gg/za6UejgY4y) for news and help.
 
+## In testing (not in the download yet)
+
+- Kobolds recoloured with the girl wand keep their new colour: the tribe colour no longer paints over it every tick (the original's "edited color manually" flag, now saved with the Kobold again).
+
 ## 2026-11-17: v1.1.2
 
 - Luna spawns with an iron sword, a bow and a fishing rod, like in the original (she had an iron axe instead of the sword).
