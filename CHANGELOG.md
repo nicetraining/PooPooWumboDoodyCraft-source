@@ -2,7 +2,7 @@
 
 Newest first. The download is on [nicetraining.github.io](https://nicetraining.github.io/) (changelog page: [nicetraining.github.io/changelog.html](https://nicetraining.github.io/changelog.html)). Join the [Discord](https://discord.gg/za6UejgY4y) for news and help.
 
-## In testing (not in the download yet)
+## 2026-11-21: v1.1.3
 
 - Kobolds recoloured with the girl wand keep their new colour: the tribe colour no longer paints over it every tick (the original's "edited color manually" flag, now saved with the Kobold again).
 
