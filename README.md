@@ -1,3 +1,4 @@
 # Test builds (not public)
 
-No test build right now: v1.1.1 is on the website.
+`NeoJenny-neoforge-1.21-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21** (not 1.21.1). Needs NeoForge 21.0.167 or
+newer for 1.21; GeckoLib 4.5.8 is bundled. Built from branch `port/1.21`. Not on the website yet.
