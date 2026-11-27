@@ -20,17 +20,17 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
         super(new GeoModel<>() {
             @Override
             public ResourceLocation getModelResource(AlliesLampItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/allie/lamp.geo.json");
+                return new ResourceLocation("sexmod", "geo/allie/lamp.geo.json");
             }
 
             @Override
             public ResourceLocation getTextureResource(AlliesLampItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
+                return new ResourceLocation("sexmod", "textures/entity/allie/lamp.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(AlliesLampItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/allie/lamp.animation.json");
+                return new ResourceLocation("sexmod", "animations/allie/lamp.animation.json");
             }
         });
     }
@@ -38,7 +38,8 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     @Override
     public void renderRecursively(PoseStack poseStack, AlliesLampItem animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
         String name = bone.getName();
         if (name.equals("leftArm") || name.equals("rightArm")) {
             Minecraft minecraft = Minecraft.getInstance();
@@ -52,6 +53,6 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
             buffer = bufferSource.getBuffer(renderType);
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
+                packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
     }
 }

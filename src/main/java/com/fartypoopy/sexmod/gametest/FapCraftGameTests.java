@@ -53,7 +53,7 @@ public final class FapCraftGameTests {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path);
+        return new ResourceLocation(FapCraft.MOD_ID, path);
     }
 
     private static void requireAll(GameTestHelper helper, String what, Registry<?> registry, List<String> paths) {
@@ -106,13 +106,21 @@ public final class FapCraftGameTests {
                             String expression = value.getAsString().toLowerCase(java.util.Locale.ROOT);
                             expression = expression.replace("query.anim_time", "0"); // queries are client-only too
                             for (String name : FapCraft.ANIMATION_VARIABLES) {
-                                expression = expression.replaceAll("(?<![a-z_.])" + name + "(?![a-z_0-9])", "0");
+                                // the variables exactly as the client has them (registered by name, read as 0 here)
+                                software.bernie.geckolib.loading.math.MathParser.setVariable(name, () -> 0.0D);
                             }
                             try {
                                 software.bernie.geckolib.loading.math.MathParser.parseJson(
                                         new com.google.gson.JsonPrimitive(expression));
                             } catch (Exception e) {
-                                bad.add(where + ": '" + value.getAsString() + "'");
+                                StringBuilder why = new StringBuilder();
+                                for (Throwable t = e; t != null; t = t.getCause()) {
+                                    why.append(" <- ").append(t);
+                                    if (t instanceof software.bernie.geckolib.util.CompoundException compound) {
+                                        why.append(compound.getLocalizedMessage());
+                                    }
+                                }
+                                bad.add(where + ": '" + value.getAsString() + "'" + why);
                             }
                         }
                     }
@@ -161,7 +169,7 @@ public final class FapCraftGameTests {
         var structures = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         var sets = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
         for (String name : new String[]{"jenny", "ellie", "bia", "luna", "goblin_lair"}) {
-            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", name);
+            var id = new net.minecraft.resources.ResourceLocation("sexmod", name);
             if (!structures.containsKey(id) || !sets.containsKey(id)) {
                 helper.fail("structure and structure set sexmod:" + name + " are loaded");
                 return;
@@ -523,7 +531,7 @@ public final class FapCraftGameTests {
         var server = helper.getLevel().getServer();
         for (String table : List.of("simple_dungeon", "abandoned_mineshaft", "woodland_mansion", "desert_pyramid")) {
             var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/" + table));
+                    new net.minecraft.resources.ResourceLocation("chests/" + table));
             var loot = server.reloadableRegistries().getLootTable(key);
             boolean found = false;
             for (String name : List.of("main", "pool1", "pool2", "pool3")) {
@@ -1321,7 +1329,8 @@ public final class FapCraftGameTests {
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
         galath.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 5.5)));
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 11.5)), 180.0F, 0.0F);
+        Vec3 standAt = helper.absoluteVec(new Vec3(8.5, 55.0, 11.5));
+        player.moveTo(standAt.x, standAt.y, standAt.z, 180.0F, 0.0F);
         player.setGameMode(GameType.CREATIVE);
         var ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level);
         ball.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 8.5)).add(0.0D, player.getEyeHeight(), 0.0D));

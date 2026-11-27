@@ -26,7 +26,7 @@ public record TribeCommandPayload(int op, BlockPos pos, String a, String b) impl
     public static final int REQUEST = 6;
 
     public static final Type<TribeCommandPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_command"));
+            new ResourceLocation(FapCraft.MOD_ID, "tribe_command"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TribeCommandPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, TribeCommandPayload::op,
             BlockPos.STREAM_CODEC, TribeCommandPayload::pos,

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Client to server while riding Galath: a wing-flap impulse (action 0, original packet ct) or a boost (action 1). */
 public record GalathFlightPayload(int entityId, int action, float x, float y, float z) implements CustomPacketPayload {
     public static final Type<GalathFlightPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "galath_flight"));
+            new ResourceLocation(FapCraft.MOD_ID, "galath_flight"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GalathFlightPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, GalathFlightPayload::entityId,
             ByteBufCodecs.VAR_INT, GalathFlightPayload::action,

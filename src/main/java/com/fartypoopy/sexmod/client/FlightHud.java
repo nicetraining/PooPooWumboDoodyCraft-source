@@ -2,7 +2,6 @@ package com.fartypoopy.sexmod.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -11,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
  * last use; a missing charge returns 5 s after the last use or regeneration. It fades in while riding.
  */
 public final class FlightHud {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEXTURE = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/galath_flight_ui.png");
 
     private static boolean active;
@@ -62,7 +61,7 @@ public final class FlightHud {
         }
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         regenerate();
         if (!active) {
             return;

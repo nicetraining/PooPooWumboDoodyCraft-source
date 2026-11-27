@@ -2,7 +2,6 @@ package com.fartypoopy.sexmod.client;
 
 import com.google.gson.JsonObject;
 import com.fartypoopy.sexmod.FapCraft;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -13,9 +12,9 @@ import net.minecraft.util.Mth;
  * Coordinates and texture rectangles are the original's (256x256 sheets).
  */
 public final class SceneHud {
-    private static final ResourceLocation BUTTONS = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation BUTTONS = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/buttons.png");
-    private static final ResourceLocation METER = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation METER = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/hornymeter.png");
 
     private static boolean shown;
@@ -89,11 +88,11 @@ public final class SceneHud {
         }
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         if (!shown) {
             return;
         }
-        float frame = deltaTracker.getRealtimeDeltaTicks();
+        float frame = net.minecraft.client.Minecraft.getInstance().getDeltaFrameTime();
         appear = appear < 1.0F ? appear + frame / 25.0F : 1.0F;
 
         graphics.pose().pushPose();

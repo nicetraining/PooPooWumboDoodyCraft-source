@@ -34,7 +34,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             "energyballl"
     );
 
-    private static final ResourceLocation COMBINED = ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_con_mang.geo.json");
+    private static final ResourceLocation COMBINED = new ResourceLocation("sexmod", "geo/galath/galath_con_mang.geo.json");
 
     /** Original cb.a(em): the combined Galath + daughter model in the hug (HUG_MANG) and in the morning scene. */
     static boolean combinedModel(CompanionEntity entity) {
@@ -608,7 +608,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             GeoBone left = this.bone("LeftLeg");
             GeoBone right = this.bone("RightLeg");
             if (carrier != null && left != null && right != null) {
-                float partial = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+                float partial = minecraft.getFrameTime();
                 float speed = net.minecraft.util.Mth.lerp(partial, carrier.walkAnimation.speed(-1.0F), carrier.walkAnimation.speed());
                 float swing = (float) Math.toRadians(60.0D * Math.sin(carrier.walkAnimation.position()) * speed);
                 left.setRotX(swing);
@@ -832,7 +832,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             // original cb.e(): while the bra state (f_.bb) is set the bra boxes go and the nipples show; the slip also
             // goes in the licking / sitting states
             boolean braOff = GalathMeshLayer.braHidden(entity, animation, GalathMeshLayer.elapsed(entity, animation,
-                    Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
+                    Minecraft.getInstance().getFrameTime()));
             if (normalized.equals("braboobl") || normalized.equals("braboobr")) {
                 return braOff;
             }

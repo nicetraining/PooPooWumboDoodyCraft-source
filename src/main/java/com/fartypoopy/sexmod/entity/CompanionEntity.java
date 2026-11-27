@@ -4572,14 +4572,12 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         arrow.setOwner(this);
         arrow.setPos(this.getX(), this.getEyeY() - 0.1D, this.getZ());
         arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
-        var enchantments = serverLevel.registryAccess()
-                .lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
         int power = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
-                enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.POWER), bow);
+                net.minecraft.world.item.enchantment.Enchantments.POWER, bow);
         int flame = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
-                enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FLAME), bow);
+                net.minecraft.world.item.enchantment.Enchantments.FLAME, bow);
         int punch = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
-                enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PUNCH), bow);
+                net.minecraft.world.item.enchantment.Enchantments.PUNCH, bow);
         if (punch > 0) {
             arrow.getPersistentData().putInt("sexmod:punch", punch); // original setKnockbackStrength(punch)
         }
@@ -4601,9 +4599,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         ItemStack weapon = this.equipment.getItem(0);
-        var enchantments = serverLevel.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
         int level = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
-                enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE), weapon);
+                net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE, weapon);
         if (level <= 0) {
             return;
         }
@@ -4690,8 +4687,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     protected void dropCustomDeathLoot(
-            ServerLevel level,
             DamageSource damageSource,
+            int looting,
             boolean recentlyHit
     ) {
         // no super call: vanilla Mob would add random drops of the mirrored equipment slots, which the original never had

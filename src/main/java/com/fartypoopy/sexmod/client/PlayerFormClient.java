@@ -246,7 +246,7 @@ public final class PlayerFormClient {
             default -> form.kind().registryPath();
         };
         boolean nude = form.isNude() && (form.kind() == CompanionKind.JENNY || form.kind() == CompanionKind.ELLIE);
-        return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/" + folder + "/hand" + (nude ? "_nude" : "") + ".png");
+        return new ResourceLocation("sexmod", "textures/entity/" + folder + "/hand" + (nude ? "_nude" : "") + ".png");
     }
 
     /** Original b(int): Kobolds and Goblins tint the arm with their body colour. */
@@ -282,7 +282,8 @@ public final class PlayerFormClient {
         poseStack.translate(0.44F, 1.3F, 1.0F);
         poseStack.scale(2.8F, 2.8F, 2.8F); // original render scale 0.175 instead of 1/16
         arm(form.kind()).render(poseStack, event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(armTexture(form))),
-                event.getPackedLight(), OverlayTexture.NO_OVERLAY, armColour(form));
+                event.getPackedLight(), OverlayTexture.NO_OVERLAY, ColorArgs.r(armColour(form)), ColorArgs.g(armColour(form)),
+                ColorArgs.b(armColour(form)), ColorArgs.a(armColour(form)));
         poseStack.popPose();
     }
 
@@ -565,7 +566,7 @@ public final class PlayerFormClient {
                 || com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(form)) {
             return; // a carried goblin is drawn on her carrier by the entity renderer
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         var camera = event.getCamera().getPosition();
         var at = form.getPosition(partial);
         PoseStack poseStack = event.getPoseStack();

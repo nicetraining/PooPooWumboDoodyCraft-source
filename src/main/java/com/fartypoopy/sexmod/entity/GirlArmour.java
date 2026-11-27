@@ -81,9 +81,8 @@ public final class GirlArmour {
         return damage;
     }
 
-    private static int level(CompanionEntity girl, ItemStack stack, ResourceKey<Enchantment> key) {
-        var registry = girl.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        return registry.getHolder(key).map(stack::getEnchantmentLevel).orElse(0);
+    private static int level(CompanionEntity girl, ItemStack stack, Enchantment enchantment) {
+        return net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack); // 1.20.6: plain registry objects
     }
 
     /** gu's table: {armour, toughness} per slot and material; anything else counts 3 armour, 0 toughness. */

@@ -24,8 +24,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * the two hair strands (12-corner prisms from the head), the bra strings (black lines) and the paralysis stars.
  */
 public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/galath/galath.png");
-    private static final ResourceLocation STAR = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/star.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("sexmod", "textures/entity/galath/galath.png");
+    private static final ResourceLocation STAR = new ResourceLocation("sexmod", "textures/star.png");
     private static final String[] BRA = {
             "braStringMidStartR", "braStringMidMid1R", "braStringMidMid2R", "braStringMidMid3R", "braStringMidEndR",
             "braStringBackR", "braStringRightEndR", "braStringRightStartR", null,
@@ -145,7 +145,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         }
         float time = net.minecraft.client.Minecraft.getInstance().player == null ? 0.0F
                 : net.minecraft.client.Minecraft.getInstance().player.tickCount
-                + net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                + net.minecraft.client.Minecraft.getInstance().getFrameTime();
         final float halfX = 0.03F;
         final float halfY = 0.005F;
         final int segments = 12;
@@ -177,7 +177,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         int[][] quads = {{1, 2}, {0, 1}, {2, 3}, {0, 3}};
         for (int[] q : quads) {
             for (Vector3f p : new Vector3f[] {a[q[0]], a[q[1]], b[q[1]], b[q[0]]}) {
-                consumer.addVertex(pose, p.x, p.y, p.z).setColor(152, 45, 62, 255);
+                Vtx.of(consumer).addVertex(pose, p.x, p.y, p.z).setColor(152, 45, 62, 255).end();
             }
         }
     }
@@ -340,8 +340,8 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, Vector3f p, float u, float v) {
-        consumer.addVertex(pose, p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        Vtx.of(consumer).addVertex(pose, p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 1.0F, 0.0F).end();
     }
 
     private static void wings(BakedGeoModel model, MultiBufferSource bufferSource, Matrix4f pose) {
@@ -441,7 +441,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
             }
             for (int[] face : FACES) {
                 for (int index : face) {
-                    consumer.addVertex(pose, c[index].x, c[index].y, c[index].z).setColor(84, 66, 88, 255);
+                    Vtx.of(consumer).addVertex(pose, c[index].x, c[index].y, c[index].z).setColor(84, 66, 88, 255).end();
                 }
             }
         }
@@ -462,8 +462,8 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
             if (d.lengthSquared() > 0.0F) {
                 d.normalize();
             }
-            consumer.addVertex(pose, a.x, a.y, a.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z);
-            consumer.addVertex(pose, b.x, b.y, b.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z);
+            Vtx.of(consumer).addVertex(pose, a.x, a.y, a.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z).end();
+            Vtx.of(consumer).addVertex(pose, b.x, b.y, b.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z).end();
         }
     }
 
@@ -482,8 +482,8 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         Matrix4f pose = poseStack.last().pose();
         VertexConsumer ring = bufferSource.getBuffer(RenderType.debugLineStrip(2.0D));
         for (float a = 0.0F; a < Math.PI * 2.0D; a += (float) Math.toRadians(9.0D)) {
-            ring.addVertex(pose, (float) (Math.sin(a) * 0.3D), 0.0F, (float) (Math.cos(a) * 0.3D))
-                    .setColor(212, 175, 55, 255);
+            Vtx.of(ring).addVertex(pose, (float) (Math.sin(a) * 0.3D), 0.0F, (float) (Math.cos(a) * 0.3D))
+                    .setColor(212, 175, 55, 255).end();
         }
         VertexConsumer sprite = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(STAR));
         for (float a = 0.0F; a < Math.PI * 2.0D; a += (float) Math.toRadians(60.0D)) {

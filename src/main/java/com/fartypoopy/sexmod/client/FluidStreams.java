@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.fartypoopy.sexmod.FapCraft;
@@ -269,7 +268,7 @@ public final class FluidStreams {
         if (minecraft.level == null) {
             return;
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         Vec3 camera = event.getCamera().getPosition();
         Matrix4f pose = event.getPoseStack().last().pose();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -308,14 +307,12 @@ public final class FluidStreams {
         if (polygon.size() < 3) {
             return;
         }
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
         for (Vec3 at : polygon) {
-            buffer.addVertex(pose, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))
-                    .setColor(255, 255, 255, 255);
+            Vtx.of(buffer).addVertex(pose, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))
+                    .setColor(255, 255, 255, 255).end();
         }
-        MeshData mesh = buffer.build();
-        if (mesh != null) {
-            BufferUploader.drawWithShader(mesh);
-        }
+        BufferUploader.drawWithShader(buffer.end());
     }
 }

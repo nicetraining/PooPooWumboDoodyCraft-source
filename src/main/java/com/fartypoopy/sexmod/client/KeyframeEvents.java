@@ -245,7 +245,7 @@ public final class KeyframeEvents {
         if (entry.has("vanilla_sound")) {
             // original attackSound: em.a(ENTITY_PLAYER_ATTACK_STRONG) at her block corner (integer coordinates)
             net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
-                    .getOptional(net.minecraft.resources.ResourceLocation.parse(entry.get("vanilla_sound").getAsString()))
+                    .getOptional(new net.minecraft.resources.ResourceLocation(entry.get("vanilla_sound").getAsString()))
                     .ifPresent(sound -> girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), sound,
                             net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F, false));
         }
@@ -340,12 +340,12 @@ public final class KeyframeEvents {
         }
         if (path.contains(":")) {
             // A vanilla sound (the slime girl's squishes): "minecraft:entity.slime.squish".
-            SoundEvent event = SoundEvent.createVariableRangeEvent(ResourceLocation.parse(path));
+            SoundEvent event = SoundEvent.createVariableRangeEvent(new ResourceLocation(path));
             girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), event,
                     SoundSource.NEUTRAL, volume, pitch, false);
         } else if (ModSounds.find(path).isPresent()) {
             SoundEvent event = SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path));
+                    new ResourceLocation(FapCraft.MOD_ID, path));
             girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), event,
                     SoundSource.NEUTRAL, volume, pitch, false);
         } else if (REPORTED.add(path)) {

@@ -473,7 +473,7 @@ public enum CompanionScene {
         // original ce.a(em): THREESOME_SLOW / FAST / CUM draw the daughter with the combined model (c[2]) too; her own
         // model has none of the double_holding bones (body2, head3, ...), so she stood still in her idle pose
         return this == GALATH_MORNING || this == MANGLELIE_THREESOME
-                ? ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_con_mang.geo.json")
+                ? new ResourceLocation("sexmod", "geo/galath/galath_con_mang.geo.json")
                 : null;
     }
 

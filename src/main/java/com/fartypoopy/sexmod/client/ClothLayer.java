@@ -95,8 +95,8 @@ public final class ClothLayer extends GeoRenderLayer<CompanionEntity> {
         int[][] faces = {{0, 1, 2, 3}, {4, 5, 6, 7}, {1, 2, 6, 5}, {3, 7, 4, 0}, {1, 0, 4, 5}, {2, 3, 7, 6}};
         for (int[] face : faces) {
             for (int corner : face) {
-                consumer.addVertex(pose, c[corner].x, c[corner].y, c[corner].z)
-                        .setColor(COLOUR[0], COLOUR[1], COLOUR[2], 255);
+                Vtx.of(consumer).addVertex(pose, c[corner].x, c[corner].y, c[corner].z)
+                        .setColor(COLOUR[0], COLOUR[1], COLOUR[2], 255).end();
             }
         }
     }

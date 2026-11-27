@@ -90,7 +90,7 @@ final class NpcItems {
             // the renderer pulls the bow 0.015 per frame and hands it to the item model as the item in use
             girl.bowDraw += 0.015F;
             girl.renderUseItem = stack;
-            girl.renderUseRemaining = Math.round(-girl.bowDraw * 20.0F + stack.getUseDuration(girl));
+            girl.renderUseRemaining = Math.round(-girl.bowDraw * 20.0F + stack.getUseDuration());
         }
         poseStack.pushPose();
         try {

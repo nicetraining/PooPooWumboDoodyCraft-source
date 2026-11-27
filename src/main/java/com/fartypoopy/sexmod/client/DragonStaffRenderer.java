@@ -38,7 +38,7 @@ import java.util.WeakHashMap;
  * member, seen from the holder's eyes.
  */
 public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
-    private static final ResourceLocation CRYSTAL = ResourceLocation.withDefaultNamespace("textures/entity/end_crystal/end_crystal.png");
+    private static final ResourceLocation CRYSTAL = new ResourceLocation("textures/entity/end_crystal/end_crystal.png");
     private static final float SIN_45 = (float) Math.sin(Math.PI / 4.0D);
     /** Original fa.n: per stack, the holder's movement summed up every time the staff is drawn (it never decays). */
     private static final Map<ItemStack, Vector3f> TUMBLE = new WeakHashMap<>();
@@ -52,17 +52,17 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         super(new GeoModel<>() {
             @Override
             public ResourceLocation getModelResource(DragonStaffItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "geo/kobold/staff.geo.json");
+                return new ResourceLocation(FapCraft.MOD_ID, "geo/kobold/staff.geo.json");
             }
 
             @Override
             public ResourceLocation getTextureResource(DragonStaffItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/kobold/staff.png");
+                return new ResourceLocation(FapCraft.MOD_ID, "textures/entity/kobold/staff.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(DragonStaffItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "animations/kobold/staff.animation.json");
+                return new ResourceLocation(FapCraft.MOD_ID, "animations/kobold/staff.animation.json");
             }
         });
     }
@@ -99,13 +99,14 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     @Override
     public void renderRecursively(PoseStack poseStack, DragonStaffItem animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
         if (bone.getName().equals("staff") && !isReRender) {
             this.renderTop(poseStack, bone, bufferSource, packedLight, packedOverlay);
             buffer = bufferSource.getBuffer(renderType); // the crystal and wool batches may have ended the staff's
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
+                packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
     }
 
     private void renderTop(PoseStack poseStack, GeoBone bone, MultiBufferSource buffer, int light, int overlay) {
@@ -114,7 +115,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         ItemStack stack = this.currentItemStack;
         this.bake();
 
-        float partial = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = minecraft.getFrameTime();
         if (!minecraft.isPaused() && minecraft.player != null) {
             this.time = minecraft.player.tickCount + partial;
         }
@@ -183,7 +184,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         float along = 0.0F;
         for (int i = 0; i < members.size(); i++) {
             int[] member = members.get(i);
-            ItemStack wool = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(
+            ItemStack wool = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(
                     DyeColor.byId(Mth.clamp(member[3], 0, 15)).getName() + "_wool")));
             poseStack.pushPose();
             poseStack.translate(0.0D, bob, 0.0D);

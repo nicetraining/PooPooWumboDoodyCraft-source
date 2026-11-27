@@ -49,7 +49,7 @@ public final class ModSounds {
             definitions.keySet().forEach(path -> REGISTERED.put(path, SOUNDS.register(
                     path,
                     () -> SoundEvent.createVariableRangeEvent(
-                            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path)
+                            new ResourceLocation(FapCraft.MOD_ID, path)
                     )
             )));
             FapCraft.LOGGER.info("Prepared {} original sound event registrations", definitions.size());

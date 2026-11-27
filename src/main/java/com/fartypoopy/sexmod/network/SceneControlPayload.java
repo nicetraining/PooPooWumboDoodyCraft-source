@@ -22,7 +22,7 @@ public record SceneControlPayload(int entityId, int action) implements CustomPac
     public static final int FINISH = 2;
 
     public static final Type<SceneControlPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "scene_control"));
+            new ResourceLocation(FapCraft.MOD_ID, "scene_control"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SceneControlPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, SceneControlPayload::entityId,
             ByteBufCodecs.VAR_INT, SceneControlPayload::action,

@@ -33,7 +33,7 @@ public final class OriginalStructures {
 
     /** Places a template at {@code pos}; with a clip box only the part inside it (one chunk during world generation). */
     public static boolean place(ServerLevelAccessor level, String name, BlockPos pos, Rotation rotation, BoundingBox clip) {
-        var template = level.getLevel().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, name));
+        var template = level.getLevel().getStructureManager().get(new ResourceLocation(FapCraft.MOD_ID, name));
         if (template.isEmpty()) {
             return false;
         }
@@ -99,7 +99,7 @@ public final class OriginalStructures {
 
     private static List<SavedDoor> readDoors(ServerLevel level, String name) {
         List<SavedDoor> doors = new ArrayList<>();
-        var file = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "structure/" + name + ".nbt");
+        var file = new ResourceLocation(FapCraft.MOD_ID, "structures/" + name + ".nbt"); // 1.20.6: plural folder
         try (var in = level.getServer().getResourceManager().getResourceOrThrow(file).open()) {
             var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             var palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);

@@ -27,17 +27,17 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
         super(new GeoModel<>() {
             @Override
             public ResourceLocation getModelResource(GalathCoinItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_coin.geo.json");
+                return new ResourceLocation("sexmod", "geo/galath/galath_coin.geo.json");
             }
 
             @Override
             public ResourceLocation getTextureResource(GalathCoinItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/items/galath_coin/galath_coin.png");
+                return new ResourceLocation("sexmod", "textures/items/galath_coin/galath_coin.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(GalathCoinItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/galath/galath_coin.animation.json");
+                return new ResourceLocation("sexmod", "animations/galath/galath_coin.animation.json");
             }
         });
     }
@@ -45,7 +45,8 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
     @Override
     public void renderRecursively(PoseStack poseStack, GalathCoinItem animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
         if (bone.getName().equals("pentagram")) {
             Minecraft minecraft = Minecraft.getInstance();
             Player player = minecraft.player;
@@ -75,7 +76,7 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
             packedLight = LightTexture.pack(level, level);
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
+                packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
     }
 
     /** Original av.b(float): brightness 60 sin(t * 0.05) + 180. */

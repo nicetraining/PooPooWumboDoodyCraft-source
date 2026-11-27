@@ -5,7 +5,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import com.fartypoopy.sexmod.data.GalathBindingData;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -186,10 +186,10 @@ public final class CompanionEvents {
 
     /** Original ah.b: a player in a scene is immune to everything but the void while her partner is within one block. */
     @SubscribeEvent
-    public static void onIncoming(LivingIncomingDamageEvent event) {
+    public static void onIncoming(LivingAttackEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide
                 && !event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD) && !event.getSource().is(DamageTypes.GENERIC_KILL)
-                && !event.getSource().typeHolder().is(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", "succubus"))) {
+                && !event.getSource().typeHolder().is(new net.minecraft.resources.ResourceLocation("sexmod", "succubus"))) {
             // original ah.a: the succubus drain (a3) is the one thing that still hurts a player in a scene
             boolean partnered = !player.level().getEntitiesOfClass(CompanionEntity.class, player.getBoundingBox().inflate(2.0D),
                     c -> c.isInScene() && c.scenePartnerId().filter(player.getUUID()::equals).isPresent()
@@ -202,14 +202,14 @@ public final class CompanionEvents {
 
     /** Lethal damage while following leaves the girl downed at 1 HP; a downed girl takes no damage. */
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity() instanceof CompanionEntity companion) {
             if (GirlArmour.applies(companion) && !companion.level().isClientSide) {
-                event.setNewDamage(GirlArmour.apply(companion, event.getSource(), event.getNewDamage())); // original gu
+                event.setAmount(GirlArmour.apply(companion, event.getSource(), event.getAmount())); // original gu
             }
             boolean voidOrKill = event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD) || event.getSource().is(DamageTypes.GENERIC_KILL);
             if (!(companion.kind() == CompanionKind.GALATH && voidOrKill)) { // f_$a: the void (1.12 /kill) still kills her
-                event.setNewDamage(companion.adjustIncomingDamage(event.getNewDamage()));
+                event.setAmount(companion.adjustIncomingDamage(event.getAmount()));
             }
         }
     }

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Client to server: the choice made on the shoulder goblin's wheel (0 take back, 1 paizuri, 2 nelson). */
 public record GoblinWheelPayload(int entityId, int op) implements CustomPacketPayload {
     public static final Type<GoblinWheelPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "goblin_wheel"));
+            new ResourceLocation(FapCraft.MOD_ID, "goblin_wheel"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GoblinWheelPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, GoblinWheelPayload::entityId,
             ByteBufCodecs.VAR_INT, GoblinWheelPayload::op,

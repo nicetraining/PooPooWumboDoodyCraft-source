@@ -61,7 +61,7 @@ public final class SkirtLayer extends GeoRenderLayer<CompanionEntity> {
     private static void quad(VertexConsumer consumer, Matrix4f pose, int[] colour, Vector3f a, Vector3f b, Vector3f c,
                              Vector3f d) {
         for (Vector3f point : new Vector3f[] {a, b, c, d}) {
-            consumer.addVertex(pose, point.x, point.y, point.z).setColor(colour[0], colour[1], colour[2], 255);
+            Vtx.of(consumer).addVertex(pose, point.x, point.y, point.z).setColor(colour[0], colour[1], colour[2], 255).end();
         }
     }
 }

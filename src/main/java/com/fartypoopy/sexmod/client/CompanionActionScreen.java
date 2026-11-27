@@ -26,7 +26,7 @@ import java.util.List;
  */
 public final class CompanionActionScreen extends Screen {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
+            new ResourceLocation(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
 
     private static final String[] FIXED_ACTIONS = {"followme", "stopfollowme", "gohome", "setnewhome", "equipment"};
     private static final int[] ICON_U = {64, 80, 47, 32, 96};

@@ -22,8 +22,8 @@ import net.minecraft.world.entity.monster.Slime;
  */
 public class FriendlySlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath("sexmod", "friendly_slime"), "main");
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/slime/slime.png");
+            new ResourceLocation("sexmod", "friendly_slime"), "main");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/slime/slime.png");
 
     public FriendlySlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel<>(context.bakeLayer(LAYER)), 0.25F);

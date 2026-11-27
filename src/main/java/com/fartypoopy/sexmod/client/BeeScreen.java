@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** The tamed bee's own screen (original ch): follow / stop following, go home, set home, and her chest. */
 public final class BeeScreen extends Screen {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
+            new ResourceLocation(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
 
     private final CompanionEntity bee;
     private boolean following;

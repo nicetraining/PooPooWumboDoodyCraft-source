@@ -22,17 +22,17 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
         super(new GeoModel<>() {
             @Override
             public ResourceLocation getModelResource(KoboldEggItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/kobold/koboldegg.geo.json");
+                return new ResourceLocation("sexmod", "geo/kobold/koboldegg.geo.json");
             }
 
             @Override
             public ResourceLocation getTextureResource(KoboldEggItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/kobold/koboldegg.png");
+                return new ResourceLocation("sexmod", "textures/entity/kobold/koboldegg.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(KoboldEggItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/kobold/egg.animation.json");
+                return new ResourceLocation("sexmod", "animations/kobold/egg.animation.json");
             }
         });
     }
@@ -40,15 +40,16 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
     @Override
     public void renderRecursively(PoseStack poseStack, KoboldEggItem animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
-        int alpha = colour & 0xFF000000;
+                                  float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
+        int alphaBits = colour & 0xFF000000;
         if (bone.getName().equals("shell")) {
-            colour = alpha | 0xDFCE9B;
+            colour = alphaBits | 0xDFCE9B;
         } else if (bone.getName().equals("colorSpots")) {
             CustomData data = this.currentItemStack == null ? null : this.currentItemStack.get(DataComponents.CUSTOM_DATA);
-            colour = alpha | KoboldColor.byName(data == null ? "" : data.copyTag().getString("tribeColor")).mainRgb();
+            colour = alphaBits | KoboldColor.byName(data == null ? "" : data.copyTag().getString("tribeColor")).mainRgb();
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
+                packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
     }
 }

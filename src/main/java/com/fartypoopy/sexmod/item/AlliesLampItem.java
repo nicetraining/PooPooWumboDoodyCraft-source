@@ -26,6 +26,12 @@ import java.util.List;
  * appears two blocks in front of the player. The wish counter is the item's {@code sexmodUses}; three wishes.
  */
 public final class AlliesLampItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
+    /** NeoForge 20.6 (1.20.6): the item's GeckoLib renderer, see ClientModEvents#itemExtensions. */
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.AlliesLampRenderer::new));
+    }
+
     private static final int MAX_WISHES = 3;
     private static final int RUB_TICKS = 95;
     private static final int PARTICLES_FROM = 50;

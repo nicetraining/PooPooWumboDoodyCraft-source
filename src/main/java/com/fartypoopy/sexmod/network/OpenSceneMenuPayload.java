@@ -14,7 +14,7 @@ import java.util.List;
 /** Server to client: open the action panel with an explicit list of scenes (Bia's second menu after "Talk"). */
 public record OpenSceneMenuPayload(int entityId, List<String> scenes) implements CustomPacketPayload {
     public static final Type<OpenSceneMenuPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "open_scene_menu"));
+            new ResourceLocation(FapCraft.MOD_ID, "open_scene_menu"));
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenSceneMenuPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, OpenSceneMenuPayload::entityId,
             ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(8)), OpenSceneMenuPayload::scenes,

@@ -16,11 +16,10 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -203,8 +202,20 @@ public final class PlayerForms {
         }
         if (owner.level() != level) {
             // original fu (respawn) / dimension change: the form goes where her player is
-            form.changeDimension(new DimensionTransition(owner.serverLevel(), owner.position(), Vec3.ZERO, owner.getYRot(), 0.0F,
-                    DimensionTransition.DO_NOTHING));
+            Vec3 at = owner.position();
+            float yaw = owner.getYRot();
+            form.changeDimension(owner.serverLevel(), new net.neoforged.neoforge.common.util.ITeleporter() {
+                @Override
+                public net.minecraft.world.level.portal.PortalInfo getPortalInfo(net.minecraft.world.entity.Entity entity,
+                        ServerLevel destination, java.util.function.Function<ServerLevel, net.minecraft.world.level.portal.PortalInfo> fallback) {
+                    return new net.minecraft.world.level.portal.PortalInfo(at, Vec3.ZERO, yaw, 0.0F);
+                }
+
+                @Override
+                public boolean isVanilla() {
+                    return false;
+                }
+            });
             return;
         }
         if (form.kind() == CompanionKind.ALLIE && !form.formOwnerSeen) {
@@ -446,7 +457,7 @@ public final class PlayerForms {
 
     /** Original fu (LivingHurt / LivingDamage): Allie, Bee and Slime forms take no fall damage. */
     @SubscribeEvent
-    public static void onDamage(LivingIncomingDamageEvent event) {
+    public static void onDamage(LivingAttackEvent event) {
         if (event.getEntity() instanceof ServerPlayer player
                 && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
             CompanionEntity form = formOf(player);

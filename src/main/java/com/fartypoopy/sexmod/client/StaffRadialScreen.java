@@ -26,7 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class StaffRadialScreen extends Screen {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
+            new ResourceLocation(FapCraft.MOD_ID, "textures/gui/command.png");
 
     private float open;     // m: 0..1 pop-in over 5 ticks
     private float follow;   // k: top left
@@ -62,7 +62,7 @@ public final class StaffRadialScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        float delta = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float delta = Minecraft.getInstance().getDeltaFrameTime();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float offset = (float) (100.0D * (1.0D - easeOutBack(this.open)));
         int cx = this.width / 2;

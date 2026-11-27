@@ -33,52 +33,23 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.ENERGY_BALL.get(), EnergyBallRenderer::new);
     }
 
-    @SubscribeEvent
-    public static void registerClientItems(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private DragonStaffRenderer renderer;
+    /**
+     * The GeckoLib item renderers. NeoForge 20.6 (1.20.6) has no RegisterClientExtensionsEvent: each item hands these over in
+     * its initializeClient (client only).
+     */
+    public static net.neoforged.neoforge.client.extensions.common.IClientItemExtensions itemExtensions(
+            java.util.function.Supplier<net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer> factory) {
+        return new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer renderer;
 
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 if (this.renderer == null) {
-                    this.renderer = new DragonStaffRenderer();
+                    this.renderer = factory.get();
                 }
                 return this.renderer;
             }
-        }, com.fartypoopy.sexmod.registry.ModItems.DRAGON_STAFF.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private AlliesLampRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new AlliesLampRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.ALLIES_LAMP.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private GalathCoinRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new GalathCoinRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.GALATH_COIN.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private KoboldEggItemRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new KoboldEggItemRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.KOBOLD_EGG_ITEM.get());
+        };
     }
 
     @SubscribeEvent
@@ -91,10 +62,10 @@ public final class ClientModEvents {
         CustomModelClient.install();
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.NPC_EDITOR_WAND.get(),
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "active"), WandClient::activeProperty));
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "active"), WandClient::activeProperty));
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.LUNA_ROD.get(),
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "cast"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "cast"),
                 (stack, level, entity, seed) -> entity instanceof com.fartypoopy.sexmod.entity.CompanionEntity companion
                         && companion.fishCast() ? 1.0F : 0.0F));
     }
@@ -114,16 +85,16 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "transition"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "transition"),
                 (graphics, delta) -> { if (overlayShown()) TransitionOverlay.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "scene_hud"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "scene_hud"),
                 (graphics, delta) -> { if (overlayShown()) SceneHud.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "flight_hud"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "flight_hud"),
                 (graphics, delta) -> { if (overlayShown()) FlightHud.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "escape_hud"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "escape_hud"),
                 (graphics, delta) -> { if (overlayShown()) EscapeHud.render(graphics, delta); });
     }
 }

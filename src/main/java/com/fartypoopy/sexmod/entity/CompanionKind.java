@@ -156,7 +156,7 @@ public enum CompanionKind {
     }
 
     public ResourceLocation modelResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.modelPath);
+        return new ResourceLocation("sexmod", this.modelPath);
     }
 
     public ResourceLocation modelResource(OutfitMode outfit) {
@@ -179,15 +179,15 @@ public enum CompanionKind {
             default -> this.modelPath;
         };
 
-        return ResourceLocation.fromNamespaceAndPath("sexmod", selectedPath);
+        return new ResourceLocation("sexmod", selectedPath);
     }
 
     public ResourceLocation textureResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.texturePath);
+        return new ResourceLocation("sexmod", this.texturePath);
     }
 
     public ResourceLocation animationResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.animationPath);
+        return new ResourceLocation("sexmod", this.animationPath);
     }
 
     public RawAnimation idleAnimation() {

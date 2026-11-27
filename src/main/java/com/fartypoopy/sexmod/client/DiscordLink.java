@@ -28,6 +28,6 @@ public final class DiscordLink {
         Component text = Component.translatable("menu.sexmod.discord");
         // like the copyright line: plain text, underlined on hover; Minecraft asks before it opens the browser
         event.addListener(new PlainTextButton(4, 4, font.width(text), 10, text,
-                button -> ConfirmLinkScreen.confirmLinkNow(screen, URL, true), font));
+                button -> ConfirmLinkScreen.confirmLinkNow(screen, URL), font));
     }
 }

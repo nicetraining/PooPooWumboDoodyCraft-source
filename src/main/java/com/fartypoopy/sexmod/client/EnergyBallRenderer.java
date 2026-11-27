@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Original c4 renderer: a 0.5 x 0.5 camera facing quad that pulses between cyan (0,255,251) and magenta (255,0,236). */
 public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEXTURE = new ResourceLocation(
             FapCraft.MOD_ID, "textures/entity/galath/energy_ball.png");
     // original ag: alpha test without blending, so the ball is solid with a hard edge
     private static final RenderType TYPE = RenderType.entityCutoutNoCull(TEXTURE);
@@ -83,7 +83,7 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity> {
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int colour, float x, float y, float z, float u, float v) {
-        consumer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(15728880).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        Vtx.of(consumer).addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(15728880).setNormal(pose, 0.0F, 1.0F, 0.0F).end();
     }
 }

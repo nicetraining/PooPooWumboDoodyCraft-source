@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
  * starts 52 pixels below the top of it.
  */
 public final class CompanionInventoryScreen extends AbstractContainerScreen<CompanionInventoryMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEXTURE = new ResourceLocation(
             FapCraft.MOD_ID,
             "textures/gui/girlinventory.png"
     );

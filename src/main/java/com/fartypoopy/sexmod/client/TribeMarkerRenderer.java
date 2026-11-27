@@ -21,7 +21,7 @@ import org.joml.Matrix4f;
 /** Original gm: a textured cross-hair on every marked block, seen through walls. Beds blue, chests green, tasks red. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class TribeMarkerRenderer {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/mark.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(FapCraft.MOD_ID, "textures/mark.png");
     private static final RenderType TYPE = RenderType.textSeeThrough(TEXTURE);
 
     private TribeMarkerRenderer() {
@@ -79,9 +79,9 @@ public final class TribeMarkerRenderer {
                              int r, int g, int b) {
         int a = 255;
         int light = 0xF000F0;
-        buffer.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(0, 1).setLight(light);
-        buffer.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1).setLight(light);
-        buffer.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(1, 0).setLight(light);
-        buffer.addVertex(m, x4, y4, z4).setColor(r, g, b, a).setUv(0, 0).setLight(light);
+        Vtx.of(buffer).addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(0, 1).setLight(light).end();
+        Vtx.of(buffer).addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1).setLight(light).end();
+        Vtx.of(buffer).addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(1, 0).setLight(light).end();
+        Vtx.of(buffer).addVertex(m, x4, y4, z4).setColor(r, g, b, a).setUv(0, 0).setLight(light).end();
     }
 }

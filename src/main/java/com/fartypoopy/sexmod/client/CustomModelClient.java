@@ -98,7 +98,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         File png = new File(folder, name + ".png");
         try (InputStream in = new FileInputStream(png)) {
             NativeImage image = NativeImage.read(in);
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "custom_model/" + (textureCounter++));
+            ResourceLocation location = new ResourceLocation(FapCraft.MOD_ID, "custom_model/" + (textureCounter++));
             Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
             ResourceLocation old = TEXTURES.put(name, location);
             if (old != null) {

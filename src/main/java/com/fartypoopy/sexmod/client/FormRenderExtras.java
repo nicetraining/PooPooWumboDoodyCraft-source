@@ -39,7 +39,7 @@ final class FormRenderExtras {
     }
 
     private static final Map<CompanionKind, Table> TABLES = new EnumMap<>(CompanionKind.class);
-    private static final ResourceLocation ELYTRA = ResourceLocation.withDefaultNamespace("textures/entity/elytra.png");
+    private static final ResourceLocation ELYTRA = new ResourceLocation("textures/entity/elytra.png");
     private static ElytraModel<Player> elytraModel;
 
     private static float[] r(float angle, float x, float y, float z) {
@@ -266,8 +266,8 @@ final class FormRenderExtras {
         }
         ItemStack elytra = form.getItemBySlot(EquipmentSlot.CHEST);
         var consumer = net.minecraft.client.renderer.entity.ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(ELYTRA),
-                elytra.hasFoil());
-        elytraModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+                false, elytra.hasFoil());
+        elytraModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
         return true;
     }

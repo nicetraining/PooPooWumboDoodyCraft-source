@@ -17,7 +17,7 @@ public record CompanionActionPayload(int entityId, String action) implements Cus
     /** Pseudo action sent when the panel closes. */
     public static final String CLOSE = "__close";
     public static final Type<CompanionActionPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "companion_action"));
+            new ResourceLocation(FapCraft.MOD_ID, "companion_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CompanionActionPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, CompanionActionPayload::entityId,
             ByteBufCodecs.stringUtf8(64), CompanionActionPayload::action,

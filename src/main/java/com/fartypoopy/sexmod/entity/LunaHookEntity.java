@@ -274,7 +274,7 @@ public final class LunaHookEntity extends Projectile {
         this.waitTime = Mth.nextInt(this.random, 100, 600);
         CompanionEntity luna = this.luna();
         if (luna != null) {
-            this.waitTime -= (int) (EnchantmentHelper.getFishingTimeReduction(level, this.rod, luna) * 20.0F);
+            this.waitTime -= (int) (EnchantmentHelper.getFishingSpeedBonus(this.rod) * 5.0F * 20.0F);
         }
         this.waitTime = Math.max(this.waitTime, 1);
     }
@@ -293,6 +293,7 @@ public final class LunaHookEntity extends Projectile {
                 .withParameter(LootContextParams.ORIGIN, this.position())
                 .withParameter(LootContextParams.TOOL, this.rod)
                 .withParameter(LootContextParams.THIS_ENTITY, this)
+                .withParameter(LootContextParams.KILLER_ENTITY, luna) // 1.20.6: required for fishing loot (the fisher)
                 .withLuck(luck)
                 .create(LootContextParamSets.FISHING);
         List<ItemStack> loot = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING).getRandomItems(params);

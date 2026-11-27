@@ -19,14 +19,15 @@ public final class KoboldEggRenderer extends GeoEntityRenderer<KoboldEggEntity> 
     @Override
     public void renderRecursively(PoseStack poseStack, KoboldEggEntity egg, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
-                                  int packedLight, int packedOverlay, int colour) {
-        int alpha = colour & 0xFF000000;
+                                  int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
+        int alphaBits = colour & 0xFF000000;
         if (bone.getName().equals("shell")) {
-            colour = alpha | 0xDFCE9B;
+            colour = alphaBits | 0xDFCE9B;
         } else if (bone.getName().equals("colorSpots")) {
-            colour = alpha | com.fartypoopy.sexmod.tribe.KoboldColor.byName(egg.eggColor()).mainRgb();
+            colour = alphaBits | com.fartypoopy.sexmod.tribe.KoboldColor.byName(egg.eggColor()).mainRgb();
         }
         super.renderRecursively(poseStack, egg, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight,
-                packedOverlay, colour);
+                packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
     }
 }

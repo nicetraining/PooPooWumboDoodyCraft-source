@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class GoblinWheelScreen extends Screen {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
+            new ResourceLocation(FapCraft.MOD_ID, "textures/gui/command.png");
 
     private final CompanionEntity goblin;
     private float open;
@@ -39,7 +39,7 @@ public final class GoblinWheelScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        float delta = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float delta = Minecraft.getInstance().getDeltaFrameTime();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float scale = (float) easeOutBack(this.open);
         float offset = (1.0F - scale) * 100.0F;

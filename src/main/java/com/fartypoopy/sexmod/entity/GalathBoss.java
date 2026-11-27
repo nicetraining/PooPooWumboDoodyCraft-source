@@ -1082,7 +1082,7 @@ public final class GalathBoss {
     }
 
     private static DamageSource source(Entity context, String path, Entity attacker) {
-        ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("sexmod", path));
+        ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("sexmod", path));
         return new DamageSource(context.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key), attacker);
     }
 

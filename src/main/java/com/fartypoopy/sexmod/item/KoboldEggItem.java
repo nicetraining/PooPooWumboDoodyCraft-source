@@ -16,6 +16,12 @@ import java.util.UUID;
  * position; it hatches into a new member of the tribe written on the item.
  */
 public final class KoboldEggItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
+    /** NeoForge 20.6 (1.20.6): the item's GeckoLib renderer, see ClientModEvents#itemExtensions. */
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.KoboldEggItemRenderer::new));
+    }
+
     private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 

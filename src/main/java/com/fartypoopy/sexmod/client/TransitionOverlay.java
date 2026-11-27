@@ -1,7 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
 import com.fartypoopy.sexmod.FapCraft;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -12,9 +11,9 @@ import net.minecraft.util.Mth;
  * them slide across the screen right to left, roughly 23 ticks in all. Movement is locked while it runs.
  */
 public final class TransitionOverlay {
-    private static final ResourceLocation STRIP = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation STRIP = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/transitionscreen.png");
-    private static final ResourceLocation STRIP_MIRRORED = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation STRIP_MIRRORED = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/mirroredtransitionscreen.png");
 
     private static boolean active;
@@ -32,7 +31,7 @@ public final class TransitionOverlay {
         return active;
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         if (!active) {
             return;
         }
@@ -40,7 +39,7 @@ public final class TransitionOverlay {
         // to 69) took about 1.5 s, so 1.75 a tick. The screen is then fully covered about 20 to 28 ticks in, where the
         // scenes let the player go (their end comes 20 to 27 ticks after the black-screen keyframe). At 3 a tick
         // (the earlier guess) the wipe was over before the scene ended.
-        progress += deltaTracker.getGameTimeDeltaTicks() * 1.75D;
+        progress += net.minecraft.client.Minecraft.getInstance().getDeltaFrameTime() * 1.75D;
 
         // the original chose by the GUI scale *option*: 1 and 2 have their own layouts, Auto (0) and 3+ the plain one
         int scale = Minecraft.getInstance().options.guiScale().get();

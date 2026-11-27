@@ -316,8 +316,8 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     /** Original d_.b(T, f, f, f): a form whose player glides on an elytra lies in the flight direction like the player. */
     @Override
     protected void applyRotations(CompanionEntity entity, PoseStack poseStack, float ageInTicks, float rotationYaw,
-                                  float partialTick, float nativeScale) {
-        super.applyRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
+                                  float partialTick) {
+        super.applyRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick);
         if (!entity.isPlayerForm()) {
             return;
         }
@@ -394,8 +394,9 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int renderColor
+            float red, float green, float blue, float alpha
     ) {
+        int renderColor = ColorArgs.pack(red, green, blue, alpha);
         super.preRender(
                 poseStack,
                 entity,
@@ -405,9 +406,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 isReRender,
                 partialTick,
                 packedLight,
-                packedOverlay,
-                renderColor
-        );
+                packedOverlay, ColorArgs.r(renderColor), ColorArgs.g(renderColor), ColorArgs.b(renderColor), ColorArgs.a(renderColor));
         if (!isReRender) {
             CustomModelRender.prepare(entity, this.modelHiddenBones, this.attachByBone);
             this.attachments.clear();
@@ -436,8 +435,9 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int renderColor
+            float red, float green, float blue, float alpha
     ) {
+        int renderColor = ColorArgs.pack(red, green, blue, alpha);
         if (entity.kind() == CompanionKind.MANGLELIE
                 && entity.currentScene() == com.fartypoopy.sexmod.entity.CompanionScene.MANGLELIE_THREESOME
                 && bone.getParent() != null && bone.getParent().getParent() == null
@@ -509,7 +509,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         }
         if (bone.getName().equals("body2") && CompanionModel.combinedModel(entity)) {
             // original da: in the combined model the daughter's half (body2) is drawn with her own texture
-            renderType = RenderType.entityCutoutNoCull(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            renderType = RenderType.entityCutoutNoCull(new net.minecraft.resources.ResourceLocation(
                     "sexmod", "textures/entity/manglelie/manglelie.png"));
             buffer = bufferSource.getBuffer(renderType);
         }
@@ -533,7 +533,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                     || (animation.equals("animation.galath.corrupt_intro") && entity.galathCorruptCam)) {
                 renderType = RenderType.entityTranslucent(underBone(bone, "steve", "steve")
                         ? partnerSkin(entity).texture()
-                        : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/manglelie/manglelie.png"));
+                        : new net.minecraft.resources.ResourceLocation("sexmod", "textures/entity/manglelie/manglelie.png"));
                 buffer = bufferSource.getBuffer(renderType);
                 renderColor = 0x80000000 | (renderColor & 0xFFFFFF);
             }
@@ -649,9 +649,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                     isReRender,
                     partialTick,
                     packedLight,
-                    packedOverlay,
-                    renderColor
-            );
+                    packedOverlay, ColorArgs.r(renderColor), ColorArgs.g(renderColor), ColorArgs.b(renderColor), ColorArgs.a(renderColor));
         } finally {
             JigglePhysics.leave(softBefore);
             if (unscale) {
@@ -676,13 +674,14 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay,
-                                  int colour) {
+                                  float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
         JigglePhysics.posed(bone, poseStack.last().pose()); // before the hide check: a hidden root's children still draw
         if (this.modelHiddenBones.contains(bone.getName()) || this.hidingFormHead) {
             return;
         }
         this.shadeOn = this.shadeEntity != null && this.shadeToModel != null && LightTint.shaded(this.shadeEntity, bone);
-        super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+        super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
         this.shadeOn = false;
     }
 
@@ -696,21 +695,22 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     /** Original d_ quad loop with gx.a(this, bone, colour, normal): the light tint per quad. */
     @Override
     public void createVerticesOfQuad(software.bernie.geckolib.cache.object.GeoQuad quad, org.joml.Matrix4f poseState,
-                                     org.joml.Vector3f normal, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+                                     org.joml.Vector3f normal, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
         if (this.shadeOn) {
             colour = LightTint.tint(colour, normal, this.shadeToModel, this.shadeLight);
         }
         // original d_: GL_LIGHTING is off while the girl is drawn, so only gx's tint shades her. 1.21's entity shaders
         // light by the vertex normal; an upward (world) normal is fully lit by both level lights
         if (!JigglePhysics.displacing()) {
-            super.createVerticesOfQuad(quad, poseState, UNLIT_NORMAL, buffer, packedLight, packedOverlay, colour);
+            super.createVerticesOfQuad(quad, poseState, UNLIT_NORMAL, buffer, packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
             return;
         }
         // GeckoLib's own vertex loop, with each transformed vertex then moved by the soft-part springs
         for (software.bernie.geckolib.cache.object.GeoVertex vertex : quad.vertices()) {
             org.joml.Vector4f at = this.softVertex;
             JigglePhysics.displace(vertex.position(), poseState, at);
-            buffer.addVertex(at.x(), at.y(), at.z(), colour, vertex.texU(), vertex.texV(), packedOverlay, packedLight,
+            Vtx.full(buffer, at.x(), at.y(), at.z(), colour, vertex.texU(), vertex.texV(), packedOverlay, packedLight,
                     UNLIT_NORMAL.x(), UNLIT_NORMAL.y(), UNLIT_NORMAL.z());
         }
     }
@@ -721,8 +721,9 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     @Override
     public void postRender(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource,
                            VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           int colour) {
-        super.postRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+                           float red, float green, float blue, float alpha) {
+        int colour = ColorArgs.pack(red, green, blue, alpha);
+        super.postRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));
         if (!isReRender) {
             JigglePhysics.capture(entity, this.getGeoModel().getAnimationProcessor(), partialTick);
             for (CustomModelRender.Attachment attachment : this.attachments) {
@@ -946,7 +947,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                     image.setPixelRGBA(x, y, x < 4 ? 0xFFA5C7F5 : 0xFFA99DF5);
                 }
             }
-            propTextureLocation = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            propTextureLocation = new net.minecraft.resources.ResourceLocation(
                     com.fartypoopy.sexmod.FapCraft.MOD_ID, "dynamic/partner_prop");
             Minecraft.getInstance().getTextureManager().register(
                     propTextureLocation, new net.minecraft.client.renderer.texture.DynamicTexture(image));
@@ -1022,39 +1023,54 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         }
 
         @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
-            this.delegate.addVertex(x, y, z);
+        public VertexConsumer vertex(double x, double y, double z) {
+            this.delegate.vertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int r, int g, int b, int a) {
-            this.delegate.setColor(r, g, b, a);
+        public VertexConsumer color(int r, int g, int b, int a) {
+            this.delegate.color(r, g, b, a);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float u, float v) {
-            this.delegate.setUv(u + this.offset, v);
+        public VertexConsumer uv(float u, float v) {
+            this.delegate.uv(u + this.offset, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int u, int v) {
-            this.delegate.setUv1(u, v);
+        public VertexConsumer overlayCoords(int u, int v) {
+            this.delegate.overlayCoords(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int u, int v) {
-            this.delegate.setUv2(u, v);
+        public VertexConsumer uv2(int u, int v) {
+            this.delegate.uv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float x, float y, float z) {
-            this.delegate.setNormal(x, y, z);
+        public VertexConsumer normal(float x, float y, float z) {
+            this.delegate.normal(x, y, z);
             return this;
+        }
+
+        @Override
+        public void endVertex() {
+            this.delegate.endVertex();
+        }
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {
+            this.delegate.defaultColor(r, g, b, a);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            this.delegate.unsetDefaultColor();
         }
     }
 }

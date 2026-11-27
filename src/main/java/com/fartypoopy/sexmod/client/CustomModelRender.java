@@ -36,8 +36,8 @@ import java.util.Set;
  * from its girl bone with that bone's pose (rotation point kept), shifted back by the custom model's own root pivot.
  */
 public final class CustomModelRender {
-    public static final ResourceLocation CROSS_MODEL = ResourceLocation.fromNamespaceAndPath("sexmod", "geo/cross.geo.json");
-    public static final ResourceLocation CROSS_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/cross.png");
+    public static final ResourceLocation CROSS_MODEL = new ResourceLocation("sexmod", "geo/cross.geo.json");
+    public static final ResourceLocation CROSS_TEXTURE = new ResourceLocation("sexmod", "textures/cross.png");
     /** Singleplayer clean-up already asked for, per entity, so the request is not repeated every frame. */
     private static final Map<Integer, String> STRIPPED = new HashMap<>();
 
@@ -183,7 +183,7 @@ public final class CustomModelRender {
             for (GeoVertex vertex : quad.vertices()) {
                 Vector3f position = vertex.position();
                 Vector4f at = poseMatrix.transform(new Vector4f(position.x(), position.y(), position.z(), 1.0F));
-                buffer.addVertex(at.x(), at.y(), at.z(), colour, vertex.texU(), vertex.texV(),
+                Vtx.full(buffer, at.x(), at.y(), at.z(), colour, vertex.texU(), vertex.texV(),
                         OverlayTexture.NO_OVERLAY, packedLight, normal.x(), normal.y(), normal.z());
             }
         }

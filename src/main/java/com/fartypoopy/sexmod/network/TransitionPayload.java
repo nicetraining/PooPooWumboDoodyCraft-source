@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Server to client: play the screen wipe (the original's transition screen) and lock movement while it runs. */
 public record TransitionPayload() implements CustomPacketPayload {
     public static final Type<TransitionPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "transition"));
+            new ResourceLocation(FapCraft.MOD_ID, "transition"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TransitionPayload> CODEC =
             StreamCodec.unit(new TransitionPayload());
 

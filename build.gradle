@@ -205,3 +205,8 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// show every compile error at once (porting between Minecraft versions)
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xmaxerrs', '5000']
+}

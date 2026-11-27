@@ -22,7 +22,7 @@ public final class CampFireBlock extends Block {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!entity.fireImmune()) {
-            entity.igniteForSeconds(8.0F);
+            entity.igniteForSeconds(8);
             entity.hurt(level.damageSources().inFire(), 1.0F);
         }
     }

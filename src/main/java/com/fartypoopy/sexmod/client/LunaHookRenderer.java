@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The vanilla fish hook look (sprite + sagging line), with the line tied to Luna instead of a player. */
 public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE);
 
     public LunaHookRenderer(EntityRendererProvider.Context context) {
@@ -115,12 +115,12 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int light, float x, int y, int u, int v) {
-        consumer.addVertex(pose, x - 0.5F, y - 0.5F, 0.0F)
+        Vtx.of(consumer).addVertex(pose, x - 0.5F, y - 0.5F, 0.0F)
                 .setColor(-1)
                 .setUv((float) u, (float) v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
-                .setNormal(pose, 0.0F, 1.0F, 0.0F);
+                .setNormal(pose, 0.0F, 1.0F, 0.0F).end();
     }
 
     private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float fraction, float next) {
@@ -134,7 +134,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
         nx /= length;
         ny /= length;
         nz /= length;
-        consumer.addVertex(pose, px, py, pz).setColor(-16777216).setNormal(pose, nx, ny, nz);
+        Vtx.of(consumer).addVertex(pose, px, py, pz).setColor(-16777216).setNormal(pose, nx, ny, nz).end();
     }
 
     @Override

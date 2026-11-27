@@ -31,7 +31,7 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity> {
     }
 
     private static ResourceLocation tex(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/" + path + ".png");
+        return new ResourceLocation(FapCraft.MOD_ID, "textures/entity/pyrocinical/" + path + ".png");
     }
 
     @Override
@@ -57,7 +57,7 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity> {
         int fatAge = hit == -1 ? 0 : (int) Mth.clamp((float) (mc.player.tickCount - hit), 1.0F, (float) FAT_FRAMES);
         ResourceLocation texture;
         if (hit != -1) {
-            texture = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/fat/" + fatAge + ".png");
+            texture = new ResourceLocation(FapCraft.MOD_ID, "textures/entity/pyrocinical/fat/" + fatAge + ".png");
         } else if (near < 3.0D) {
             texture = PRAISING;
         } else if (Math.abs(entity.xo - entity.getX()) + Math.abs(entity.yo - entity.getY())
@@ -101,11 +101,11 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity> {
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f matrix,
                                float x, float y, float u, float v, float alpha, int light) {
-        consumer.addVertex(matrix, x, y, 0.0F)
+        Vtx.of(consumer).addVertex(matrix, x, y, 0.0F)
                 .setColor(1.0F, 1.0F, 1.0F, alpha)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
-                .setNormal(pose, 0.0F, 0.0F, 1.0F);
+                .setNormal(pose, 0.0F, 0.0F, 1.0F).end();
     }
 }

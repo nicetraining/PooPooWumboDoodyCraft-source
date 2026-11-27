@@ -28,6 +28,12 @@ import java.util.UUID;
  * The timers live in the player's persistent data, in ticks instead of the original's milliseconds.
  */
 public final class GalathCoinItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
+    /** NeoForge 20.6 (1.20.6): the item's GeckoLib renderer, see ClientModEvents#itemExtensions. */
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.GalathCoinRenderer::new));
+    }
+
     private static final String ACTIVATION = "sexmod:galath_coin_activation_time";
     private static final String DEACTIVATION = "sexmod:galath_coin_deactivation_time";
     private static final String DE_SUMMONING = "sexmod:galath_coin_de_summoning_animation_time";

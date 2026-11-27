@@ -46,7 +46,7 @@ import java.util.UUID;
  * the original tutorial video.
  */
 public final class WardrobeScreen extends Screen {
-    public static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/clothing_icons.png");
+    public static final ResourceLocation ICONS = new ResourceLocation("sexmod", "textures/gui/clothing_icons.png");
     private static final int ROW = 30;
     private static final int LEFT = 5;
     private static final int TEXT = 0x3A224F;

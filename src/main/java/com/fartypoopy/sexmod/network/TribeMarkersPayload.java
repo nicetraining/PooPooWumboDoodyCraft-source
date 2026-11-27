@@ -15,7 +15,7 @@ import java.util.List;
 /** Original h6 (server to client): start or stop drawing these blocks as marked (bed blue, chest green, task red). */
 public record TribeMarkersPayload(boolean add, List<BlockPos> blocks) implements CustomPacketPayload {
     public static final Type<TribeMarkersPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_markers"));
+            new ResourceLocation(FapCraft.MOD_ID, "tribe_markers"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TribeMarkersPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, TribeMarkersPayload::add,
             BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list()), TribeMarkersPayload::blocks,

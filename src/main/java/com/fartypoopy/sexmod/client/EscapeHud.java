@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionScene;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,7 +21,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class EscapeHud {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEXTURE = new ResourceLocation(
             FapCraft.MOD_ID, "textures/gui/escape_minigame_ui.png");
     private static final int SLIDE = 20;
 
@@ -129,11 +128,11 @@ public final class EscapeHud {
     }
 
     /** Original gb.a(RenderGameOverlayEvent): everything is drawn at scale 0.33 after a (485, 0) shift. */
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         if (!active) {
             return;
         }
-        float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+        float partial = partialTick;
         double t = closing ? 1.0D - easeIn((closeTicks + partial) / 20.0D) : Math.min(1.0D, easeOut((ticks + partial) / 20.0D));
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();

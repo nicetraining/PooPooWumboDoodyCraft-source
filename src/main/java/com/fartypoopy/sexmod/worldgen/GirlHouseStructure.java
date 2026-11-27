@@ -129,7 +129,7 @@ public final class GirlHouseStructure extends Structure {
     }
 
     static ResourceLocation id(String template) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, template);
+        return new ResourceLocation(FapCraft.MOD_ID, template);
     }
 
     /** The house template, placed chunk by chunk inside each chunk's box (its girl and animals come with it). */

@@ -13,7 +13,7 @@ import java.util.List;
 /** Original b3 reply: the tribe follow flag and one (x, y, z, wool colour) entry per member; empty = no tribe. */
 public record TribeUiPayload(boolean follow, List<int[]> members) implements CustomPacketPayload {
     public static final Type<TribeUiPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_ui"));
+            new ResourceLocation(FapCraft.MOD_ID, "tribe_ui"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TribeUiPayload> CODEC = StreamCodec.of(
             (buf, payload) -> {
                 buf.writeBoolean(payload.follow());

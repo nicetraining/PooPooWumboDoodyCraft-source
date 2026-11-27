@@ -14,7 +14,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -130,7 +130,7 @@ public final class ModEntities {
     }
 
     private static DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> register(CompanionKind kind) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, kind.registryPath());
+        ResourceLocation id = new ResourceLocation(FapCraft.MOD_ID, kind.registryPath());
         DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> holder = ENTITY_TYPES.register(
                 kind.registryPath(),
                 () -> EntityType.Builder.<CompanionEntity>of(
@@ -183,20 +183,20 @@ public final class ModEntities {
         ENTITY_TYPES.register(modEventBus);
     }
 
-    public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+    public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(
                 PYROCINICAL.get(),
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 com.fartypoopy.sexmod.entity.PyrocinicalEntity::checkSpawn,
-                RegisterSpawnPlacementsEvent.Operation.REPLACE
+                SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         COMPANIONS.values().forEach(holder -> event.register(
                 holder.get(),
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 CompanionEntity::checkNaturalSpawnRules,
-                RegisterSpawnPlacementsEvent.Operation.REPLACE
+                SpawnPlacementRegisterEvent.Operation.REPLACE
         ));
     }
 
