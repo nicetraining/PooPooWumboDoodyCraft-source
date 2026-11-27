@@ -444,6 +444,11 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 && !bone.getName().equals("steve") && !bone.getName().equals("body2")) {
             return; // original dh: in the threesome only the combined model's player and daughter halves are drawn
         }
+        // 1.20.6: every render type of the buffer source shares one BufferBuilder, so a bone drawn with another type (the
+        // partner's skin, a held item, a layer) ends her batch and leaves the parent's buffer writing into that type's.
+        // Each bone takes its type's buffer afresh; with the type unchanged this is the same builder.
+        VertexConsumer fresh = bufferSource.getBuffer(renderType);
+        buffer = buffer instanceof UvShift shift ? new UvShift(fresh, shift.offset) : fresh;
         if (entity.isPlayerForm() && !isReRender && this.formPass != null) {
             FormRenderExtras.elytra(entity, this.formPass, bone, poseStack, bufferSource, packedLight);
             FormRenderExtras.heldItem(entity, this.formPass, bone, poseStack, bufferSource, packedLight);
