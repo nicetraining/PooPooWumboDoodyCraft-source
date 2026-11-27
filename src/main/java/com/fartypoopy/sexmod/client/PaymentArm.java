@@ -87,7 +87,6 @@ public final class PaymentArm {
         model.rightSleeve.skipDraw = false;
     }
 
-    @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
@@ -129,6 +128,18 @@ public final class PaymentArm {
             arm.xRot = x;
             arm.yRot = y;
             arm.zRot = z;
+        }
+    }
+
+    /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        private ModBus() {
+        }
+
+        @SubscribeEvent
+        public static void addLayers(EntityRenderersEvent.AddLayers event) {
+            PaymentArm.addLayers(event);
         }
     }
 }

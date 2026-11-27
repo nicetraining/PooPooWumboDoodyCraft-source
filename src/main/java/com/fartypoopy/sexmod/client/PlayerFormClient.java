@@ -112,7 +112,7 @@ public final class PlayerFormClient {
         }
         @SuppressWarnings("unchecked")
         var model = ((GeoRenderer<CompanionEntity>) geo).getGeoModel();
-        var baked = model.getBakedModel(model.getModelResource(form, (GeoRenderer<CompanionEntity>) geo));
+        var baked = model.getBakedModel(model.getModelResource(form)); // GeckoLib 4.5 (1.21): no renderer argument yet
         GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
         if (cam == null) {
             return -1.0F;
