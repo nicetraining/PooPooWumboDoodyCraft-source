@@ -1,7 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
 import com.fartypoopy.sexmod.FapCraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -73,7 +73,7 @@ public final class AgeGateScreen extends Screen {
 
     private void confirm() {
         mark(DONT_ASK_AGAIN);
-        this.minecraft.setScreen(this.next);
+        this.minecraft.gui.setScreen(this.next);
     }
 
     private void refuse() {
@@ -82,9 +82,9 @@ public final class AgeGateScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 95, 0xFF5555);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 95, 0xFF5555);
     }
 
     @Override

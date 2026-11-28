@@ -2,7 +2,7 @@ package com.fartypoopy.sexmod.client;
 
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.Identifier;
@@ -35,7 +35,7 @@ public final class GuiEntities {
      * The old InventoryScreen.renderEntityInInventory(graphics, x, y, scale, ...): her origin at (x, y). The texture she
      * is drawn into is a box of 2 halfWidth by 2 halfHeight around that point.
      */
-    public static void draw(GuiGraphics graphics, float x, float y, int halfWidth, int halfHeight, float scale, Vector3f translation,
+    public static void draw(GuiGraphicsExtractor graphics, float x, float y, int halfWidth, int halfHeight, float scale, Vector3f translation,
                             Quaternionf pose, @Nullable Quaternionf camera, LivingEntity entity, boolean picker) {
         // InventoryScreen.renderEntityInInventory, except that a GeckoLib renderer captures through its own
         // createRenderState(entity, partialTick): its plain createRenderState() gives null
@@ -43,8 +43,8 @@ public final class GuiEntities {
         EntityRenderer<LivingEntity, EntityRenderState> renderer =
                 (EntityRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         EntityRenderState state;
-        if (renderer instanceof software.bernie.geckolib.renderer.GeoEntityRenderer<?, ?> geo) {
-            state = ((software.bernie.geckolib.renderer.GeoEntityRenderer) geo).createRenderState(entity, 1.0F);
+        if (renderer instanceof com.geckolib.renderer.GeoEntityRenderer<?, ?> geo) {
+            state = ((com.geckolib.renderer.GeoEntityRenderer) geo).createRenderState(entity, 1.0F);
         } else {
             state = renderer.createRenderState();
             renderer.extractRenderState(entity, state, 1.0F);
@@ -57,12 +57,12 @@ public final class GuiEntities {
             capturing = false;
             capturingPicker = false;
         }
-        if (state instanceof software.bernie.geckolib.renderer.base.GeoRenderState geoState) {
+        if (state instanceof com.geckolib.renderer.base.GeoRenderState geoState) {
             // GeckoLib 5.2 draws with the light it captured in the world, not the full brightness a screen hands it
-            geoState.addGeckolibData(software.bernie.geckolib.constant.DataTickets.PACKED_LIGHT,
-                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            geoState.addGeckolibData(com.geckolib.constant.DataTickets.PACKED_LIGHT,
+                    net.minecraft.util.LightCoordsUtil.FULL_BRIGHT);
         }
-        graphics.submitEntityRenderState(state, scale, translation, pose, camera, Math.round(x) - halfWidth,
+        graphics.entity(state, scale, translation, pose, camera, Math.round(x) - halfWidth,
                 Math.round(y) - halfHeight, Math.round(x) + halfWidth, Math.round(y) + halfHeight);
     }
 

@@ -4,17 +4,15 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 
 import javax.annotation.Nullable;
 
@@ -24,15 +22,14 @@ public final class ModelIconRenderer extends PictureInPictureRenderer<ModelIconR
                         @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements PictureInPictureRenderState {
     }
 
-    public ModelIconRenderer(MultiBufferSource.BufferSource buffers) {
-        super(buffers);
+    public ModelIconRenderer() {
     }
 
     /** Her model with its origin at (x, y), scale pixels per block, turned by angle; the box reaches half out each way. */
-    public static void submit(GuiGraphics graphics, BakedGeoModel model, Identifier texture, float angle, int x, int y,
+    public static void submit(net.minecraft.client.gui.GuiGraphicsExtractor graphics, BakedGeoModel model, Identifier texture, float angle, int x, int y,
                               int half, float scale) {
         ScreenRectangle scissor = graphics.peekScissorStack();
-        graphics.guiRenderState.submitPicturesInPictureState(new State(model, texture, angle, x - half, y - half, x + half, y + half,
+        graphics.submitPictureInPictureRenderState(new State(model, texture, angle, x - half, y - half, x + half, y + half,
                 scale, scissor, PictureInPictureRenderState.getBounds(x - half, y - half, x + half, y + half, scissor)));
     }
 
@@ -46,13 +43,16 @@ public final class ModelIconRenderer extends PictureInPictureRenderer<ModelIconR
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack poseStack) {
-        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+    protected void renderToTexture(State state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         // the old screen pose was scale(s, -s, s); the texture's is scale(s, s, -s)
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.angle()));
-        CustomModelRender.drawModel(poseStack, state.model(), this.bufferSource.getBuffer(RenderTypes.entityCutoutNoCull(state.texture())),
-                LightTexture.FULL_BRIGHT);
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - state.angle()));
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture()), (pose, buffer) -> {
+            PoseStack at = new PoseStack();
+            at.last().set(pose);
+            CustomModelRender.drawModel(at, state.model(), buffer, LightCoordsUtil.FULL_BRIGHT);
+        });
     }
 
     /** Her origin in the middle of the box, as submit places it (the default is the bottom edge). */

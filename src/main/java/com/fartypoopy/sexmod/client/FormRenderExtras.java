@@ -10,7 +10,6 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.ItemUseAnimation;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.util.RenderUtil;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -110,11 +109,11 @@ final class FormRenderExtras {
             switch ((int) op[0]) {
                 case 0 -> {
                     if (op[2] != 0.0F) {
-                        poseStack.mulPose(Axis.XP.rotationDegrees(op[1] * Math.signum(op[2])));
+                        poseStack.rotate(Axis.XP.rotationDegrees(op[1] * Math.signum(op[2])));
                     } else if (op[3] != 0.0F) {
-                        poseStack.mulPose(Axis.YP.rotationDegrees(op[1] * Math.signum(op[3])));
+                        poseStack.rotate(Axis.YP.rotationDegrees(op[1] * Math.signum(op[3])));
                     } else if (op[4] != 0.0F) {
-                        poseStack.mulPose(Axis.ZP.rotationDegrees(op[1] * Math.signum(op[4])));
+                        poseStack.rotate(Axis.ZP.rotationDegrees(op[1] * Math.signum(op[4])));
                     }
                 }
                 case 1 -> poseStack.translate(op[1], op[2], op[3]);
@@ -207,8 +206,8 @@ final class FormRenderExtras {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && form.formOwner().filter(minecraft.player.getUUID()::equals).isPresent()
                 && minecraft.options.getCameraType().isFirstPerson()
-                && !(minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)
-                && !(minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
+                && !(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)
+                && !(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
                 && !PlayerFormClient.drawingPickerPlayer;
     }
 
@@ -267,7 +266,7 @@ final class FormRenderExtras {
             wings = humanoid;
         }
         buffers.submitModel(elytraModel, wings, poseStack, RenderTypes.armorCutoutNoCull(ELYTRA), packedLight,
-                OverlayTexture.NO_OVERLAY, 0, null);
+                OverlayTexture.NO_OVERLAY, -1, null, 0);
         poseStack.popPose();
         return true;
     }

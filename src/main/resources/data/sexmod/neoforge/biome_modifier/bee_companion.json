@@ -4,6 +4,6 @@
     "minecraft:forest"
   ],
   "spawners": [
-    { "type": "sexmod:bee", "weight": 5, "minCount": 1, "maxCount": 1 }
+    { "type": "sexmod:bee", "weight": 5, "count": 1 }
   ]
 }

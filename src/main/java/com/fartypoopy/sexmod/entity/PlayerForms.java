@@ -282,7 +282,7 @@ public final class PlayerForms {
             form.setAction(CompanionAction.BOW);
         } else if (!bow && action == CompanionAction.BOW) {
             form.setAction(CompanionAction.NONE);
-        } else if (action == CompanionAction.NONE && owner.swinging) {
+        } else if (action == CompanionAction.NONE && owner.isSwinging()) {
             form.setAction(CompanionAction.ATTACK);
             form.attackAnimTicks = 10;
         } else if (action == CompanionAction.ATTACK && --form.attackAnimTicks <= 0) {
@@ -346,7 +346,7 @@ public final class PlayerForms {
             }
             if (best == null) {
                 if (!level.isClientSide()) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.literal("Bed is obscured"), false);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Bed is obscured"));
                 }
                 return;
             }
@@ -728,8 +728,8 @@ public final class PlayerForms {
             return;
         }
         if (formOf(nearest) != null) {
-            nearest.displayClientMessage(net.minecraft.network.chat.Component.literal("sowy no lesbo action yet uwu")
-                    .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE), false);
+            nearest.sendSystemMessage(net.minecraft.network.chat.Component.literal("sowy no lesbo action yet uwu")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
             return;
         }
         int delay = switch (form.kind()) {
@@ -824,7 +824,7 @@ public final class PlayerForms {
             return;
         }
         if (GoblinBehavior.carries(carrier.level(), carrier)) {
-            carrier.displayClientMessage(net.minecraft.network.chat.Component.literal("you are already carrying a Goblin"), true);
+            carrier.sendOverlayMessage(net.minecraft.network.chat.Component.literal("you are already carrying a Goblin"));
             return;
         }
         form.setGoblinCarrier(carrier.getUUID());
@@ -877,7 +877,7 @@ public final class PlayerForms {
                     owner.setNoGravity(false);
                     if (carrier != null) {
                         owner.setDeltaMovement(carrier.getLookAngle().scale(1.5D));
-                        owner.hurtMarked = true;
+                        owner.needsSync = true;
                     }
                 }
                 if (form.formCarryTicks >= GOBLIN_THROW_END) {

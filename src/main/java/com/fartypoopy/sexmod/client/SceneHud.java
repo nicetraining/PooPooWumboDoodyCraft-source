@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.google.gson.JsonObject;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -91,7 +91,7 @@ public final class SceneHud {
         }
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!shown) {
             return;
         }

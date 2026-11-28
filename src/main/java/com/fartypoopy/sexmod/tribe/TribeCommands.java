@@ -121,10 +121,10 @@ public final class TribeCommands {
         if (members <= beds) {
             return false;
         }
-        player.displayClientMessage(Component.literal(typo ? "sUr Tribe will only work for you, if " : "Ur Tribe will only work for you, if ")
+        player.sendSystemMessage(Component.literal(typo ? "sUr Tribe will only work for you, if " : "Ur Tribe will only work for you, if ")
                 .append(Component.literal("everyone").withStyle(ChatFormatting.RED))
-                .append(Component.literal(" of them has a bed").withStyle(ChatFormatting.WHITE)), false);
-        player.displayClientMessage(Component.literal(beds + "/" + members + " Beds").withStyle(ChatFormatting.YELLOW), false);
+                .append(Component.literal(" of them has a bed").withStyle(ChatFormatting.WHITE)));
+        player.sendSystemMessage(Component.literal(beds + "/" + members + " Beds").withStyle(ChatFormatting.YELLOW));
         return true;
     }
 
@@ -145,7 +145,7 @@ public final class TribeCommands {
         Set<BlockPos> blocks = tunnel(start, dir, level);
         for (BlockPos pos : blocks) {
             if (level.getBlockState(pos).getDestroySpeed(level, pos) < 0.0F) {
-                player.displayClientMessage(Component.literal("This area contains Bedrock and cannot be mined"), true);
+                player.sendOverlayMessage(Component.literal("This area contains Bedrock and cannot be mined"));
                 return;
             }
         }

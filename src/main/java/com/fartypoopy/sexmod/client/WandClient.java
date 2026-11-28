@@ -71,8 +71,8 @@ public final class WandClient {
         if (minecraft.player.isShiftKeyDown()) {
             return daughter;
         }
-        minecraft.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                net.minecraft.ChatFormatting.GRAY + "[sneak] + [right click] if you want to edit Manglelie instead"), true);
+        minecraft.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
+                net.minecraft.ChatFormatting.GRAY + "[sneak] + [right click] if you want to edit Manglelie instead"));
         return girl;
     }
 
@@ -84,9 +84,9 @@ public final class WandClient {
         }
         String code = girl.modelCode();
         String values = CustomModels.valuesToString(girl.girlSpecificValues());
-        minecraft.player.displayClientMessage(Component.literal(String.format("%s's model-code: %s%s$%s",
-                girl.getName().getString(), ChatFormatting.YELLOW, code, values)), false);
-        minecraft.player.displayClientMessage(Component.literal("copied to clipboard").withStyle(ChatFormatting.ITALIC), false);
+        minecraft.player.sendSystemMessage(Component.literal(String.format("%s's model-code: %s%s$%s",
+                girl.getName().getString(), ChatFormatting.YELLOW, code, values)));
+        minecraft.player.sendSystemMessage(Component.literal("copied to clipboard").withStyle(ChatFormatting.ITALIC));
         minecraft.keyboardHandler.setClipboard(String.format("%s$%s", code, values));
     }
 
@@ -98,15 +98,15 @@ public final class WandClient {
         }
         CompanionEntity form = PlayerFormClient.localForm();
         if (form == null) {
-            minecraft.player.displayClientMessage(Component.literal("you gotta turn into the girl, you want to copy the model-code off"), true);
+            minecraft.player.sendOverlayMessage(Component.literal("you gotta turn into the girl, you want to copy the model-code off"));
             return;
         }
         String code = form.modelCode();
         String values = CustomModels.valuesToString(form.girlSpecificValues());
         String kind = form.kind().name().toLowerCase(java.util.Locale.ROOT);
-        minecraft.player.displayClientMessage(Component.literal(String.format("%s's model-code: %s%s$%s",
-                Character.toUpperCase(kind.charAt(0)) + kind.substring(1), ChatFormatting.YELLOW, code, values)), false);
-        minecraft.player.displayClientMessage(Component.literal("copied to clipboard").withStyle(ChatFormatting.ITALIC), false);
+        minecraft.player.sendSystemMessage(Component.literal(String.format("%s's model-code: %s%s$%s",
+                Character.toUpperCase(kind.charAt(0)) + kind.substring(1), ChatFormatting.YELLOW, code, values)));
+        minecraft.player.sendSystemMessage(Component.literal("copied to clipboard").withStyle(ChatFormatting.ITALIC));
         minecraft.keyboardHandler.setClipboard(String.format("%s$%s", code, values));
     }
 
@@ -139,7 +139,7 @@ public final class WandClient {
             }
             CompanionEntity form = PlayerFormClient.localForm();
             if (form == null) {
-                minecraft.player.displayClientMessage(Component.literal("You have to turn into the girl you want to customize"), true);
+                minecraft.player.sendOverlayMessage(Component.literal("You have to turn into the girl you want to customize"));
             } else {
                 WardrobeScreen.open(form); // original a$b: your own form's wardrobe
             }
@@ -167,22 +167,22 @@ public final class WandClient {
         }
         String host = CustomModelClient.serverHost();
         if (host == null) {
-            minecraft.player.displayClientMessage(Component.literal("This is a multiplayer feature only").withStyle(ChatFormatting.YELLOW), false);
+            minecraft.player.sendSystemMessage(Component.literal("This is a multiplayer feature only").withStyle(ChatFormatting.YELLOW));
             return 0;
         }
         if (CustomModels.whitelisted(host)) {
-            minecraft.player.displayClientMessage(Component.literal("Server is already whitelisted :)").withStyle(ChatFormatting.GREEN), false);
+            minecraft.player.sendSystemMessage(Component.literal("Server is already whitelisted :)").withStyle(ChatFormatting.GREEN));
             return 0;
         }
         if (!confirm) {
-            minecraft.player.displayClientMessage(Component.literal("By whitelisting this server, you allow the server to send you the custom models that are used on it").withStyle(ChatFormatting.YELLOW), false);
-            minecraft.player.displayClientMessage(Component.literal("ONLY WHITELIST SERVERS, WHOSE SERVER OWNER YOU KNOW AND TRUST").withStyle(ChatFormatting.RED), false);
-            minecraft.player.displayClientMessage(Component.literal("to confirm your decision type:").withStyle(ChatFormatting.YELLOW), false);
-            minecraft.player.displayClientMessage(Component.literal("/whitelistserver confirm").withStyle(ChatFormatting.GREEN), false);
+            minecraft.player.sendSystemMessage(Component.literal("By whitelisting this server, you allow the server to send you the custom models that are used on it").withStyle(ChatFormatting.YELLOW));
+            minecraft.player.sendSystemMessage(Component.literal("ONLY WHITELIST SERVERS, WHOSE SERVER OWNER YOU KNOW AND TRUST").withStyle(ChatFormatting.RED));
+            minecraft.player.sendSystemMessage(Component.literal("to confirm your decision type:").withStyle(ChatFormatting.YELLOW));
+            minecraft.player.sendSystemMessage(Component.literal("/whitelistserver confirm").withStyle(ChatFormatting.GREEN));
             return 1;
         }
         CustomModels.whitelist(host);
-        minecraft.player.displayClientMessage(Component.literal("confirmed :)").withStyle(ChatFormatting.GREEN), false);
+        minecraft.player.sendSystemMessage(Component.literal("confirmed :)").withStyle(ChatFormatting.GREEN));
         CustomModelClient.requestServerModels();
         return 1;
     }
@@ -198,15 +198,15 @@ public final class WandClient {
         CompanionEntity girl = minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof CompanionEntity target
                 ? target : PlayerFormClient.localForm(); // original fx.a(RayTraceResult): else your own form
         if (girl == null) {
-            minecraft.player.displayClientMessage(Component.literal("You gotta transform into the girl you want to apply the model-code to"), true);
+            minecraft.player.sendOverlayMessage(Component.literal("You gotta transform into the girl you want to apply the model-code to"));
             return 0;
         }
         List<Integer> parsed = values.isEmpty() ? List.of() : CustomModels.parseValues(values);
         net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CustomModelNetwork.SetModelCode(code, girl.getUUID(), parsed));
         String kind = girl.kind().name().toLowerCase(java.util.Locale.ROOT);
-        minecraft.player.displayClientMessage(Component.literal(girl.isPlayerForm()
+        minecraft.player.sendOverlayMessage(Component.literal(girl.isPlayerForm()
                 ? "applied model code to your player-" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1)
-                : "applied model code to this " + girl.originalName()).withStyle(ChatFormatting.YELLOW), true);
+                : "applied model code to this " + girl.originalName()).withStyle(ChatFormatting.YELLOW));
         return 1;
     }
 

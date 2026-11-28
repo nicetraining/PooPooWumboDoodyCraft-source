@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 /** Original gm: a textured cross-hair on every marked block, seen through walls. Beds blue, chests green, tasks red. */
@@ -29,7 +27,7 @@ public final class TribeMarkerRenderer {
     }
 
     @SubscribeEvent
-    public static void onRender(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onRender(net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) {
         if (TribeClient.marked().isEmpty()) {
             return;
         }
@@ -43,11 +41,16 @@ public final class TribeMarkerRenderer {
             return;
         }
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack pose = new PoseStack(); // 1.21.9: no pose stack at this stage; the view turn is in the model-view matrix
-        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        VertexConsumer buffer = buffers.getBuffer(TYPE);
-        for (BlockPos pos : TribeClient.marked()) {
-            BlockState state = minecraft.level.getBlockState(pos);
+        PoseStack pose = event.getPoseStack();
+        java.util.List<BlockPos> marked = java.util.List.copyOf(TribeClient.marked());
+        java.util.List<BlockState> states = new java.util.ArrayList<>();
+        for (BlockPos pos : marked) {
+            states.add(minecraft.level.getBlockState(pos));
+        }
+        event.getSubmitNodeCollector().submitCustomGeometry(pose, TYPE, (last, buffer) -> {
+        for (int i = 0; i < marked.size(); i++) {
+            BlockPos pos = marked.get(i);
+            BlockState state = states.get(i);
             int r = 255;
             int g = 0;
             int b = 0;
@@ -58,9 +61,7 @@ public final class TribeMarkerRenderer {
                 r = 0;
                 g = 255;
             }
-            pose.pushPose();
-            pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            Matrix4f m = pose.last().pose();
+            Matrix4f m = new Matrix4f(last.pose()).translate((float) (pos.getX() - camera.x), (float) (pos.getY() - camera.y), (float) (pos.getZ() - camera.z));
             float e = 0.002F;
             // the six faces, slightly outside the block
             quad(buffer, m, -e, -e, -e, 1 + e, -e, -e, 1 + e, 1 + e, -e, -e, 1 + e, -e, r, g, b);
@@ -69,9 +70,8 @@ public final class TribeMarkerRenderer {
             quad(buffer, m, 1 + e, -e, -e, 1 + e, -e, 1 + e, 1 + e, 1 + e, 1 + e, 1 + e, 1 + e, -e, r, g, b);
             quad(buffer, m, -e, -e, -e, 1 + e, -e, -e, 1 + e, -e, 1 + e, -e, -e, 1 + e, r, g, b);
             quad(buffer, m, -e, 1 + e, -e, 1 + e, 1 + e, -e, 1 + e, 1 + e, 1 + e, -e, 1 + e, 1 + e, r, g, b);
-            pose.popPose();
         }
-        buffers.endBatch(TYPE);
+        });
     }
 
     private static void quad(VertexConsumer buffer, Matrix4f m,

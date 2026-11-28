@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -24,18 +24,18 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.animation.state.BoneSnapshot;
-import software.bernie.geckolib.cache.model.GeoBone;
-import software.bernie.geckolib.cache.model.GeoQuad;
-import software.bernie.geckolib.cache.model.GeoVertex;
-import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
-import software.bernie.geckolib.cache.model.cuboid.GeoCube;
-import software.bernie.geckolib.constant.dataticket.DataTicket;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.renderer.base.BoneSnapshots;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
-import software.bernie.geckolib.renderer.base.RenderPassInfo;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.cache.model.GeoVertex;
+import com.geckolib.cache.model.cuboid.CuboidGeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.util.RenderUtil;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -88,7 +88,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         if (state instanceof net.minecraft.client.renderer.entity.state.EntityRenderState captured && GuiEntities.inGui(captured)) {
             return; // a screen drew her: her entity has its own yaw back by now, the state keeps the screen's
         }
-        state.addGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_BODY_YAW,
+        state.addGeckolibData(com.geckolib.constant.DataTickets.ENTITY_BODY_YAW,
                 net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
     }
 
@@ -363,7 +363,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         poseStack.translate(target.x - self.x, target.y - self.y, target.z - self.z);
         if (tilt != 0.0F) {
             double yawRad = Math.toRadians(minecraft.player.getYRot());
-            poseStack.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
+            poseStack.rotate(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
                     (float) Math.cos(yawRad), 0.0F, (float) Math.sin(yawRad)));
         }
         refreshYaw(renderState, goblin, partial);
@@ -391,7 +391,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
 
     @Override
     public boolean shouldRender(CompanionEntity entity, net.minecraft.client.renderer.culling.Frustum frustum,
-                                double camX, double camY, double camZ) {
+                                double camX, double camY, double camZ, float partialTicks) {
         if (entity.goblin() != null && entity.goblinCarrier().isPresent() && Minecraft.getInstance().player != null
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson()
                 && entity.goblinCarrier().get().equals(Minecraft.getInstance().player.getUUID())) {
@@ -405,7 +405,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             // the view stayed on an empty field (tamed Galath cowgirl)
             return true;
         }
-        return super.shouldRender(entity, frustum, camX, camY, camZ);
+        return super.shouldRender(entity, frustum, camX, camY, camZ, partialTicks);
     }
 
     // ---- the render pass --------------------------------------------------------------------------------------------
@@ -538,7 +538,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         }
         float ticks = owner.getFallFlyingTicks() + partialTick;
         float amount = net.minecraft.util.Mth.clamp(ticks * ticks / 100.0F, 0.0F, 1.0F);
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(amount * (-90.0F - owner.getXRot())));
+        poseStack.rotate(com.mojang.math.Axis.XP.rotationDegrees(amount * (-90.0F - owner.getXRot())));
         net.minecraft.world.phys.Vec3 look = owner.getViewVector(partialTick);
         net.minecraft.world.phys.Vec3 motion = owner.getDeltaMovement();
         double speed = motion.x * motion.x + motion.z * motion.z;
@@ -546,7 +546,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         if (speed > 0.0D && facing > 0.0D) {
             double cos = (motion.x * look.x + motion.z * look.z) / (Math.sqrt(speed) * Math.sqrt(facing));
             double side = motion.x * look.z - motion.z * look.x;
-            poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) (Math.signum(side) * Math.acos(Math.min(1.0D, cos)))));
+            poseStack.rotate(com.mojang.math.Axis.YP.rotation((float) (Math.signum(side) * Math.acos(Math.min(1.0D, cos)))));
         }
     }
 
@@ -567,7 +567,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             frame.shadeLight = LightTint.lightInModelSpace(frame.entity, frame.partialTick);
             Matrix4f entityFrame = info.getPreRenderMatrixState();
             Matrix4f modelFrame = info.getModelRenderMatrixState();
-            net.minecraft.world.phys.Vec3 position = info.renderState().getGeckolibData(software.bernie.geckolib.constant.DataTickets.POSITION);
+            net.minecraft.world.phys.Vec3 position = info.renderState().getGeckolibData(com.geckolib.constant.DataTickets.POSITION);
             Walk walk = new Walk(frame, info, collector, toSubmitted, toSubmittedNormal, entityFrame, modelFrame, position);
             try {
                 for (GeoBone bone : info.model().topLevelBones()) {
@@ -651,11 +651,11 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             }
             if (isPartnerProp(bone)) {
                 // original d_: the skin gets two painted patches (0,0,4,3 skin tone; 4,0,3,3 pink) that this mesh samples
-                style = style.with(RenderTypes.entityCutoutNoCull(propTexture()));
+                style = style.with(RenderTypes.entityCutout(propTexture()));
             }
             if (bone.getName().equals("body2") && CompanionModel.combinedModel(entity)) {
                 // original da: in the combined model the daughter's half (body2) is drawn with her own texture
-                style = style.with(RenderTypes.entityCutoutNoCull(Identifier.fromNamespaceAndPath(
+                style = style.with(RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(
                         "sexmod", "textures/entity/manglelie/manglelie.png")));
             }
             if (entity.allieFadeStart >= 0L && entity.level() != null) {
@@ -693,7 +693,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
                 int b = (int) (255.0F * net.minecraft.util.Mth.lerp(glow, 0.44705883F, 0.35686275F));
                 int level = (int) (net.minecraft.util.Mth.lerp(glow, 120.0F, 240.0F) / 16.0F);
                 style = style.colour(0xFF000000 | (r << 16) | (g << 8) | b)
-                        .light(net.minecraft.client.renderer.LightTexture.pack(level, level));
+                        .light(net.minecraft.util.LightCoordsUtil.pack(level, level));
             }
             net.minecraft.world.entity.EquipmentSlot armourSlot = CompanionModel.armourSlot(bone.getName().toLowerCase(java.util.Locale.ROOT));
             if (armourSlot != null && (entity.kind() == CompanionKind.JENNY || entity.kind() == CompanionKind.ELLIE
@@ -792,13 +792,13 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
                 float rotY = geo.baseRotY() + (snapshot == null ? 0.0F : snapshot.getRotY());
                 float rotZ = geo.baseRotZ() + (snapshot == null ? 0.0F : snapshot.getRotZ());
                 if (rotZ != 0.0F) {
-                    poseStack.mulPose(com.mojang.math.Axis.ZP.rotation(rotZ));
+                    poseStack.rotate(com.mojang.math.Axis.ZP.rotation(rotZ));
                 }
                 if (rotY != 0.0F) {
-                    poseStack.mulPose(com.mojang.math.Axis.YP.rotation(rotY));
+                    poseStack.rotate(com.mojang.math.Axis.YP.rotation(rotY));
                 }
                 if (rotX != 0.0F) {
-                    poseStack.mulPose(com.mojang.math.Axis.XP.rotation(rotX));
+                    poseStack.rotate(com.mojang.math.Axis.XP.rotation(rotX));
                 }
                 if (snapshot != null) {
                     snapshot.scale(poseStack);
@@ -910,10 +910,10 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
     }
 
     @Override
-    protected void submitNameTag(R renderState, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    protected void submitNameDisplay(R renderState, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         CompanionEntity entity = renderState.getGeckolibData(COMPANION);
         if (entity == null) {
-            super.submitNameTag(renderState, poseStack, collector, camera);
+            super.submitNameDisplay(renderState, poseStack, collector, camera);
             return;
         }
         float partialTick = renderState.partialTick;
@@ -926,7 +926,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         } else {
             poseStack.translate(0.0F, labelOffset(entity), 0.0F);
         }
-        super.submitNameTag(renderState, poseStack, collector, camera);
+        super.submitNameDisplay(renderState, poseStack, collector, camera);
         poseStack.popPose();
     }
 

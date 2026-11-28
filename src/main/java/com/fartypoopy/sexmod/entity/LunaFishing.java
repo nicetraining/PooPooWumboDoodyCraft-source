@@ -232,7 +232,7 @@ public final class LunaFishing {
         entity.launch(this.k, this.spot, distance * 0.01D);
         level.addFreshEntity(entity);
         this.hook = entity;
-        this.k.swing(InteractionHand.MAIN_HAND);
+        this.k.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
     }
 
     private ItemStack rod() {
@@ -245,7 +245,7 @@ public final class LunaFishing {
         List<ItemStack> loot = this.hook.reel();
         level.playSound(null, this.k.getX(), this.k.getY(), this.k.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F,
                 0.4F / (this.k.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.k.swing(InteractionHand.MAIN_HAND);
+        this.k.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
         this.hookRemoveAt = level.getGameTime() + 20L;
         ItemStack caught = ItemStack.EMPTY;
         for (ItemStack stack : loot) {

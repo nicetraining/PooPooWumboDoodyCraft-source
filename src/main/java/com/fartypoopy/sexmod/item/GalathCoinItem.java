@@ -26,28 +26,28 @@ import java.util.UUID;
  * eyes at 4 s); right-clicking her with the coin starts a de-summon (animation at 1 s, removal at 3 s, done at 4 s).
  * The timers live in the player's persistent data, in ticks instead of the original's milliseconds.
  */
-public final class GalathCoinItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
+public final class GalathCoinItem extends LegacyPurposeItem implements com.geckolib.animatable.GeoItem {
     private static final String ACTIVATION = "sexmod:galath_coin_activation_time";
     private static final String DEACTIVATION = "sexmod:galath_coin_deactivation_time";
     private static final String DE_SUMMONING = "sexmod:galath_coin_de_summoning_animation_time";
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
-            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache cache =
+            com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public GalathCoinItem(Properties properties) {
         super(properties, "galath_coin", 0);
-        software.bernie.geckolib.animatable.SingletonGeoAnimatable.registerSyncedAnimatable(this);
+        com.geckolib.animatable.SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
     /** Original cc predicate: the summon animation plays once while a summon or a dismissal is running, else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>("controller", 0, state -> {
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<>("controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || !running()) {
                 state.controller().reset();
-                return software.bernie.geckolib.animation.object.PlayState.STOP;
+                return com.geckolib.animation.object.PlayState.STOP;
             }
-            return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
+            return state.setAndContinue(com.geckolib.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
         }));
     }
 
@@ -58,7 +58,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 
@@ -182,7 +182,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                     if (bindings.hasMang(player.getUUID())) {
                         com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(serverLevel, galath);
                     }
-                    if (serverLevel.random.nextFloat() < 0.1F) {
+                    if (serverLevel.getRandom().nextFloat() < 0.1F) {
                         galath.beginGalathAmbush(player);
                     }
                 }
@@ -243,12 +243,12 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
 
     /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
     @Override
-    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
-        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+    public void createGeoRenderer(java.util.function.Consumer<com.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new com.geckolib.animatable.client.GeoRenderProvider() {
             private com.fartypoopy.sexmod.client.GalathCoinRenderer renderer;
 
             @Override
-            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+            public com.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null) {
                     this.renderer = new com.fartypoopy.sexmod.client.GalathCoinRenderer();
                 }

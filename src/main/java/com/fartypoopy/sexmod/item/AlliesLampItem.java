@@ -25,7 +25,7 @@ import java.util.List;
  * The original lamp: right-click starts a 95 tick rub (HUD hidden, sparkles growing from tick 50), then Allie
  * appears two blocks in front of the player. The wish counter is the item's {@code sexmodUses}; three wishes.
  */
-public final class AlliesLampItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
+public final class AlliesLampItem extends LegacyPurposeItem implements com.geckolib.animatable.GeoItem {
     private static final int MAX_WISHES = 3;
     private static final int RUB_TICKS = 95;
     private static final int PARTICLES_FROM = 50;
@@ -35,23 +35,23 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     public static final String IN_USE_KEY = "sexmodAllieInUse";
     private static final String TICKS_KEY = "sexmodAllieInUseTicks";
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
-            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache cache =
+            com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public AlliesLampItem(Properties properties) {
         super(properties, "allies_lamp", 0);
-        software.bernie.geckolib.animatable.SingletonGeoAnimatable.registerSyncedAnimatable(this);
+        com.geckolib.animatable.SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
     /** Original ap predicate: while the player rubs the lamp it plays animation.lamp.rub (and holds its last frame), else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>("controller", 0, state -> {
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<>("controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || !rubbing()) {
                 state.controller().reset();
-                return software.bernie.geckolib.animation.object.PlayState.STOP;
+                return com.geckolib.animation.object.PlayState.STOP;
             }
-            return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
+            return state.setAndContinue(com.geckolib.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
         }));
     }
 
@@ -61,7 +61,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 
@@ -189,12 +189,12 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
     /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
     @Override
-    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
-        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+    public void createGeoRenderer(java.util.function.Consumer<com.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new com.geckolib.animatable.client.GeoRenderProvider() {
             private com.fartypoopy.sexmod.client.AlliesLampRenderer renderer;
 
             @Override
-            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+            public com.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null) {
                     this.renderer = new com.fartypoopy.sexmod.client.AlliesLampRenderer();
                 }

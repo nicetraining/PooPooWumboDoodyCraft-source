@@ -31,14 +31,14 @@ public final class GoblinWheelKey {
             return;
         }
         while (KEY.consumeClick()) {
-            if (minecraft.screen != null) {
+            if (minecraft.gui.screen() != null) {
                 continue;
             }
             for (CompanionEntity goblin : minecraft.level.getEntitiesOfClass(CompanionEntity.class,
                     minecraft.player.getBoundingBox().inflate(3.0D), e -> e.goblin() != null)) {
                 if (goblin.goblinState() == GoblinBehavior.SHOULDER
                         && goblin.goblinCarrier().filter(minecraft.player.getUUID()::equals).isPresent()) {
-                    minecraft.setScreen(new GoblinWheelScreen(goblin));
+                    minecraft.gui.setScreen(new GoblinWheelScreen(goblin));
                     break;
                 }
             }

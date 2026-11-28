@@ -8,7 +8,7 @@ import com.fartypoopy.sexmod.entity.CompanionScene;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -130,7 +130,7 @@ public final class EscapeHud {
     }
 
     /** Original gb.a(RenderGameOverlayEvent): everything is drawn at scale 0.33 after a (485, 0) shift. */
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!active) {
             return;
         }
@@ -158,7 +158,7 @@ public final class EscapeHud {
         pose.popMatrix();
     }
 
-    private static void key(GuiGraphics graphics, int x, int y, int u, boolean highlighted) {
+    private static void key(GuiGraphicsExtractor graphics, int x, int y, int u, boolean highlighted) {
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, highlighted ? 52 : 0, 52, 52, 256, 256);
     }
 }

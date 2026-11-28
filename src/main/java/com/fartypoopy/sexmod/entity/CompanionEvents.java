@@ -78,15 +78,15 @@ public final class CompanionEvents {
 
     /** Original ey: a bed next to a girl who is in a scene cannot be broken. */
     @SubscribeEvent
-    public static void onBedBreak(BlockEvent.BreakEvent event) {
+    public static void onBedBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
         if (!event.getState().is(net.minecraft.tags.BlockTags.BEDS) || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) {
             return;
         }
         var area = new net.minecraft.world.phys.AABB(event.getPos()).inflate(3.0D);
         if (!level.getEntitiesOfClass(CompanionEntity.class, area, CompanionEntity::isInScene).isEmpty()) {
             event.setCanceled(true);
-            event.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "this bed is currently used by a girl.. pls don't disturb okay? ... you are kinda mean rn"), true);
+            event.getPlayer().sendOverlayMessage(net.minecraft.network.chat.Component.literal(
+                    "this bed is currently used by a girl.. pls don't disturb okay? ... you are kinda mean rn"));
         }
     }
 
@@ -273,7 +273,7 @@ public final class CompanionEvents {
             return;
         }
         event.setSpawnCancelled(true);
-        galath.snapTo(event.getX(), event.getY(), event.getZ(), level.random.nextFloat() * 360.0F, 0.0F);
+        galath.snapTo(event.getX(), event.getY(), event.getZ(), level.getRandom().nextFloat() * 360.0F, 0.0F);
         galath.setPersistenceRequired();
         level.addFreshEntity(galath);
         GalathBindingData.get(level.getServer()).addSpawn(pos, false);

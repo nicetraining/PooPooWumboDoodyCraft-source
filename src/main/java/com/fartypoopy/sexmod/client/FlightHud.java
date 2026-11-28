@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -64,7 +64,7 @@ public final class FlightHud {
         }
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         regenerate();
         if (!active) {
             return;
@@ -101,7 +101,7 @@ public final class FlightHud {
     private static final float[] SPENT_SHIFT = {-14.25F, -15.5F, -16.875F};
     private static final float[] REGAIN_SHIFT = {37.5F, 43.0F, 45.0F};
 
-    private static void wing(GuiGraphics graphics, int index, float offset, float regainFlash, float spendAnim, int centre, int top, float alpha) {
+    private static void wing(GuiGraphicsExtractor graphics, int index, float offset, float regainFlash, float spendAnim, int centre, int top, float alpha) {
         float spent = charges >= index ? 0.0F : (charges < index - 1 ? 1.0F : spendAnim);
         float regained = charges == index ? regainFlash : 0.0F;
         float scale = 1.0F + spent * 0.075F + regained * -0.15F;

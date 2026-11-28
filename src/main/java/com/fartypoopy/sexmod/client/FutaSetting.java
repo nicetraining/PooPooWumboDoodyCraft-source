@@ -61,7 +61,7 @@ public final class FutaSetting {
     }
 
     private static void usage() {
-        Minecraft.getInstance().gui.getChat().addMessage(Component.literal(String.format("%sYou can either do %s/futa true %sor %s/futa false",
+        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(String.format("%sYou can either do %s/futa true %sor %s/futa false",
                 net.minecraft.ChatFormatting.YELLOW, net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.YELLOW,
                 net.minecraft.ChatFormatting.GRAY)));
     }

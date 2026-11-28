@@ -6,7 +6,7 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.network.TribeCommandPayload;
 import com.fartypoopy.sexmod.tribe.TribeCommands;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,7 +63,7 @@ public final class StaffRadialScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float delta = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float offset = (float) (100.0D * (1.0D - easeOutBack(this.open)));
@@ -95,7 +95,7 @@ public final class StaffRadialScreen extends Screen {
     }
 
     /** One quadrant: base tile, its icon and (when toggled on) the red overlay, scaled about the screen centre. */
-    private void quadrant(GuiGraphics graphics, int cx, int cy, float growth, float x, float y, int iconU, int iconV, int overlayU, int overlayV) {
+    private void quadrant(GuiGraphicsExtractor graphics, int cx, int cy, float growth, float x, float y, int iconU, int iconV, int overlayU, int overlayV) {
         var pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(cx, cy);
@@ -109,7 +109,7 @@ public final class StaffRadialScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // no darkened background: the world stays visible
     }
 

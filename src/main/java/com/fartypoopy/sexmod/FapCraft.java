@@ -49,12 +49,12 @@ public final class FapCraft {
     private static void registerAnimationVariables() {
         for (String name : ANIMATION_VARIABLES) {
             // easing names stay 0 (what 1.12 and GeckoLib 4.9.2 read them as); the renderers set the model variables
-            software.bernie.geckolib.loading.math.MathParser.setVariable(name, state -> 0.0D);
+            com.geckolib.loading.math.MathParser.setVariable(name, state -> 0.0D);
         }
     }
 
     public FapCraft(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, Config.SPEC);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
         if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             registerAnimationVariables();
@@ -83,7 +83,6 @@ public final class FapCraft {
         modEventBus.addListener(com.fartypoopy.sexmod.network.PlayerFormNetwork::register);
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
-        NeoForge.EVENT_BUS.addListener(ModPotions::registerBrewingRecipes);
 
         LOGGER.info("Loading FapCraft compatibility port for Minecraft 1.21.1");
     }

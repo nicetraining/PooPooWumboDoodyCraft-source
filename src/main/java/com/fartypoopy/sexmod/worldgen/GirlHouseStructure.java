@@ -66,9 +66,8 @@ public final class GirlHouseStructure extends Structure {
         int z0 = chunk.getMinBlockZ() + (16 - this.sizeZ) / 2;
         ChunkGenerator generator = context.chunkGenerator();
         // the biome first: it is cheap and rules out almost every candidate (/locate tries thousands of them)
-        var biome = context.biomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x0),
-                net.minecraft.core.QuartPos.fromBlock(generator.getSeaLevel()), net.minecraft.core.QuartPos.fromBlock(z0),
-                context.randomState().sampler());
+        var biome = context.biomeResolver().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x0),
+                net.minecraft.core.QuartPos.fromBlock(generator.getSeaLevel()), net.minecraft.core.QuartPos.fromBlock(z0));
         if (!context.validBiome().test(biome)) {
             return Optional.empty();
         }
@@ -76,9 +75,8 @@ public final class GirlHouseStructure extends Structure {
         int cz = z0 + this.sizeZ / 2;
         int max = this.top(context, cx, cz);
         // biomes are 3D: the sea level check passes under hills, so check again where she would stand
-        var surfaceBiome = context.biomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(cx),
-                net.minecraft.core.QuartPos.fromBlock(max), net.minecraft.core.QuartPos.fromBlock(cz),
-                context.randomState().sampler());
+        var surfaceBiome = context.biomeResolver().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(cx),
+                net.minecraft.core.QuartPos.fromBlock(max), net.minecraft.core.QuartPos.fromBlock(cz));
         if (!context.validBiome().test(surfaceBiome)) {
             return Optional.empty();
         }

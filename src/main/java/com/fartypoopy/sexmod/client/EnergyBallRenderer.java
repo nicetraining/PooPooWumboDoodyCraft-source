@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.EnergyBallEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -29,7 +28,7 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/entity/galath/energy_ball.png");
     // original ag: alpha test without blending, so the ball is solid with a hard edge
-    private static final RenderType TYPE = RenderTypes.entityCutoutNoCull(TEXTURE);
+    private static final RenderType TYPE = RenderTypes.entityCutout(TEXTURE);
 
     public EnergyBallRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -41,7 +40,7 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
 
     @Override
     public void submit(EntityState<EnergyBallEntity> state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.CameraRenderState camera) {
+                       net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         EnergyBallEntity ball = state.entity;
         float partialTick = state.partialTick;
         draw(ball.level().getGameTime(), partialTick, 1.0D, poseStack, collector);
@@ -65,7 +64,7 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
             back = front;
         }
         poseStack.pushPose();
-        poseStack.mulPose(EntityDraw.cameraOrientation());
+        poseStack.rotate(EntityDraw.cameraOrientation());
         poseStack.scale((float) size, (float) size, (float) size);
         collector.submitCustomGeometry(poseStack, TYPE, (pose, consumer) -> quad(consumer, pose, front, 0.0F));
         poseStack.scale(0.75F, 0.75F, 0.75F);

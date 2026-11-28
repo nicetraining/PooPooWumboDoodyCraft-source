@@ -7,7 +7,7 @@ import com.fartypoopy.sexmod.entity.PlayerForms;
 import com.fartypoopy.sexmod.network.PlayerFormNetwork;
 import com.fartypoopy.sexmod.registry.ModEntities;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -59,7 +59,7 @@ public final class FormPickerScreen extends Screen {
     }
 
     public static void open(Map<String, String> specifics) {
-        Minecraft.getInstance().setScreen(new FormPickerScreen(specifics));
+        Minecraft.getInstance().gui.setScreen(new FormPickerScreen(specifics));
     }
 
     @Override
@@ -93,12 +93,12 @@ public final class FormPickerScreen extends Screen {
 
     /** Original b5.drawScreen draws no background: the world stays sharp and undimmed. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (this.choices.isEmpty()) {
             return;
         }

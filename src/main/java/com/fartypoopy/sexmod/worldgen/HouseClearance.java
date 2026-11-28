@@ -31,22 +31,22 @@ public final class HouseClearance {
         if (!(level instanceof WorldGenRegion region)) {
             return false; // a sapling growing in a loaded world
         }
-        ChunkPos at = new ChunkPos(pos);
-        if (!region.hasChunk(at.x, at.z)) {
+        ChunkPos at = ChunkPos.containing(pos);
+        if (!region.hasChunk(at.x(), at.z())) {
             return false;
         }
         // the chunk knows which structures touch it, and in which chunks they start
-        ChunkAccess chunk = region.getChunk(at.x, at.z);
+        ChunkAccess chunk = region.getChunk(at.x(), at.z());
         for (Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> entry : chunk.getAllReferences().entrySet()) {
             if (!(entry.getKey() instanceof GirlHouseStructure)) {
                 continue;
             }
             for (long packed : entry.getValue()) {
-                ChunkPos startChunk = new ChunkPos(packed);
-                if (!region.hasChunk(startChunk.x, startChunk.z)) {
+                ChunkPos startChunk = ChunkPos.unpack(packed);
+                if (!region.hasChunk(startChunk.x(), startChunk.z())) {
                     continue;
                 }
-                StructureStart start = region.getChunk(startChunk.x, startChunk.z).getStartForStructure(entry.getKey());
+                StructureStart start = region.getChunk(startChunk.x(), startChunk.z()).getStartForStructure(entry.getKey());
                 if (start != null && start.isValid() && near(start, pos)) {
                     return true;
                 }

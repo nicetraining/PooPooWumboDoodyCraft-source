@@ -1,7 +1,7 @@
 package com.fartypoopy.sexmod.entity;
 
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.ArrayList;
 import java.util.Arrays;

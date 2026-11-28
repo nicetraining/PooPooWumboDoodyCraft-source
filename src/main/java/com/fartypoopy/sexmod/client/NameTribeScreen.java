@@ -1,7 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
 import com.fartypoopy.sexmod.network.TribeCommandPayload;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,8 +41,8 @@ public final class NameTribeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         // original: drawHoveringText("Name Tribe", w/2 - 39, h/2 - 10), a tooltip box above the field
         graphics.setTooltipForNextFrame(this.font, Component.literal("Name Tribe"), this.width / 2 - 39, this.height / 2 - 10);
     }
@@ -54,6 +54,6 @@ public final class NameTribeScreen extends Screen {
 
     /** Original g7.drawScreen draws no background: the world stays sharp and undimmed. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 }

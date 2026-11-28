@@ -8,7 +8,7 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionScene;
 import com.fartypoopy.sexmod.network.CompanionActionPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public final class CompanionActionScreen extends Screen {
 
     /** Original m.drawScreen draws no background: the world stays sharp and undimmed behind the buttons. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
@@ -136,7 +136,7 @@ public final class CompanionActionScreen extends Screen {
             this.choose(scene.serializedName());
             return;
         }
-        player.displayClientMessage(Component.translatable("message.sexmod.cannot_afford", this.companion.getDisplayName()), false);
+        player.sendSystemMessage(Component.translatable("message.sexmod.cannot_afford", this.companion.getDisplayName()));
         com.fartypoopy.sexmod.registry.ModSounds.find("girls.jenny.sadoh.sadoh1").ifPresent(sound -> {
             var pos = this.companion.blockPosition();
             player.level().playLocalSound(pos.getX(), pos.getY(), pos.getZ(), sound.get(),
@@ -153,14 +153,14 @@ public final class CompanionActionScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float step = partialTick / 5.0F;
         this.slideIn = Math.min(1.0F, this.slideIn + step);
         if (this.slideIn == 1.0F) {
             this.expand = Math.min(1.0F, this.expand + step);
         }
         this.layoutButtons(mouseX, mouseY);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         this.renderDecorations(graphics);
     }
 
@@ -197,7 +197,7 @@ public final class CompanionActionScreen extends Screen {
         }
     }
 
-    private void renderDecorations(GuiGraphics graphics) {
+    private void renderDecorations(GuiGraphicsExtractor graphics) {
         // original m.a(int, int), only for girls with the fixed buttons: her equipment slides in first, the panel
         // behind it and the button icons follow once the buttons expand
         if (this.showFixed) {
@@ -215,7 +215,7 @@ public final class CompanionActionScreen extends Screen {
             for (int index = 0; index < SHOWN_SLOTS.length; index++) {
                 ItemStack stack = this.companion.getItemBySlot(SHOWN_SLOTS[index]);
                 if (!stack.isEmpty()) {
-                    graphics.renderItem(stack, panelX + 8, SHOWN_SLOT_Y[index]);
+                    graphics.item(stack, panelX + 8, SHOWN_SLOT_Y[index]);
                 }
             }
         }
@@ -231,10 +231,10 @@ public final class CompanionActionScreen extends Screen {
                 String text = cost.getCount() + "x    ";
                 int textX = x - 12;
                 int textY = y + 4;
-                net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(
+                net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.extractTooltipBackground(
                         graphics, textX, textY, this.font.width(text), 8, null);
-                graphics.drawString(this.font, text, textX, textY, 0xFFFFFFFF);
-                graphics.renderItem(cost, x, y);
+                graphics.text(this.font, text, textX, textY, 0xFFFFFFFF);
+                graphics.item(cost, x, y);
             }
         }
     }

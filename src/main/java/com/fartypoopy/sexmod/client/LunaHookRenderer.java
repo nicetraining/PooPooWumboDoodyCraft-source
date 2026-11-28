@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.LunaHookEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -24,7 +23,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
     /** The line runs to Luna, so the hook is drawn even when its own box is off screen (1.12 ignoreFrustumCheck). */
     @Override
     public boolean shouldRender(LunaHookEntity hook, net.minecraft.client.renderer.culling.Frustum frustum,
-                                double camX, double camY, double camZ) {
+                                double camX, double camY, double camZ, float partialTicks) {
         return true;
     }
 
@@ -53,7 +52,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
      */
     @Override
     public void submit(EntityState<LunaHookEntity> state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector buffers,
-                       net.minecraft.client.renderer.state.CameraRenderState camera) {
+                       net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         int light = state.lightCoords;
         LunaHookEntity hook = state.entity;
         float partialTick = state.partialTick;
@@ -83,7 +82,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
         }
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(camera.orientation);
+        poseStack.rotate(camera.orientation);
         if (!caught.isEmpty()) {
             poseStack.pushPose();
             poseStack.scale(2.0F, 2.0F, 2.0F);

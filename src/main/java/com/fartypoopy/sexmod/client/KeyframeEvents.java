@@ -194,7 +194,7 @@ public final class KeyframeEvents {
             boolean partnerNearest = nearest != null
                     && girl.scenePartnerId().filter(nearest.getUUID()::equals).isPresent();
             if (partnerNearest && local.distanceToSqr(girl) < 40.0D * 40.0D) {
-                local.displayClientMessage(Component.translatable(entry.get("raw_chat").getAsString()), false);
+                local.sendSystemMessage(Component.translatable(entry.get("raw_chat").getAsString()));
             }
         }
         if (entry.has("chat_by_uses")) {
@@ -203,10 +203,10 @@ public final class KeyframeEvents {
             String uses = Integer.toString(girl.allieUses());
             String key = (byUses.has(uses) ? byUses.get(uses) : byUses.get("default")).getAsString();
             if (local != null && local.distanceToSqr(girl) < 40.0D * 40.0D) {
-                local.displayClientMessage(Component.literal("<")
+                local.sendSystemMessage(Component.literal("<")
                         .append(girl.getDisplayName())
                         .append("> ")
-                        .append(Component.translatable(key)), false);
+                        .append(Component.translatable(key)));
             }
         }
         if (entry.has("chat") || entry.has("text")) {
@@ -217,21 +217,21 @@ public final class KeyframeEvents {
             boolean broadcast = broadcastLine(girl, eventId, entry);
             if (minecraft.player != null && (!broadcast
                     || girl.scenePartnerId().isPresent() && minecraft.player.distanceToSqr(girl) < 40.0D * 40.0D)) {
-                minecraft.player.displayClientMessage(Component.literal("<")
+                minecraft.player.sendSystemMessage(Component.literal("<")
                         .append(girl.getDisplayName())
                         .append("> ")
                         .append(entry.has("chat")
                                 ? Component.translatable(entry.get("chat").getAsString())
-                                : Component.literal(entry.get("text").getAsString())), false);
+                                : Component.literal(entry.get("text").getAsString())));
             }
         }
         if (entry.has("player_chat")) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null && minecraft.player.distanceToSqr(girl) < 40.0D * 40.0D) {
-                minecraft.player.displayClientMessage(Component.literal("<")
+                minecraft.player.sendSystemMessage(Component.literal("<")
                         .append(minecraft.player.getDisplayName())
                         .append("> ")
-                        .append(Component.translatable(entry.get("player_chat").getAsString())), false);
+                        .append(Component.translatable(entry.get("player_chat").getAsString())));
             }
         }
         if (entry.has("every")) {

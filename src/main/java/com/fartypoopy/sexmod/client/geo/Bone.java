@@ -2,10 +2,10 @@ package com.fartypoopy.sexmod.client.geo;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
-import software.bernie.geckolib.animation.state.BoneSnapshot;
-import software.bernie.geckolib.cache.model.GeoBone;
-import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
-import software.bernie.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.cuboid.CuboidGeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;

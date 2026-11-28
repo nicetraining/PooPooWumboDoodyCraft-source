@@ -104,8 +104,7 @@ public final class FapCraftGameTests {
                                 expression = expression.replaceAll("(?<![a-z_.])" + name + "(?![a-z_0-9])", "0");
                             }
                             try {
-                                software.bernie.geckolib.loading.math.MathParser.parseJson(
-                                        new com.google.gson.JsonPrimitive(expression));
+                                com.geckolib.loading.math.MathParser.create().compileMolang(expression);
                             } catch (Exception e) {
                                 bad.add(where + ": '" + value.getAsString() + "'");
                             }
@@ -138,7 +137,7 @@ public final class FapCraftGameTests {
         BlockPos bia = origin.offset(0, 40, 0);
         com.fartypoopy.sexmod.worldgen.OriginalStructures.place(level, "bia", bia, net.minecraft.world.level.block.Rotation.NONE);
         var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                new net.minecraft.world.phys.AABB(origin.offset(-4, 0, -4).getCenter(), bia.offset(30, 30, 30).getCenter()));
+                new net.minecraft.world.phys.AABB(net.minecraft.world.phys.Vec3.atCenterOf(origin.offset(-4, 0, -4)), net.minecraft.world.phys.Vec3.atCenterOf(bia.offset(30, 30, 30))));
         // the Bia template itself holds a plank and a door lying on the floor (entities, spawned in 1.12 too)
         drops.removeIf(e -> e.getItem().is(net.minecraft.world.item.Items.BIRCH_PLANKS)
                 || e.getItem().is(net.minecraft.world.item.Items.OAK_DOOR) && e.getItem().getCount() == 2);
@@ -494,7 +493,7 @@ public final class FapCraftGameTests {
             helper.fail(net.minecraft.network.chat.Component.literal("downed at 1 HP, got " + jenny.getHealth()));
         }
         float before = jenny.getHealth();
-        jenny.invulnerableTime = 0;
+        jenny.setInvulnerableTime(0);
         jenny.hurt(jenny.damageSources().generic(), 5.0F);
         if (jenny.getHealth() != before) {
             helper.fail(net.minecraft.network.chat.Component.literal("a downed girl takes no damage"));
@@ -560,7 +559,7 @@ public final class FapCraftGameTests {
         jenny.equipment().setItem(3, new ItemStack(Items.DIAMOND_CHESTPLATE)); // her slot 3 is the chest (mirrored)
         jenny.setHealth(jenny.getMaxHealth());
         float before = jenny.getHealth();
-        jenny.invulnerableTime = 0;
+        jenny.setInvulnerableTime(0);
         boolean hit = jenny.hurtServer((net.minecraft.server.level.ServerLevel) jenny.level(), jenny.damageSources().cactus(), 5.0F); // generic bypasses armour, as in 1.12
         // gu: armour 8, toughness 3 -> 5 * (1 - max(8 / 5, 8 - 20 / 11) / 25)
         float expected = 5.0F * (1.0F - Math.max(8.0F / 5.0F, 8.0F - 20.0F / 11.0F) / 25.0F);
@@ -721,7 +720,7 @@ public final class FapCraftGameTests {
 
         net.minecraft.core.BlockPos foot = new net.minecraft.core.BlockPos(3, 1, 2);
         net.minecraft.core.BlockPos head = new net.minecraft.core.BlockPos(3, 1, 3);
-        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
         helper.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT));
@@ -768,7 +767,7 @@ public final class FapCraftGameTests {
             }
             helper.fail(net.minecraft.network.chat.Component.literal("with no bed Jenny refuses and does not walk (jenny " + origin.toShortString() + ", beds " + beds + ")"));
         }
-        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
         helper.setBlock(new net.minecraft.core.BlockPos(3, 1, 2), bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT));
@@ -1026,19 +1025,19 @@ public final class FapCraftGameTests {
      * Bug report: killed by Galath, her line played again and again. She took the dead player as her target every tick
      * (her target search let dead players through, her validity check did not), each time with her line and a new attack.
      */
-    @GameTest(template = "empty", timeoutTicks = 200, batch = "b_galathdead")
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "b_galathdead")
     public static void galathLetsGoOfAPlayerSheKilled(GameTestHelper helper) {
         forceArena(helper);
-        skyFloor(helper, 30, 318);
+        skyFloor(helper, 30, 282);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 283.0, 8.5)));
         var player = serverPlayer(helper);
-        player.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 283.0, 2.5)));
         player.getAbilities().instabuild = false;
         int[] retargets = {0};
         int[] state = {0}; // 0 waiting for her to target the player, 1 player dead
         helper.onEachTick(() -> {
-            player.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
+            player.snapTo(helper.absoluteVec(new Vec3(8.5, 283.0, 2.5)));
             if (state[0] == 0 && galath.bossTargetId() == player.getId()) {
                 state[0] = 1;
                 player.setHealth(0.0F); // dead, still in the level (the death screen)
@@ -1047,7 +1046,7 @@ public final class FapCraftGameTests {
                 retargets[0]++;
             }
         });
-        helper.runAfterDelay(160, () -> {
+        afterOwnTicks(helper, galath, 160, () -> {
             if (state[0] != 1) {
                 helper.fail(net.minecraft.network.chat.Component.literal("she never targeted the player"));
             } else if (retargets[0] > 0) {
@@ -1073,7 +1072,7 @@ public final class FapCraftGameTests {
         galath.snapTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
         galath.setMaster(player.getUUID());
         var daughter = com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, galath);
-        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         zombie.snapTo(helper.absoluteVec(new Vec3(12.5, 262.0, 4.5)));
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
@@ -1363,7 +1362,7 @@ public final class FapCraftGameTests {
                 return;
             }
             player.snapTo(galath.getX() + 2.0D, galath.getY(), galath.getZ());
-            var interaction = galath.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var interaction = galath.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, galath.position());
             if (galath.currentScene() != com.fartypoopy.sexmod.entity.CompanionScene.GALATH_WILD_CORRUPT) {
                 helper.fail(net.minecraft.network.chat.Component.literal("right-clicking her starts the corrupt scene (scene " + galath.currentScene() + ", result " + interaction + ", wild " + galath.wildBoss() + ", dist " + player.distanceToSqr(galath) + ", inScene " + galath.isInScene() + ")"));
                 return;
@@ -1420,7 +1419,8 @@ public final class FapCraftGameTests {
             var plain = com.fartypoopy.sexmod.entity.CompanionActions.actionsFor(alone, player);
             var family = com.fartypoopy.sexmod.entity.CompanionActions.actionsFor(mother, player);
             if (plain.contains(CompanionScene.GALATH_THREESOME) || !plain.contains(CompanionScene.GALATH_COWGIRL)) {
-                helper.fail(net.minecraft.network.chat.Component.literal("without a daughter her menu has cowgirl, anal, ride only: " + plain));
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal(
+                        "without a daughter her menu has cowgirl, anal, ride only: " + plain));
             }
             if (!family.contains(CompanionScene.GALATH_THREESOME) || mother.daughter() == null) {
                 throw helper.assertionException(net.minecraft.network.chat.Component.literal(
@@ -1563,9 +1563,23 @@ public final class FapCraftGameTests {
      * GameTest batches reuse grid positions and a finished batch unforces its chunks, which can leave a later test's
      * chunk loaded but not entity-ticking; a test whose entities must tick forces its own chunk.
      */
+    /**
+     * Runs the check once the entity has ticked that often: 26.1 forced arenas can start entity-ticking well after the
+     * test does, so a delay in test ticks raced her own timeline.
+     */
+    private static void afterOwnTicks(GameTestHelper helper, net.minecraft.world.entity.Entity entity, int ticks, Runnable check) {
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (!done[0] && (entity.tickCount >= ticks || entity.isRemoved())) { // a removed one ticks no more
+                done[0] = true;
+                check.run();
+            }
+        });
+    }
+
     private static void keepTicking(GameTestHelper helper, Vec3 at) {
-        net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(at));
-        helper.getLevel().setChunkForced(chunk.x, chunk.z, true); // left forced: unforcing could starve the next batch the same way
+        net.minecraft.world.level.ChunkPos chunk = net.minecraft.world.level.ChunkPos.containing(net.minecraft.core.BlockPos.containing(at));
+        helper.getLevel().setChunkForced(chunk.x(), chunk.z(), true); // left forced: unforcing could starve the next batch the same way
     }
 
     private static net.minecraft.server.level.ServerPlayer namedPlayer(GameTestHelper helper, String name) {
@@ -1685,7 +1699,7 @@ public final class FapCraftGameTests {
     }
 
     /** Original eq.c(player) / eq.d() / ea.c(): another player picks the goblin girl-player up, shoulders and throws her. */
-    @GameTest(template = "empty", timeoutTicks = 200, batch = "b_formgoblin")
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "b_formgoblin")
     public static void goblinFormIsCarriedAndThrown(GameTestHelper helper) {
         var girl = namedPlayer(helper, "form_girl_e");
         var carrier = namedPlayer(helper, "form_male_e");
@@ -1941,7 +1955,7 @@ public final class FapCraftGameTests {
             galath.yBodyRot = face;
             galath.yHeadRot = face;
             // a hostile mob in front of Galath within 15 blocks is shot
-            var zombie = EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             double yaw = Math.toRadians(galath.getYRot());
             zombie.snapTo(galath.getX() - Math.sin(yaw) * 8.0D, galath.getY(), galath.getZ() + Math.cos(yaw) * 8.0D);
             zombie.setNoAi(true);
@@ -2133,11 +2147,11 @@ public final class FapCraftGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 1000, batch = "b_tree")
+    @GameTest(template = "empty", timeoutTicks = 1800, batch = "b_tree")
     public static void koboldFellsAMarkedTree(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
-        level.setDayTime(1000L);
+        level.getServer().clockManager().setTotalTicks(level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD), 1000L);
         forceArena(helper);
         floor(helper, 7);
         var base = new net.minecraft.core.BlockPos(4, 1, 4);
@@ -2161,7 +2175,7 @@ public final class FapCraftGameTests {
             return;
         }
         tribe.tasks.add(task);
-        helper.runAfterDelay(900, () -> {
+        afterOwnTicks(helper, kobold, 900, () -> {
             boolean gone = !helper.getBlockState(base).is(net.minecraft.tags.BlockTags.LOGS); // replanted with a sapling
             int logs = 0;
             for (int i = 0; i < kobold.storage().getContainerSize(); i++) {
@@ -2173,7 +2187,7 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal("the Kobold walked to the tree, swung, felled it and finished the task (base gone=" + gone
                         + ", logs=" + logs + ", task left=" + tribe.tasks.contains(task) + ") DIAG tc=" + kobold.tickCount + " scene=" + kobold.isInScene() + " bed=" + kobold.isBedWalking() + " tid=" + kobold.tribeId() + " pos=" + kobold.position() + " st=" + kobold.koboldState()
                         + " workers=" + task.workers + " mode=" + tribe.mode + " under=" + kobold.koboldUnderAttack() + " enemies=" + tribe.enemies
-                        + " blocks=" + task.blocks.size() + " nav=" + kobold.getNavigation().isDone() + " t=" + level.getDayTime() + " chunk=" + kobold.chunkPosition()
+                        + " blocks=" + task.blocks.size() + " nav=" + kobold.getNavigation().isDone() + " t=" + level.getOverworldClockTime() + " chunk=" + kobold.chunkPosition()
                         + " base=" + helper.absolutePos(base)));
                 return;
             }
@@ -2188,7 +2202,7 @@ public final class FapCraftGameTests {
     public static void koboldMinesATunnel(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
-        level.setDayTime(1000L);
+        level.getServer().clockManager().setTotalTicks(level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD), 1000L);
         forceArena(helper);
         floor(helper, 9);
         for (int x = 3; x <= 8; x++) {
@@ -2240,7 +2254,7 @@ public final class FapCraftGameTests {
     public static void koboldFightsEnemiesOfItsTribe(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
-        level.setDayTime(1000L);
+        level.getServer().clockManager().setTotalTicks(level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD), 1000L);
         forceArena(helper);
         skyFloor(helper, 6, 210); // its own height: other tests' blocks near the ground could hold her above the cow
         var data = com.fartypoopy.sexmod.tribe.TribeData.get(level.getServer());
@@ -2250,7 +2264,7 @@ public final class FapCraftGameTests {
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
-        net.minecraft.world.entity.animal.cow.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        net.minecraft.world.entity.animal.cow.Cow cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
         cow.snapTo(helper.absoluteVec(new Vec3(4.5, 211.0, 2.5)));
         level.addFreshEntity(cow);
@@ -2300,7 +2314,7 @@ public final class FapCraftGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 500, batch = "b_goblin")
+    @GameTest(template = "empty", timeoutTicks = 900, batch = "b_goblin")
     public static void goblinIsCaughtAndThrownBack(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
@@ -2313,7 +2327,7 @@ public final class FapCraftGameTests {
         goblin.setGoblinItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3));
         level.addFreshEntity(goblin);
         goblin.goblin().setState(com.fartypoopy.sexmod.entity.GoblinBehavior.RUN);
-        helper.runAfterDelay(5, () -> {
+        afterOwnTicks(helper, goblin, 5, () -> {
             goblin.goblin().interact(player); // too far: nothing happens
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.RUN) {
                 helper.fail(net.minecraft.network.chat.Component.literal("a robber further than 3.5 blocks cannot be caught"));
@@ -2326,7 +2340,7 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal("a robber in reach is caught, state " + goblin.goblinState()));
             }
         });
-        helper.runAfterDelay(5 + 170 + 28 + 5, () -> {
+        afterOwnTicks(helper, goblin, 5 + 170 + 28 + 5, () -> {
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.CATCH_BJ_IDLE) {
                 helper.fail(net.minecraft.network.chat.Component.literal("catch -> bj -> bj idle, state " + goblin.goblinState()));
                 return;
@@ -2337,13 +2351,13 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal("take back returns the stolen item and starts the throw"));
             }
         });
-        helper.runAfterDelay(5 + 170 + 28 + 5 + 50, () -> {
+        afterOwnTicks(helper, goblin, 5 + 170 + 28 + 5 + 50, () -> {
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.THROWN
                     && goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.STAND_UP) {
                 helper.fail(net.minecraft.network.chat.Component.literal("thrown goblin, state " + goblin.goblinState()));
             }
         });
-        helper.runAfterDelay(5 + 170 + 28 + 5 + 160, () -> {
+        afterOwnTicks(helper, goblin, 5 + 170 + 28 + 5 + 160, () -> {
             if (goblin.isAlive()) {
                 helper.fail(net.minecraft.network.chat.Component.literal("an untamed robber disappears after the scene, state " + goblin.goblinState()));
                 return;
@@ -2409,7 +2423,7 @@ public final class FapCraftGameTests {
     public static void originalStructuresLoadAndPlace(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
-        var manager = level.getStructureManager();
+        var manager = level.getStructureTemplateManager();
         StringBuilder report = new StringBuilder();
         int at = 0;
         for (String name : List.of("goblin", "bia", "jenny", "ellie", "luna", "ssa")) {

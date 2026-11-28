@@ -19,10 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
-import software.bernie.geckolib.loading.json.raw.Model;
-import software.bernie.geckolib.loading.object.BakedModelFactory;
-import software.bernie.geckolib.loading.object.GeometryTree;
+import com.geckolib.cache.model.BakedGeoModel;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -111,8 +108,8 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         File geo = new File(folder, name + ".geo.json");
         try {
             JsonObject json = GsonHelper.parse(Files.readString(geo.toPath(), StandardCharsets.UTF_8));
-            Model model = software.bernie.geckolib.cache.GeckoLibResources.GSON.fromJson(json, Model.class);
-            MODELS.put(name, BakedModelFactory.getForNamespace(FapCraft.MOD_ID).constructGeoModel(GeometryTree.fromModel(model)));
+            MODELS.put(name, new com.geckolib.loading.loader.GeckoLibGsonLoader().bakeGeckoLibModelFile(
+                    Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "custom/" + name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_")), json));
         } catch (Exception exception) {
             return String.format("The geo model for the custom model '%s' at '%s' appears to be corrupted. Try replacing it.", name, geo.getPath());
         }
@@ -144,7 +141,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
             }
             ChatFormatting colour = level == CustomModels.Level.DEBUG ? ChatFormatting.DARK_GREEN
                     : level == CustomModels.Level.ERROR ? ChatFormatting.RED : ChatFormatting.WHITE;
-            player.displayClientMessage(Component.literal(message).withStyle(colour), false);
+            player.sendSystemMessage(Component.literal(message).withStyle(colour));
         });
     }
 
@@ -193,9 +190,9 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         // exist, so their presence says nothing)
         boolean complete = THIS_DOWNLOAD.merge(name, 1, Integer::sum) >= CustomModelNetwork.FileType.values().length;
         if (minecraft.player != null) {
-            minecraft.player.displayClientMessage(Component.literal(complete
+            minecraft.player.sendSystemMessage(Component.literal(complete
                     ? String.format("%sSuccessfully downloaded the custom model '%s%s%s'!", ChatFormatting.GREEN, ChatFormatting.YELLOW, name, ChatFormatting.GREEN)
-                    : String.format("%sdownloading custom model '%s%s%s' (%s/%s)...", ChatFormatting.GRAY, ChatFormatting.YELLOW, name, ChatFormatting.GRAY, received + 1, payload.total())), false);
+                    : String.format("%sdownloading custom model '%s%s%s' (%s/%s)...", ChatFormatting.GRAY, ChatFormatting.YELLOW, name, ChatFormatting.GRAY, received + 1, payload.total())));
         }
         if (++received >= payload.total()) {
             received = 0;

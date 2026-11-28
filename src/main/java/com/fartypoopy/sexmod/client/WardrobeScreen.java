@@ -13,11 +13,11 @@ import com.fartypoopy.sexmod.registry.ModEntities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -28,7 +28,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -103,15 +103,15 @@ public final class WardrobeScreen extends Screen {
     /** Original a.a(em): opens the wardrobe, unless a multiplayer server is not whitelisted. */
     public static void open(CompanionEntity girl) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof WardrobeScreen || minecraft.player == null) {
+        if (minecraft.gui.screen() instanceof WardrobeScreen || minecraft.player == null) {
             return;
         }
         if (CustomModelClient.serverHost() != null && !CustomModelClient.serverWhitelisted()) {
-            minecraft.player.displayClientMessage(Component.literal("You have to whitelist the server to use its custom models. ")
-                    .append(Component.literal("/whitelistserver").withStyle(ChatFormatting.YELLOW)), true);
+            minecraft.player.sendOverlayMessage(Component.literal("You have to whitelist the server to use its custom models. ")
+                    .append(Component.literal("/whitelistserver").withStyle(ChatFormatting.YELLOW)));
             return;
         }
-        minecraft.execute(() -> minecraft.setScreen(new WardrobeScreen(girl)));
+        minecraft.execute(() -> minecraft.gui.setScreen(new WardrobeScreen(girl)));
     }
 
     /** Original a.e() and the constructor: the rows, then the girl's current choices. */
@@ -246,8 +246,8 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         this.spin();
         int girlX = this.pctX(76.0F);
         int girlY = this.pctY(89.0F);
@@ -263,8 +263,8 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(graphics);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        this.extractTransparentBackground(graphics);
     }
 
     /** Original a.a(): auto-turn, or keep turning after a drag and slow down. */
@@ -287,7 +287,7 @@ public final class WardrobeScreen extends Screen {
         }
     }
 
-    private void renderGirl(GuiGraphics graphics, int x, int y) {
+    private void renderGirl(GuiGraphicsExtractor graphics, int x, int y) {
         CompanionEntity girl = this.preview;
         float bodyRot = girl.yBodyRot;
         float yRot = girl.getYRot();
@@ -308,7 +308,7 @@ public final class WardrobeScreen extends Screen {
         girl.yHeadRotO = headRotO;
     }
 
-    private void renderList(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderList(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int top = this.listTop() - (int) this.scroll;
         int y = top;
         for (Row row : this.rows) {
@@ -326,7 +326,7 @@ public final class WardrobeScreen extends Screen {
     }
 
     /** Original gq$a.a / b: one row. */
-    private void renderRow(GuiGraphics graphics, Row row, int y, int mouseX, int mouseY) {
+    private void renderRow(GuiGraphicsExtractor graphics, Row row, int y, int mouseX, int mouseY) {
         if (row.type == WearType.GIRL_SPECIFIC) {
             boolean slider = row.options.size() == 101;
             if (slider) {
@@ -358,8 +358,8 @@ public final class WardrobeScreen extends Screen {
         x += 30;
         int column = this.font.width(WIDTH_SAMPLE);
         String author = config == null ? "" : config.author;
-        graphics.drawString(this.font, shorten(name), x, y + 15, TEXT, false);
-        graphics.drawString(this.font, shorten(author), x + column, y + 15, TEXT, false);
+        graphics.text(this.font, shorten(name), x, y + 15, TEXT, false);
+        graphics.text(this.font, shorten(author), x + column, y + 15, TEXT, false);
         if (inside(mouseX, mouseY, x, y + 15, column, this.font.lineHeight)) {
             graphics.setTooltipForNextFrame(this.font, Component.literal(name), mouseX, mouseY);
         } else if (inside(mouseX, mouseY, x + column, y + 15, column, this.font.lineHeight)) {
@@ -372,13 +372,13 @@ public final class WardrobeScreen extends Screen {
     }
 
     /** Original gq$a.c: the left and right arrows. */
-    private void renderArrows(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
+    private void renderArrows(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICONS, x, y, 0, inside(mouseX, mouseY, x, y, 20, 20) ? 40 : 20, 20, 20, 256, 256);
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICONS, x + 20, y, 20, inside(mouseX, mouseY, x + 20, y, 20, 20) ? 40 : 20, 20, 20, 256, 256);
     }
 
     /** Original gq$a.a(int, int, int, int, int): track (140,20,79,20) and a 4 px handle. */
-    private void renderSlider(GuiGraphics graphics, Row row, int x, int y, int mouseX, int mouseY) {
+    private void renderSlider(GuiGraphicsExtractor graphics, Row row, int x, int y, int mouseX, int mouseY) {
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICONS, x, y, 140, 20, 79, 20, 256, 256);
         int from = x + 4;
         int to = x + 71 - 4;
@@ -396,7 +396,7 @@ public final class WardrobeScreen extends Screen {
     }
 
     /** Original gq$a.a: the slot's model (or the cross) turning with the preview. */
-    private void renderModelIcon(GuiGraphics graphics, String name, int x, int y, float scale) {
+    private void renderModelIcon(GuiGraphicsExtractor graphics, String name, int x, int y, float scale) {
         BakedGeoModel model = name == null ? CustomModelRender.crossModel() : CustomModelClient.model(name);
         Identifier texture = name == null ? CustomModelRender.CROSS_TEXTURE : CustomModelClient.texture(name);
         if (model == null || texture == null) {
@@ -432,11 +432,11 @@ public final class WardrobeScreen extends Screen {
                 return true;
             }
             if (inside(mouseX, mouseY, buttonX, girlY - 60, 20, 20)) {
-                Util.getPlatform().openFile(new File(CustomModels.folder()));
+                com.mojang.blaze3d.Blaze3D.openPath(new File(CustomModels.folder()).toPath());
                 return true;
             }
             if (inside(mouseX, mouseY, buttonX, girlY - 80, 20, 20)) {
-                ConfirmLinkScreen.confirmLinkNow(this, TUTORIAL);
+                ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(TUTORIAL));
                 return true;
             }
         }

@@ -25,7 +25,7 @@ public final class ModBlocks {
                     .lightLevel(state -> 15)
                     .sound(SoundType.WOOL)
                     .replaceable()
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY))
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED))
     );
 
     private ModBlocks() {

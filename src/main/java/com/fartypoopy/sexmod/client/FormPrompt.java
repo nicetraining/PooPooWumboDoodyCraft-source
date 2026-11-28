@@ -38,12 +38,12 @@ public final class FormPrompt {
             return;
         }
         String asker = (prompt.fromMale() ? male : girl).getName().getString();
-        minecraft.player.displayClientMessage(Component.literal(ChatFormatting.LIGHT_PURPLE + asker + " " + ChatFormatting.DARK_PURPLE
-                + I18n.get("genderswap.sexpromt.playerxaskedfory") + " " + ChatFormatting.LIGHT_PURPLE + I18n.get(prompt.action())), false);
-        minecraft.player.displayClientMessage(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("genderswap.sexpromt.autodeletion")), false);
-        minecraft.player.displayClientMessage(Component.literal(ChatFormatting.DARK_PURPLE + "[ " + ChatFormatting.LIGHT_PURPLE
+        minecraft.player.sendSystemMessage(Component.literal(ChatFormatting.LIGHT_PURPLE + asker + " " + ChatFormatting.DARK_PURPLE
+                + I18n.get("genderswap.sexpromt.playerxaskedfory") + " " + ChatFormatting.LIGHT_PURPLE + I18n.get(prompt.action())));
+        minecraft.player.sendSystemMessage(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("genderswap.sexpromt.autodeletion")));
+        minecraft.player.sendSystemMessage(Component.literal(ChatFormatting.DARK_PURPLE + "[ " + ChatFormatting.LIGHT_PURPLE
                 + I18n.get("genderswap.sexpromt.accept") + ChatFormatting.DARK_PURPLE + " | " + ChatFormatting.LIGHT_PURPLE
-                + I18n.get("genderswap.sexpromt.decline") + ChatFormatting.DARK_PURPLE + " ]"), false);
+                + I18n.get("genderswap.sexpromt.decline") + ChatFormatting.DARK_PURPLE + " ]"));
         pending = prompt;
         ticksLeft = 1200.0F;
     }
@@ -58,7 +58,7 @@ public final class FormPrompt {
             pending = null;
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null) {
-                minecraft.player.displayClientMessage(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("genderswap.sexpromt.timeout")), false);
+                minecraft.player.sendSystemMessage(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("genderswap.sexpromt.timeout")));
             }
         }
     }
@@ -77,8 +77,8 @@ public final class FormPrompt {
         } else if (message.equals(I18n.get("genderswap.sexpromt.decline").toLowerCase(java.util.Locale.ROOT))) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null) {
-                minecraft.player.displayClientMessage(Component.literal(ChatFormatting.DARK_PURPLE
-                        + I18n.get("genderswap.sexpromt.declineconformation")), false);
+                minecraft.player.sendSystemMessage(Component.literal(ChatFormatting.DARK_PURPLE
+                        + I18n.get("genderswap.sexpromt.declineconformation")));
             }
             pending = null;
             event.setCanceled(true);

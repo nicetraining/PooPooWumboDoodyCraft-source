@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -34,7 +34,7 @@ public final class TransitionOverlay {
         return active;
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!active) {
             return;
         }
@@ -78,7 +78,7 @@ public final class TransitionOverlay {
     }
 
     /** One 256x256 tile whose texture rows scroll downwards, wrapping around inside the texture. */
-    private static void strip(GuiGraphics graphics, Identifier texture, int x, int y, int scroll) {
+    private static void strip(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int scroll) {
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, 0, scroll, 256, 256 - scroll, 256, 256);
         if (scroll > 0) {
             graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y + 256 - scroll, 0, 0, 256, scroll, 256, 256);

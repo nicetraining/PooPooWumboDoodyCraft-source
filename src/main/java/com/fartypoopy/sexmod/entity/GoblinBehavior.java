@@ -119,7 +119,7 @@ public final class GoblinBehavior {
         int state = this.k.goblinState();
         if (state == RUN) {
             if (this.k.distanceTo(player) > 3.5F) {
-                player.displayClientMessage(Component.literal("get a bit closer..."), true);
+                player.sendOverlayMessage(Component.literal("get a bit closer..."));
                 return;
             }
             this.k.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
@@ -133,7 +133,7 @@ public final class GoblinBehavior {
             return;
         }
         if (carries((ServerLevel) this.k.level(), player)) {
-            player.displayClientMessage(Component.literal("you are already carrying a Goblin"), true);
+            player.sendOverlayMessage(Component.literal("you are already carrying a Goblin"));
             return;
         }
         this.k.setGoblinCarrier(player.getUUID());
@@ -489,8 +489,8 @@ public final class GoblinBehavior {
         level.addFreshEntity(robber);
         robber.goblin().setState(RUN);
         best.getInventory().setItem(slot, ItemStack.EMPTY);
-        best.displayClientMessage(Component.literal("<").append(robber.getDisplayName()).append("> I got your ")
-                .append(stolen.getHoverName()).append(" hehe~"), false);
+        best.sendSystemMessage(Component.literal("<").append(robber.getDisplayName()).append("> I got your ")
+                .append(stolen.getHoverName()).append(" hehe~"));
         this.robTicks = 0;
     }
 
@@ -535,7 +535,7 @@ public final class GoblinBehavior {
             if (this.k.isPreggo()) {
                 if (level.getGameTime() - this.lastNag >= NAG_COOLDOWN) {
                     this.lastNag = level.getGameTime();
-                    player.displayClientMessage(Component.literal("The Queen is still pregnant - so no breeding for you uwu"), true);
+                    player.sendOverlayMessage(Component.literal("The Queen is still pregnant - so no breeding for you uwu"));
                 }
                 return;
             }

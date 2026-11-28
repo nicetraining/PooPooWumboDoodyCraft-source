@@ -10,7 +10,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.VersionChecker;
+import net.neoforged.neoforge.common.VersionChecker;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
@@ -39,7 +39,7 @@ public final class UpdateNotice {
             told = true;
             Minecraft.getInstance().execute(() -> {
                 if (Minecraft.getInstance().player != null) {
-                    Minecraft.getInstance().player.displayClientMessage(message, false);
+                    Minecraft.getInstance().player.sendSystemMessage(message);
                 }
             });
         }

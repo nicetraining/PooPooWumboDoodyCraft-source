@@ -299,7 +299,7 @@ public final class KoboldBehavior {
         boolean leader = this.k.getUUID().equals(tribe.leader);
         if (leader) {
             Tribe.Mode before = tribe.mode;
-            tribe.mode = level.getDayTime() % 24000L < 12000L ? Tribe.Mode.ACTIVE : Tribe.Mode.REST;
+            tribe.mode = level.getOverworldClockTime() % 24000L < 12000L ? Tribe.Mode.ACTIVE : Tribe.Mode.REST;
             if (before == Tribe.Mode.ACTIVE && tribe.mode == Tribe.Mode.REST) {
                 this.k.sayNearby(level, Component.literal("okay resting time owo")); // original: the leader announces dusk
             }
@@ -748,7 +748,7 @@ public final class KoboldBehavior {
         if (tribe.master != null) {
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
             if (owner != null) {
-                owner.displayClientMessage(Component.literal("Your Tribe is under Attack!").withStyle(ChatFormatting.RED), true);
+                owner.sendOverlayMessage(Component.literal("Your Tribe is under Attack!").withStyle(ChatFormatting.RED));
             }
         }
     }
@@ -773,16 +773,16 @@ public final class KoboldBehavior {
         }
         if (TribeManager.loadedMembers(level.getServer(), tribe).stream().noneMatch(m -> m != this.k && m.isAlive())
                 && this.k.isOwnedKobold() && tribe.members.isEmpty()) {
-            owner.displayClientMessage(Component.literal("ur ").append(Component.literal("tribe ").withStyle(ChatFormatting.RED))
+            owner.sendSystemMessage(Component.literal("ur ").append(Component.literal("tribe ").withStyle(ChatFormatting.RED))
                     .append(Component.literal("has been ").withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("eradicated ").withStyle(ChatFormatting.RED))
-                    .append(Component.literal("uwu").withStyle(ChatFormatting.WHITE)), false);
+                    .append(Component.literal("uwu").withStyle(ChatFormatting.WHITE)));
             TribeManager.markers(level, tribe, TribeManager.allMarked(tribe), false);
         }
         if (this.k.isOwnedKobold()) {
-            owner.displayClientMessage(Component.literal(this.k.koboldName()).withStyle(ChatFormatting.RED)
+            owner.sendSystemMessage(Component.literal(this.k.koboldName()).withStyle(ChatFormatting.RED)
                     .append(Component.literal(" has perished ").withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal("uwu").withStyle(ChatFormatting.RED)), false);
+                    .append(Component.literal("uwu").withStyle(ChatFormatting.RED)));
         }
     }
 

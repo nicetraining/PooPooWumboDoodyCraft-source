@@ -7,8 +7,7 @@ import com.fartypoopy.sexmod.custommodel.CustomModels;
 import com.fartypoopy.sexmod.custommodel.Lighting;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.CustomModelNetwork;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,13 +17,13 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.cache.GeckoLibResources;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
-import software.bernie.geckolib.cache.model.GeoBone;
-import software.bernie.geckolib.cache.model.cuboid.GeoCube;
-import software.bernie.geckolib.cache.model.GeoQuad;
-import software.bernie.geckolib.cache.model.GeoVertex;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.cache.GeckoLibResources;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.cache.model.GeoVertex;
+import com.geckolib.util.RenderUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -116,7 +115,7 @@ public final class CustomModelRender {
         poseStack.last().normal().set(attachment.normal());
         boolean tinted = girlLight != null && config.lighting == Lighting.SEXMOD;
         int light = light(config, packedLight);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutNoCull(texture), (pose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, buffer) -> {
             PoseStack at = new PoseStack();
             at.last().set(pose);
             Matrix3f toModel = tinted ? new Matrix3f(pose.normal()).invert() : null;
@@ -132,7 +131,7 @@ public final class CustomModelRender {
         if (config.lighting == Lighting.DEFAULT) {
             return packedLight;
         }
-        return LightTexture.pack(Math.max(10, LightTexture.block(packedLight)), Math.max(10, LightTexture.sky(packedLight)));
+        return LightCoordsUtil.pack(Math.max(10, LightCoordsUtil.block(packedLight)), Math.max(10, LightCoordsUtil.sky(packedLight)));
     }
 
     /** Every root bone is moved back by its own pivot, then drawn with its children. */
@@ -154,7 +153,7 @@ public final class CustomModelRender {
                                  Matrix3f tintToModel, Vector3f tintLight) {
         poseStack.pushPose();
         RenderUtil.prepMatrixForBone(poseStack, bone);
-        if (bone instanceof software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone cuboid) {
+        if (bone instanceof com.geckolib.cache.model.cuboid.CuboidGeoBone cuboid) {
             for (GeoCube cube : cuboid.cubes) {
                 poseStack.pushPose();
                 drawCube(poseStack, cube, buffer, packedLight, tintToModel, tintLight);

@@ -91,11 +91,11 @@ public final class GalathMorning {
         }
         Direction facing = state.getValue(BedBlock.FACING);
         if (!hasSpace(level, bed, facing)) {
-            player.displayClientMessage(Component.translatable("message.sexmod.morning_space",
+            player.sendSystemMessage(Component.translatable("message.sexmod.morning_space",
                     Component.translatable("message.sexmod.morning_space.wake").withStyle(ChatFormatting.DARK_RED),
                     Component.translatable("message.sexmod.morning_space.side").withStyle(ChatFormatting.DARK_RED),
                     Component.translatable("message.sexmod.morning_space.halves").withStyle(ChatFormatting.DARK_RED))
-                    .withStyle(ChatFormatting.GRAY), false);
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
         float yaw = yawFor(facing);

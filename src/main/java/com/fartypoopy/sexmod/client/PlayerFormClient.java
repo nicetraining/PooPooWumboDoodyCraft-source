@@ -35,7 +35,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.base.GeoRenderer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -113,7 +113,7 @@ public final class PlayerFormClient {
             return -1.0F;
         }
         var baked = model.getBakedModel(model.getModelResource(form));
-        software.bernie.geckolib.cache.model.GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
+        com.geckolib.cache.model.GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
         if (cam == null) {
             return -1.0F;
         }
@@ -136,7 +136,7 @@ public final class PlayerFormClient {
     public static void onInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent event) {
         boolean busy = ownFormBusy();
         if (busy && !wasBusy && Minecraft.getInstance().player != null) {
-            Minecraft.getInstance().player.displayClientMessage(Component.literal("Jump to get out of the animation"), true);
+            Minecraft.getInstance().player.sendOverlayMessage(Component.literal("Jump to get out of the animation"));
         }
         wasBusy = busy;
         if (leaveCooldown > 0) {
@@ -271,7 +271,8 @@ public final class PlayerFormClient {
     /** Original cn: the empty hand / map hand of a player with a form is the form's arm. */
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
-        CompanionEntity form = formOf(event.getPlayer().getUUID());
+        var local = Minecraft.getInstance().player; // the first-person arm is always the local player's
+        CompanionEntity form = local == null ? null : formOf(local.getUUID());
         if (form == null) {
             return;
         }
@@ -283,8 +284,8 @@ public final class PlayerFormClient {
         }
         poseStack.translate(0.44F, 1.3F, 1.0F);
         poseStack.scale(2.8F, 2.8F, 2.8F); // original render scale 0.175 instead of 1/16
-        event.getSubmitNodeCollector().submitModelPart(arm(form.kind()), poseStack, RenderTypes.entityCutoutNoCull(armTexture(form)),
-                event.getPackedLight(), OverlayTexture.NO_OVERLAY, null, false, false, armColour(form), null, 0);
+        event.getSubmitNodeCollector().submitModelPart(arm(form.kind()), poseStack, RenderTypes.entityCutout(armTexture(form)),
+                event.getLightCoords(), OverlayTexture.NO_OVERLAY, null, armColour(form), 0);
         poseStack.popPose();
     }
 
@@ -307,18 +308,18 @@ public final class PlayerFormClient {
                 return; // original eq.l(): no menu while somebody carries her
             }
             if (mine != null) {
-                minecraft.player.displayClientMessage(Component.literal("no lesbo yet owo"), true);
+                minecraft.player.sendOverlayMessage(Component.literal("no lesbo yet owo"));
                 return;
             }
             UUID male = minecraft.player.getUUID();
-            minecraft.setScreen(new CompanionActionScreen(theirs, com.fartypoopy.sexmod.entity.PlayerForms.actions(theirs.kind()),
+            minecraft.gui.setScreen(new CompanionActionScreen(theirs, com.fartypoopy.sexmod.entity.PlayerForms.actions(theirs.kind()),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, male, target.getUUID(), true))));
             return;
         }
         if (mine != null && theirs == null) {
             event.setCanceled(true);
             UUID girl = minecraft.player.getUUID();
-            minecraft.setScreen(new CompanionActionScreen(mine, com.fartypoopy.sexmod.entity.PlayerForms.actions(mine.kind()),
+            minecraft.gui.setScreen(new CompanionActionScreen(mine, com.fartypoopy.sexmod.entity.PlayerForms.actions(mine.kind()),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, target.getUUID(), girl, false))));
         }
     }
@@ -401,9 +402,9 @@ public final class PlayerFormClient {
             askedFollowUp = false;
             return;
         }
-        if (!askedFollowUp && minecraft.screen == null) {
+        if (!askedFollowUp && minecraft.gui.screen() == null) {
             askedFollowUp = true;
-            minecraft.setScreen(new CompanionActionScreen(form, ellie ? java.util.List.of("action.names.cowgirl", "action.names.missionary")
+            minecraft.gui.setScreen(new CompanionActionScreen(form, ellie ? java.util.List.of("action.names.cowgirl", "action.names.missionary")
                     : java.util.List.of("anal", "doggy"),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.FollowUp(action))));
         }
@@ -414,7 +415,8 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderTickEvent): in first person the girl-player looks out of her form's girlCam bone. */
     @SubscribeEvent
-    public static void girlCamPre(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+    // 26.1: the camera reads the player while it asks for its angles (before RenderFrameEvent.Pre), see ClientGameplayEvents
+    public static void girlCamPre(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         CompanionEntity form = localForm();
@@ -423,7 +425,13 @@ public final class PlayerFormClient {
             return;
         }
         if (!carried) {
+            float yaw = player.getYRot();
+            float pitch = player.getXRot();
             clampView(form, player); // original eq.a(fp, player) replaces the clamp while she is carried
+            if (yaw != player.getYRot() || pitch != player.getXRot()) {
+                event.setYaw(player.getViewYRot(event.getPartialTick())); // the camera took its angles already
+                event.setPitch(player.getViewXRot(event.getPartialTick()));
+            }
         }
         Bone bone = CompanionRenderer.girlCam(form.getId());
         if (bone == null) {
@@ -446,7 +454,7 @@ public final class PlayerFormClient {
     }
 
     @SubscribeEvent
-    public static void girlCamPost(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+    public static void girlCamPost(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
         Player player = Minecraft.getInstance().player;
         if (savedPosition != null && player != null) {
             player.setPos(savedPosition.x, savedPosition.y, savedPosition.z);
@@ -557,7 +565,7 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderWorldLastEvent): while busy in first person she still sees her own form. */
     @SubscribeEvent
-    public static void renderOwnForm(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterEntities event) {
+    public static void renderOwnForm(net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) {
                 Minecraft minecraft = Minecraft.getInstance();
         CompanionEntity form = localForm();
         if (form == null || !ownFormBusy() || !minecraft.options.getCameraType().isFirstPerson()
@@ -570,8 +578,7 @@ public final class PlayerFormClient {
         PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-        // submitted after the level's own entities were drawn: drawn at once (1.21.9 draws submissions in batches)
-        var buffers = minecraft.gameRenderer.getSubmitNodeStorage();
+        var buffers = event.getSubmitNodeCollector(); // submitted with the level's own entities
         drawingForm = true;
         drawingOwnFirstPerson = true;
         try {
@@ -582,7 +589,6 @@ public final class PlayerFormClient {
             drawingOwnFirstPerson = false;
             poseStack.popPose();
         }
-        event.getLevelRenderer().featureRenderDispatcher.renderAllFeatures();
     }
 
     /** Original fu (InitGuiEvent): a strip / dress-up button under the inventory of a player with a form. */
@@ -605,7 +611,7 @@ public final class PlayerFormClient {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); // original: view from the front
             net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Strip());
-            minecraft.setScreen(null);
+            minecraft.gui.setScreen(null);
         }).bounds((int) (screen.width * 0.5D - 35.0D), (int) (screen.height * 0.87D), 70, 20).build());
     }
 }

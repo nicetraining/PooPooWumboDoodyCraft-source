@@ -38,7 +38,7 @@ displayURL="https://nicetraining.github.io/"
 updateJSONURL="https://nicetraining.github.io/update.json"
 
 # A file name (in the root of the mod JAR) containing a logo for display
-logoFile="logo.png"
+iconFile="logo.png"
 
 # A text field displayed in the mod UI
 credits="Based on the original FapCraft by ShnurriTV and Trolmastercard."

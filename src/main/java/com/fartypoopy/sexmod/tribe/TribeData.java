@@ -23,7 +23,7 @@ public final class TribeData extends SavedData {
     private static final String NAME = "tribes";
     /** 1.21.5 saved data is codec based: the tag format stays the same. */
     private static final net.minecraft.world.level.saveddata.SavedDataType<TribeData> TYPE =
-            new net.minecraft.world.level.saveddata.SavedDataType<>(NAME, TribeData::new,
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fartypoopy.sexmod.FapCraft.MOD_ID, NAME), TribeData::new,
                     CompoundTag.CODEC.xmap(tag -> load(tag, null), data -> data.save(new CompoundTag(), null)), DataFixTypes.LEVEL);
 
     private final Map<UUID, Tribe> tribes = new LinkedHashMap<>();

@@ -155,7 +155,7 @@ public final class KoboldWork {
         if (impossible && !task.blocks.isEmpty() && tribe.master != null) {
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
             if (owner != null) {
-                owner.displayClientMessage(Component.literal("<" + this.k.koboldName() + "> It's impossible to mine here..."), false);
+                owner.sendSystemMessage(Component.literal("<" + this.k.koboldName() + "> It's impossible to mine here..."));
             }
         }
     }
@@ -375,7 +375,7 @@ public final class KoboldWork {
                 if (tribe.master != null) {
                     ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
                     if (owner != null) {
-                        owner.displayClientMessage(Component.literal("Your kobolds cannot fall this tree because it starts underground"), true);
+                        owner.sendOverlayMessage(Component.literal("Your kobolds cannot fall this tree because it starts underground"));
                     }
                 }
                 return false;
@@ -590,9 +590,9 @@ public final class KoboldWork {
         this.fullChatCooldown = 300;
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
         if (owner != null) {
-            owner.displayClientMessage(Component.literal(this.k.koboldName() + "s ").withStyle(tribe.color.chat())
+            owner.sendSystemMessage(Component.literal(this.k.koboldName() + "s ").withStyle(tribe.color.chat())
                     .append(Component.literal("inventory is full and there are either no chests to put her items in or said chests are full as well")
-                            .withStyle(ChatFormatting.WHITE)), false);
+                            .withStyle(ChatFormatting.WHITE)));
         }
     }
 

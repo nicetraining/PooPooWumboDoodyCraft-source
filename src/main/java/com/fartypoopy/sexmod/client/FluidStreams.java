@@ -15,7 +15,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -254,7 +253,7 @@ public final class FluidStreams {
 
     /** Original ga.a(RenderWorldLastEvent) / ep.a(...): lighting off, no culling, plain white polygons. */
     @SubscribeEvent
-    public static void render(RenderLevelStageEvent.AfterParticles event) {
+    public static void render(net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) {
         if (STREAMS.isEmpty()) {
             return;
         }
@@ -264,8 +263,8 @@ public final class FluidStreams {
         }
         float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-        Matrix4f pose = new Matrix4f(); // 1.21.9: no pose stack at this stage; the view turn is in the model-view matrix
-        net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        com.mojang.blaze3d.vertex.PoseStack pose = event.getPoseStack();
+        net.minecraft.client.renderer.SubmitNodeCollector buffers = event.getSubmitNodeCollector();
         for (Stream stream : STREAMS) {
             CompanionEntity girl = stream.girl();
             if (stream.drops().size() < stream.max() && !girl.isRemoved() && girl.level() == minecraft.level) {
@@ -284,7 +283,7 @@ public final class FluidStreams {
                 Vec3 at = drop.previous.lerp(drop.position, partial);
                 if (last != null && last.distanceTo(at) > stream.gap()) {
                     draw(polygon, pose, camera, buffers);
-                    polygon.clear();
+                    polygon = new ArrayList<>();
                 }
                 polygon.add(at);
                 last = at;
@@ -294,18 +293,23 @@ public final class FluidStreams {
     }
 
     /** One GL_POLYGON of the original as a triangle fan; fewer than three drops fill nothing. */
-    private static void draw(List<Vec3> polygon, Matrix4f pose, Vec3 camera,
-                             net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers) {
+    private static void draw(List<Vec3> polygon, com.mojang.blaze3d.vertex.PoseStack pose, Vec3 camera,
+                             net.minecraft.client.renderer.SubmitNodeCollector buffers) {
         if (polygon.size() < 3) {
             return;
         }
-        // a triangle fan per polygon, so each one is drawn on its own (one shared fan would join them)
-        net.minecraft.client.renderer.rendertype.RenderType type = net.minecraft.client.renderer.rendertype.RenderTypes.debugTriangleFan();
-        com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(type);
-        for (Vec3 at : polygon) {
-            buffer.addVertex(pose, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))
-                    .setColor(255, 255, 255, 255);
-        }
-        buffers.endBatch(type);
+        // the fan as quads (c, a, b, b): submissions of one type share a buffer, so fans would join
+        net.minecraft.client.renderer.rendertype.RenderType type = net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads();
+        buffers.submitCustomGeometry(pose, type, (last, buffer) -> {
+            Vec3 c = polygon.get(0);
+            for (int i = 1; i + 1 < polygon.size(); i++) {
+                Vec3 a = polygon.get(i);
+                Vec3 b = polygon.get(i + 1);
+                for (Vec3 at : new Vec3[] {c, a, b, b}) {
+                    buffer.addVertex(last, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))
+                            .setColor(255, 255, 255, 255);
+                }
+            }
+        });
     }
 }

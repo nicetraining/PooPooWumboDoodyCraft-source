@@ -16,17 +16,17 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.cache.animation.Animation;
-import software.bernie.geckolib.animation.AnimationController;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.animation.AnimationController;
 import com.fartypoopy.sexmod.client.geo.BonePass;
-import software.bernie.geckolib.cache.animation.BoneAnimation;
-import software.bernie.geckolib.cache.animation.Keyframe;
-import software.bernie.geckolib.cache.animation.KeyframeStack;
+import com.geckolib.cache.animation.BoneAnimation;
+import com.geckolib.cache.animation.Keyframe;
+import com.geckolib.cache.animation.KeyframeStack;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.cache.model.cuboid.GeoCube;
-import software.bernie.geckolib.cache.model.GeoQuad;
-import software.bernie.geckolib.cache.model.GeoVertex;
-import software.bernie.geckolib.loading.math.MathValue;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.cache.model.GeoVertex;
+import com.geckolib.loading.math.MathValue;
 
 /**
  * Jiggle physics for every girl, built like the body-physics mods of other games (CBP / CBPC, PhysBones).
@@ -316,8 +316,8 @@ final class JigglePhysics {
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
-    private static final Map<software.bernie.geckolib.cache.model.GeoBone, Shape> SHAPES = new java.util.IdentityHashMap<>(); // GeckoLib 5.4 bones hash their whole tree
-    private static final Map<software.bernie.geckolib.cache.model.GeoBone, Vector3f> LEVERS = new java.util.IdentityHashMap<>();
+    private static final Map<com.geckolib.cache.model.GeoBone, Shape> SHAPES = new java.util.IdentityHashMap<>(); // GeckoLib 5.4 bones hash their whole tree
+    private static final Map<com.geckolib.cache.model.GeoBone, Vector3f> LEVERS = new java.util.IdentityHashMap<>();
     private static long captures;
 
     /** The soft part whose mesh is being written right now (render thread only), or null. */

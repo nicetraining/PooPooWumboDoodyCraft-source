@@ -85,7 +85,7 @@ public final class GalathBoss {
     private static final double PURSUE_SPEED = 1.0D;
 
     private final CompanionEntity self;
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Galath"), BossEvent.BossBarColor.RED,
+    private final ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.literal("Galath"), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.PROGRESS);
     private final GalathPart right;
     private final GalathPart left;
@@ -155,10 +155,10 @@ public final class GalathBoss {
         if (this.self.level() instanceof ServerLevel level) {
             for (ServerPlayer player : level.players()) {
                 if (player.distanceToSqr(this.self) <= 40.0D * 40.0D) {
-                    player.displayClientMessage(Component.translatable("message.sexmod.galath_paralyzed")
-                            .withStyle(net.minecraft.ChatFormatting.YELLOW), false);
-                    player.displayClientMessage(Component.translatable("message.sexmod.galath_paralyzed_hint")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY), false);
+                    player.sendSystemMessage(Component.translatable("message.sexmod.galath_paralyzed")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                    player.sendSystemMessage(Component.translatable("message.sexmod.galath_paralyzed_hint")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY));
                 }
             }
             smokeRing(level, this.self.position());
@@ -769,7 +769,7 @@ public final class GalathBoss {
         if (n >= 32 && n < 54) {
             this.lockPos = target.position().add(rotate(new Vec3(0.0D, 0.0D, 1.5D), this.lockYaw + 180.0F));
             target.hurtTime = 0;
-            target.invulnerableTime = 0;
+            target.setInvulnerableTime(0);
             if (n == 36 || n == 40) {
                 target.hurt(galathSource(this.self), 5.0F);
             }
@@ -974,7 +974,7 @@ public final class GalathBoss {
                 Vec3 dir = living.position().subtract(pos).normalize();
                 living.setDeltaMovement(dir.x, 1.0D, dir.z);
                 living.hurt(galathSource(this.self), 0.5F);
-                living.hurtMarked = true;
+                living.needsSync = true;
             }
         }
         if (this.standTicks < 58) {
@@ -1093,7 +1093,7 @@ public final class GalathBoss {
             double s = Math.sin(angle);
             double c = Math.cos(angle);
             level.sendParticles(ParticleTypes.SMOKE, at.x + s * 0.5D, at.y, at.z + c * 0.5D, 0, s * 0.15D,
-                    level.random.nextDouble() * 0.15D, c * 0.15D, 1.0D);
+                    level.getRandom().nextDouble() * 0.15D, c * 0.15D, 1.0D);
         }
     }
 
@@ -1101,8 +1101,8 @@ public final class GalathBoss {
     public static void burst(ServerLevel level, Vec3 at) {
         for (int i = 0; i < 100; i++) {
             // each particle's velocity is random(0..0.15) on every axis, as in the original
-            level.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 0, level.random.nextDouble() * 0.15D,
-                    level.random.nextDouble() * 0.15D, level.random.nextDouble() * 0.15D, 1.0D);
+            level.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 0, level.getRandom().nextDouble() * 0.15D,
+                    level.getRandom().nextDouble() * 0.15D, level.getRandom().nextDouble() * 0.15D, 1.0D);
         }
         ModSounds.find("misc.shatter.shatter0").ifPresent(sound -> level.playSound(null, at.x, at.y, at.z, sound.get(),
                 SoundSource.AMBIENT, 0.7F, 1.0F));

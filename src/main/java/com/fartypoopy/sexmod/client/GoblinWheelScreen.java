@@ -6,7 +6,7 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.GoblinWheelPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -40,7 +40,7 @@ public final class GoblinWheelScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float delta = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float scale = (float) easeOutBack(this.open);
@@ -69,7 +69,7 @@ public final class GoblinWheelScreen extends Screen {
         pose.popMatrix();
     }
 
-    private void tile(GuiGraphics graphics, float scale, float x, float y, int iconU, int iconV) {
+    private void tile(GuiGraphicsExtractor graphics, float scale, float x, float y, int iconU, int iconV) {
         var pose = graphics.pose();
         pose.pushMatrix();
         pose.scale(scale, scale);
@@ -80,7 +80,7 @@ public final class GoblinWheelScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // the world stays visible
     }
 

@@ -79,7 +79,7 @@ public final class ManglelieBehavior {
                 && !(entity instanceof net.minecraft.world.entity.monster.Creeper)
                 && !(entity instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin)
                 && !(entity instanceof net.minecraft.world.entity.monster.Guardian)
-                && !(entity instanceof net.minecraft.world.entity.monster.EnderMan);
+                && !(entity instanceof net.minecraft.world.entity.monster.Enderman);
     }
 
     public static CompanionEntity find(ServerLevel origin, UUID id) {
@@ -302,7 +302,7 @@ public final class ManglelieBehavior {
         if (target == null || mother == null) {
             return;
         }
-        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityType.ARROW, level);
+        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityTypes.ARROW, level);
         arrow.setOwner(self);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         Vec3 from = mother.position().add(0.0D, 3.5D, 0.0D);

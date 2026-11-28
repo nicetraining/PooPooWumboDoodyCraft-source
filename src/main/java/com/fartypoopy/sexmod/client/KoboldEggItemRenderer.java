@@ -6,15 +6,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.KoboldEggItem;
 import com.fartypoopy.sexmod.tribe.KoboldColor;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.CustomData;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 
 /**
  * Original hn + f6: the item is the egg's geo model; the shell is tinted (223,206,155) and the spots take the tribe
@@ -24,12 +23,12 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
     public KoboldEggItemRenderer() {
         super(new GeoModel<>() {
             @Override
-            public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getModelResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath("sexmod", "kobold/koboldegg");
             }
 
             @Override
-            public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getTextureResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath("sexmod", "textures/entity/kobold/koboldegg.png");
             }
 
@@ -41,12 +40,12 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
     }
 
     @Override
-    public void addRenderData(KoboldEggItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
+    public void addRenderData(KoboldEggItem animatable, com.geckolib.renderer.GeoItemRenderer.RenderData data, com.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
         renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override
-    public void submitRenderTasks(software.bernie.geckolib.renderer.base.RenderPassInfo<software.bernie.geckolib.renderer.base.GeoRenderState> info,
+    public void submitRenderTasks(com.geckolib.renderer.base.RenderPassInfo<com.geckolib.renderer.base.GeoRenderState> info,
                                   net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, RenderType baseType) {
         ItemStack currentItemStack = info.renderState().getGeckolibData(ItemStackTicket.STACK);
         com.fartypoopy.sexmod.client.geo.StyledWalk.submit(info, collector, baseType, (bone, style, poseStack) -> {

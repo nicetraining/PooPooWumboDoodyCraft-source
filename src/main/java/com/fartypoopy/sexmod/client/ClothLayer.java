@@ -4,21 +4,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.renderer.base.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original dh.a(em, BufferBuilder, Tessellator, float) + af.a: Manglelie's chest cloth is three thin four sided
  * prisms drawn between pairs of bones (clothBoob{L,R}conStart to End, clothBoobMidconStart to End).
  */
-public final class ClothLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
+public final class ClothLayer<R extends com.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     /** Original f7 (half width x, half height y, half depth z) at the start and the end of a strip. */
     private record Section(float x, float y, float z) {
     }
@@ -33,7 +32,7 @@ public final class ClothLayer<R extends software.bernie.geckolib.renderer.base.G
     }
 
     @Override
-    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+    public void submitRenderTask(com.geckolib.renderer.base.RenderPassInfo<R> info,
                                  net.minecraft.client.renderer.SubmitNodeCollector collector) {
         R renderState = info.renderState();
         PoseStack poseStack = info.poseStack();
@@ -44,7 +43,7 @@ public final class ClothLayer<R extends software.bernie.geckolib.renderer.base.G
         }
         com.fartypoopy.sexmod.client.geo.BonePass bones = frame.bones();
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
-        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        float partialTick = renderState.getGeckolibData(com.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }

@@ -8,10 +8,8 @@ import com.fartypoopy.sexmod.item.DragonStaffItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -24,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 
 import java.util.List;
 import java.util.Map;
@@ -52,12 +50,12 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     public DragonStaffRenderer() {
         super(new GeoModel<>() {
             @Override
-            public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getModelResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "kobold/staff");
             }
 
             @Override
-            public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getTextureResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/kobold/staff.png");
             }
 
@@ -104,12 +102,12 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     }
 
     @Override
-    public void addRenderData(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
+    public void addRenderData(DragonStaffItem animatable, com.geckolib.renderer.GeoItemRenderer.RenderData data, com.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
         renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override
-    public void submitRenderTasks(software.bernie.geckolib.renderer.base.RenderPassInfo<software.bernie.geckolib.renderer.base.GeoRenderState> info,
+    public void submitRenderTasks(com.geckolib.renderer.base.RenderPassInfo<com.geckolib.renderer.base.GeoRenderState> info,
                                   net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, RenderType baseType) {
         ItemStack currentItemStack = info.renderState().getGeckolibData(ItemStackTicket.STACK);
         int light = info.packedLight();
@@ -122,10 +120,9 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         });
     }
 
-    private void renderTop(PoseStack poseStack, software.bernie.geckolib.cache.model.GeoBone bone,
+    private void renderTop(PoseStack poseStack, com.geckolib.cache.model.GeoBone bone,
                            net.minecraft.client.renderer.SubmitNodeCollector buffer, int light, int overlay, ItemStack currentItemStack) {
         Minecraft minecraft = Minecraft.getInstance();
-        ItemRenderer items = minecraft.getItemRenderer();
         ItemStack stack = currentItemStack;
         this.bake();
 
@@ -155,37 +152,37 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         poseStack.scale((float) size, (float) size, (float) size);
         Vector3f tumble = stack == null ? new Vector3f() : TUMBLE.computeIfAbsent(stack, s -> new Vector3f());
         tumble.add(sideways, up, forward);
-        poseStack.mulPose(Axis.XP.rotationDegrees(tumble.z * 10.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(tumble.x * 10.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-tumble.y * 10.0F));
-        poseStack.mulPose(Axis.of(new Vector3f(1.0F, 1.0F, 1.0F).normalize()).rotationDegrees((float) (time * 0.1D)));
+        poseStack.rotate(Axis.XP.rotationDegrees(tumble.z * 10.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(tumble.x * 10.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(-tumble.y * 10.0F));
+        poseStack.rotate(Axis.of(new Vector3f(1.0F, 1.0F, 1.0F).normalize()).rotationDegrees((float) (time * 0.1D)));
         this.renderCrystal(poseStack, buffer, light);
         poseStack.popPose();
 
         if (holder != null) {
-            this.renderTribe(holder, poseStack, buffer, light, overlay, time, partial, items);
+            this.renderTribe(holder, poseStack, buffer, light, overlay, time, partial);
         }
     }
 
     /** Original e8: outer glass at scale 2, inner glass and the cube at 0.875 each, all tilted 60 degrees about (1,0,1). */
     private void renderCrystal(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector buffer, int light) {
-        RenderType vertices = RenderTypes.entityCutoutNoCull(CRYSTAL);
+        RenderType vertices = RenderTypes.entityCutout(CRYSTAL);
         Quaternionf tilt = new Quaternionf().setAngleAxis((float) (Math.PI / 3.0D), SIN_45, 0.0F, SIN_45);
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.mulPose(tilt);
+        poseStack.rotate(tilt);
         buffer.submitModelPart(this.glass, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.scale(0.875F, 0.875F, 0.875F);
-        poseStack.mulPose(tilt);
+        poseStack.rotate(tilt);
         buffer.submitModelPart(this.glass, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.scale(0.875F, 0.875F, 0.875F);
-        poseStack.mulPose(tilt);
+        poseStack.rotate(tilt);
         buffer.submitModelPart(this.cube, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
     }
 
     private void renderTribe(Player holder, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector buffer, int light, int overlay, double time,
-                             float partial, ItemRenderer items) {
+                             float partial) {
         List<int[]> members = TribeClient.members();
         if (members.isEmpty()) {
             return;
@@ -216,7 +213,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
             } else {
                 along += step;
                 float speed = (float) Mth.lerp((double) i / members.size(), 0.8D, 1.2D);
-                poseStack.mulPose(Axis.of(new Vector3f(0.0F, 1.0F - along, along).normalize())
+                poseStack.rotate(Axis.of(new Vector3f(0.0F, 1.0F - along, along).normalize())
                         .rotationDegrees((float) (time * 8.0D * speed)));
                 poseStack.translate(6.0D, 0.0D, 0.0D);
             }

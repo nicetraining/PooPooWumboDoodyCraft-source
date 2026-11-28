@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.util.RenderUtil;
 
 /**
  * The items the original NPC renderers draw at a bone, at the parent's matrix moved to the bone's pivot (p.a) and before
@@ -96,12 +96,12 @@ final class NpcItems {
         try {
             com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
             if (stack.getItem() instanceof BowItem) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(bowAngle));
+                poseStack.rotate(Axis.XP.rotationDegrees(bowAngle));
             } else if (action == CompanionAction.ATTACK && girl.attackCycle == 0) {
                 poseStack.translate(vx, vy, vz);
-                poseStack.mulPose(Axis.XP.rotationDegrees(strike));
+                poseStack.rotate(Axis.XP.rotationDegrees(strike));
             } else {
-                poseStack.mulPose(Axis.XP.rotationDegrees(rest));
+                poseStack.rotate(Axis.XP.rotationDegrees(rest));
             }
             render(girl, stack, poseStack, buffers, light);
         } finally {
@@ -162,10 +162,10 @@ final class NpcItems {
             com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
             if (weaponBone) {
                 poseStack.translate(-0.01F, 0.0F, 0.0F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(120.0F));
+                poseStack.rotate(Axis.XP.rotationDegrees(120.0F));
             } else {
                 poseStack.translate(0.15F, 0.0F, -0.05F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-140.0F));
+                poseStack.rotate(Axis.XP.rotationDegrees(-140.0F));
             }
             poseStack.scale(0.7F, 0.7F, 0.7F);
             render(girl, bow, poseStack, buffers, light);
@@ -187,7 +187,7 @@ final class NpcItems {
         poseStack.pushPose();
         com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
         poseStack.scale(scale, scale, scale);
-        poseStack.mulPose(Axis.XP.rotationDegrees(angle));
+        poseStack.rotate(Axis.XP.rotationDegrees(angle));
         render(girl, stack, poseStack, buffers, light);
         poseStack.popPose();
         return true;
@@ -209,14 +209,14 @@ final class NpcItems {
         for (int index = 0; index < stack.getCount(); index++) {
             poseStack.pushPose();
             com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(bone.getRotX() + 2.5F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(bone.getRotY()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(bone.getRotZ()));
+            poseStack.rotate(Axis.ZP.rotationDegrees(bone.getRotX() + 2.5F));
+            poseStack.rotate(Axis.YP.rotationDegrees(bone.getRotY()));
+            poseStack.rotate(Axis.XP.rotationDegrees(bone.getRotZ()));
             if (index == 1) {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(-15.0F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(-15.0F));
                 poseStack.translate(0.0F, 0.0F, -0.025F);
             } else if (index == 2) {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(15.0F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(15.0F));
                 poseStack.translate(0.0F, 0.0F, 0.025F);
             }
             poseStack.scale(girl.paymentScale, girl.paymentScale, girl.paymentScale);
@@ -237,7 +237,7 @@ final class NpcItems {
         }
         poseStack.pushPose();
         com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(90.0F));
         poseStack.scale(girl.lunaItemScale, girl.lunaItemScale, girl.lunaItemScale);
         render(girl, caught, poseStack, buffers, light);
         poseStack.popPose();

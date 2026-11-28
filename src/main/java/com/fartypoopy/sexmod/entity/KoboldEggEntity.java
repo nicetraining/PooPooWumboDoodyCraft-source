@@ -16,14 +16,14 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.state.AnimationTest;
-import software.bernie.geckolib.animation.object.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -153,10 +153,10 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
         if (tribe.master != null) {
             net.minecraft.server.level.ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
             if (owner != null) {
-                owner.displayClientMessage(Component.literal(kobold.koboldName() + " ").withStyle(tribe.color.chat())
+                owner.sendSystemMessage(Component.literal(kobold.koboldName() + " ").withStyle(tribe.color.chat())
                         .append(Component.literal("has become a ").withStyle(net.minecraft.ChatFormatting.WHITE))
                         .append(Component.literal("new tribe member").withStyle(net.minecraft.ChatFormatting.RED))
-                        .append(Component.literal("!").withStyle(net.minecraft.ChatFormatting.WHITE)), false);
+                        .append(Component.literal("!").withStyle(net.minecraft.ChatFormatting.WHITE)));
                 // original i.a(ff): ENTITY_ARROW_HIT_PLAYER and ENTITY_FIREWORK_TWINKLE_FAR, only to the owner
                 notify(owner, SoundEvents.ARROW_HIT_PLAYER);
                 notify(owner, SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR);

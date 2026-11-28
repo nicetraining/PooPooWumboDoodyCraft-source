@@ -2,7 +2,6 @@ package com.fartypoopy.sexmod.client.geo;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
@@ -15,10 +14,9 @@ import java.util.Map;
  * A buffer source for code written to draw straight into buffers (before 1.21.9): it keeps the vertices, already
  * transformed by the pose they were written with, and submits them as custom geometry per render type afterwards.
  */
-public final class Recorder implements MultiBufferSource {
+public final class Recorder {
     private final Map<RenderType, Recording> recordings = new LinkedHashMap<>();
 
-    @Override
     public VertexConsumer getBuffer(RenderType type) {
         return this.recordings.computeIfAbsent(type, t -> new Recording());
     }
@@ -46,6 +44,7 @@ public final class Recorder implements MultiBufferSource {
         float nx, ny, nz;
         boolean hasNormal;
         Float lineWidth;
+        Float uv3U, uv3V;
     }
 
     private static final class Recording implements VertexConsumer {
@@ -69,6 +68,9 @@ public final class Recorder implements MultiBufferSource {
                 }
                 if (v.hasNormal) {
                     consumer.setNormal(v.nx, v.ny, v.nz);
+                }
+                if (v.uv3U != null) {
+                    consumer.setUv3(v.uv3U, v.uv3V);
                 }
                 if (v.lineWidth != null) {
                     consumer.setLineWidth(v.lineWidth);
@@ -126,6 +128,13 @@ public final class Recorder implements MultiBufferSource {
             this.current.ny = y;
             this.current.nz = z;
             this.current.hasNormal = true;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            this.current.uv3U = u;
+            this.current.uv3V = v;
             return this;
         }
 

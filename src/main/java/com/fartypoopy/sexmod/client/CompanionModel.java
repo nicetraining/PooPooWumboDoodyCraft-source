@@ -5,9 +5,9 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.resources.Identifier;
 import com.fartypoopy.sexmod.client.geo.BonePass;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 import java.util.Locale;
 import java.util.Set;
@@ -45,7 +45,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public Identifier getModelResource(com.geckolib.renderer.base.GeoRenderState renderState) {
         return this.getModelResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
@@ -61,7 +61,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public Identifier getTextureResource(com.geckolib.renderer.base.GeoRenderState renderState) {
         return this.getTextureResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
@@ -79,7 +79,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if (entity.kind() == CompanionKind.KOBOLD) {
             // original ff / e7 predicate: "size" = 0.25 - body size bends 16 Kobold animations ("-102.75 + size * 30")
             double size = 0.25D - entity.koboldSize();
-            software.bernie.geckolib.loading.math.MathParser.setVariable("size", state -> size);
+            com.geckolib.loading.math.MathParser.setVariable("size", state -> size);
         } else if (entity.kind() == CompanionKind.GALATH
                 && GalathMeshLayer.playing(entity).equals("animation.galath.masterbate")) {
             // original cb.k() before super.setLivingAnimations: aim pitch / armpitch / armyaw / yaw at the viewer
@@ -341,7 +341,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
                 return;
             }
             boolean climbing = entity.onGround() && Math.abs(Math.abs(entity.yo) - Math.abs(entity.getY())) > 0.1D;
-            if (!climbing && entity.level().getBlockState(entity.blockPosition().above()).blocksMotion()) {
+            if (!climbing && entity.level().getBlockState(entity.blockPosition().above()).isSolid()) {
                 return;
             }
         }
@@ -350,8 +350,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
         // GeckoLib 5: the head angles come from the render state (yaw relative to the body, pitch), not negated
-        Float stateYaw = state.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_YAW);
-        Float statePitch = state.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_PITCH);
+        Float stateYaw = state.getGeckolibData(com.geckolib.constant.DataTickets.ENTITY_YAW);
+        Float statePitch = state.getGeckolibData(com.geckolib.constant.DataTickets.ENTITY_PITCH);
         if (stateYaw == null || statePitch == null) {
             return;
         }
@@ -603,7 +603,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if (CompanionRenderer.goblinFirstPersonShoulder) {
             // original dy.a(em, bone) and dy.a(u, bone, ...): in her first-person shoulder pass she tilts with the view and sways
             body.setPivotY(8.0F);
-            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.getMainCamera().xRot()));
+            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.mainCamera().xRot()));
             this.sway("LegR", 25.0F, 25.0F);
             this.sway("boobR", 30.0F, 30.0F);
             this.sway("boobR1", 10.0F, 15.0F);

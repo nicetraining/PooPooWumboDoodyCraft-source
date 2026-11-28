@@ -6,13 +6,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.AlliesLampItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 
 /**
  * Original f0 + a9: the lamp is the geo model; its two arm bones are drawn with the player's own skin and only while the
@@ -22,12 +21,12 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     public AlliesLampRenderer() {
         super(new GeoModel<>() {
             @Override
-            public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getModelResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath("sexmod", "allie/lamp");
             }
 
             @Override
-            public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+            public Identifier getTextureResource(com.geckolib.renderer.base.GeoRenderState renderState) {
                 return Identifier.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
             }
 
@@ -39,17 +38,17 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     }
 
     @Override
-    public void addRenderData(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
+    public void addRenderData(AlliesLampItem animatable, com.geckolib.renderer.GeoItemRenderer.RenderData data, com.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
         renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override
-    public void submitRenderTasks(software.bernie.geckolib.renderer.base.RenderPassInfo<software.bernie.geckolib.renderer.base.GeoRenderState> info,
+    public void submitRenderTasks(com.geckolib.renderer.base.RenderPassInfo<com.geckolib.renderer.base.GeoRenderState> info,
                                   net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, RenderType baseType) {
         com.fartypoopy.sexmod.client.geo.StyledWalk.submit(info, collector, baseType, (bone, style, poseStack) -> this.style(bone, style));
     }
 
-    private com.fartypoopy.sexmod.client.geo.StyledWalk.Style style(software.bernie.geckolib.cache.model.GeoBone bone,
+    private com.fartypoopy.sexmod.client.geo.StyledWalk.Style style(com.geckolib.cache.model.GeoBone bone,
                                                                     com.fartypoopy.sexmod.client.geo.StyledWalk.Style style) {
         String name = bone.name();
         if (name.equals("leftArm") || name.equals("rightArm")) {
@@ -60,7 +59,7 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
             if (!show) {
                 return null;
             }
-            return style.with(RenderTypes.entityCutoutNoCull(minecraft.player.getSkin().body().texturePath()));
+            return style.with(RenderTypes.entityCutout(minecraft.player.getSkin().body().texturePath()));
         }
         return style;
     }

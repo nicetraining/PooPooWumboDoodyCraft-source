@@ -28,32 +28,32 @@ public final class ClientHooks {
                 scenes.add(scene);
             }
         }
-        minecraft.setScreen(new CompanionActionScreen(companion, scenes, false));
+        minecraft.gui.setScreen(new CompanionActionScreen(companion, scenes, false));
     }
 
     /** The Dragon Staff's menu exists only for players that have a tribe (original: list of members not empty). */
     public static void openStaffMenu() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen == null && TribeClient.hasTribe()) {
-            minecraft.setScreen(new StaffRadialScreen());
+        if (minecraft.gui.screen() == null && TribeClient.hasTribe()) {
+            minecraft.gui.setScreen(new StaffRadialScreen());
             TribeClient.request();
         }
     }
 
     public static void openNameTribe(java.util.UUID tribeId) {
-        Minecraft.getInstance().setScreen(new NameTribeScreen(tribeId));
+        Minecraft.getInstance().gui.setScreen(new NameTribeScreen(tribeId));
     }
 
     public static void openBeeScreen(CompanionEntity bee) {
-        Minecraft.getInstance().setScreen(new BeeScreen(bee));
+        Minecraft.getInstance().gui.setScreen(new BeeScreen(bee));
     }
 
     /** A baked animation of this kind's animation file (null until GeckoLib has loaded it). */
-    public static software.bernie.geckolib.cache.animation.Animation bakedAnimation(
+    public static com.geckolib.cache.animation.Animation bakedAnimation(
             com.fartypoopy.sexmod.entity.CompanionKind kind, String name) {
-        var baked = software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().get(kind.animationResource());
+        var baked = com.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().get(kind.animationResource());
         if (baked == null || baked.getAnimation(name) == null) {
-            for (var file : software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().values()) {
+            for (var file : com.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().values()) {
                 if (file.getAnimation(name) != null) {
                     return file.getAnimation(name); // shared.* and other kinds' animations used in a scene
                 }
@@ -64,7 +64,7 @@ public final class ClientHooks {
     }
 
     public static void openActionPanel(CompanionEntity companion) {
-        Minecraft.getInstance().setScreen(new CompanionActionScreen(companion));
+        Minecraft.getInstance().gui.setScreen(new CompanionActionScreen(companion));
     }
 
     /** Animation choice: the carrier sees the first-person catch/pick-up/throw animations, everybody else the third-person ones. */
@@ -95,8 +95,8 @@ public final class ClientHooks {
         long now = kobold.level().getGameTime();
         if (distance < 10.0D && previous > 2.0D && distance < 2.0D && now - koboldGreetingAt >= 300L) {
             koboldGreetingAt = now;
-            minecraft.player.displayClientMessage(net.minecraft.network.chat.Component.literal("<")
-                    .append(kobold.getDisplayName()).append("> Hey master!"), false);
+            minecraft.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("<")
+                    .append(kobold.getDisplayName()).append("> Hey master!"));
             kobold.playCue("girls.kobold.heymaster.heymaster" + kobold.getRandom().nextInt(6), 1.0F);
         }
     }
@@ -110,7 +110,7 @@ public final class ClientHooks {
     public static void whopa(CompanionEntity girl) {
         net.minecraft.client.player.LocalPlayer local = net.minecraft.client.Minecraft.getInstance().player;
         if (local != null && local.position().distanceTo(girl.position()) < 10.0D) {
-            local.displayClientMessage(net.minecraft.network.chat.Component.literal("<").append(girl.getDisplayName()).append("> whopa"), false);
+            local.sendSystemMessage(net.minecraft.network.chat.Component.literal("<").append(girl.getDisplayName()).append("> whopa"));
         }
     }
 

@@ -1,8 +1,8 @@
 package com.fartypoopy.sexmod.client.geo;
 
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.cache.animation.Animation;
-import software.bernie.geckolib.cache.animation.keyframeevent.KeyFrameData;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.cache.animation.keyframeevent.KeyFrameData;
 
 import javax.annotation.Nullable;
 
@@ -31,7 +31,7 @@ public final class Anim {
         if (controller == null || controller.getCurrentAnimationPoint() == null) {
             return false;
         }
-        return controller.getCurrentAnimationPoint().loopType() == software.bernie.geckolib.animation.object.LoopType.LOOP;
+        return controller.getCurrentAnimationPoint().loopType() == com.geckolib.animation.object.LoopType.LOOP;
     }
 
     /** Length in ticks (5.1's unit). */

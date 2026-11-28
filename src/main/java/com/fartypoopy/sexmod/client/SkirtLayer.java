@@ -5,21 +5,20 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.entity.CompanionScene;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.renderer.base.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original dh.a(em, BufferBuilder, Tessellator): Manglelie's skirt is not made of cubes. Forty rings of three bones
  * (skirt_N_0..2) are joined by quads, alternating two shades of purple, and drawn flat shaded.
  */
-public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
+public final class SkirtLayer<R extends com.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     private static final int RINGS = 40;
     private static final int[] EVEN = {79, 74, 188};
     private static final int[] ODD = {63, 59, 150};
@@ -29,7 +28,7 @@ public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.G
     }
 
     @Override
-    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+    public void submitRenderTask(com.geckolib.renderer.base.RenderPassInfo<R> info,
                                  net.minecraft.client.renderer.SubmitNodeCollector collector) {
         R renderState = info.renderState();
         PoseStack poseStack = info.poseStack();
@@ -40,7 +39,7 @@ public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.G
         }
         com.fartypoopy.sexmod.client.geo.BonePass bones = frame.bones();
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
-        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        float partialTick = renderState.getGeckolibData(com.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }

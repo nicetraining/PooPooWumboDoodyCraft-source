@@ -6,8 +6,7 @@ import com.mojang.math.Axis;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.entity.GalathBoss;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -15,16 +14,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 import com.fartypoopy.sexmod.client.geo.Bone;
-import software.bernie.geckolib.renderer.base.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original da (Galath renderer) procedural geometry: wing membranes between wingRV0..13 / wingLV0..13 (galath.png tiles),
  * the two hair strands (12-corner prisms from the head), the bra strings (black lines) and the paralysis stars.
  */
-public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
+public final class GalathMeshLayer<R extends com.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("sexmod", "textures/entity/galath/galath.png");
     private static final Identifier STAR = Identifier.fromNamespaceAndPath("sexmod", "textures/star.png");
     private static final String[] BRA = {
@@ -47,7 +46,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     @Override
-    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+    public void submitRenderTask(com.geckolib.renderer.base.RenderPassInfo<R> info,
                                  net.minecraft.client.renderer.SubmitNodeCollector collector) {
         R renderState = info.renderState();
         PoseStack poseStack = info.poseStack();
@@ -67,9 +66,9 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     private void submit(R renderState, PoseStack poseStack, int packedLight, com.fartypoopy.sexmod.client.geo.BonePass model,
-                        MultiBufferSource bufferSource, net.minecraft.client.renderer.SubmitNodeCollector collector) {
+                        com.fartypoopy.sexmod.client.geo.Recorder bufferSource, net.minecraft.client.renderer.SubmitNodeCollector collector) {
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
-        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        float partialTick = renderState.getGeckolibData(com.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.GALATH) {
             return;
         }
@@ -157,7 +156,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
      * Original ef.a: a tongue ribbon of 12 segments. Every segment turns the growth direction by the three wave
      * functions; the cross-section tapers in X. Drawn in the bone's own frame in (152,45,62).
      */
-    private static void ribbon(com.fartypoopy.sexmod.client.geo.BonePass model, String boneName, MultiBufferSource bufferSource, PoseStack poseStack,
+    private static void ribbon(com.fartypoopy.sexmod.client.geo.BonePass model, String boneName, com.fartypoopy.sexmod.client.geo.Recorder bufferSource, PoseStack poseStack,
                                float offset, float length, Wave rx, Wave ry, Wave rz) {
         Bone bone = (model == null ? null : model.get(boneName));
         if (bone == null || bone.isHidden()) {
@@ -203,7 +202,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     /** Original da.e / c / f: Galath's tongue while licking or in the slow bed scene, and the daughter's tongue. */
-    private static void tongues(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource,
+    private static void tongues(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, com.fartypoopy.sexmod.client.geo.Recorder bufferSource,
                                 PoseStack poseStack, String animation, float elapsed) {
         var phase = entity.currentSceneAnimation();
         float progress = 0.0F;
@@ -266,10 +265,10 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         double armPitch = distance * 5.0D - 20.0D + pitchAngle - 110.0D;
         double armYaw = yaw + 80.0F;
         double bodyYaw = yaw + 90.0F;
-        software.bernie.geckolib.loading.math.MathParser.setVariable("pitch", state -> pitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armpitch", state -> armPitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armyaw", state -> armYaw);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("yaw", state -> bodyYaw);
+        com.geckolib.loading.math.MathParser.setVariable("pitch", state -> pitch);
+        com.geckolib.loading.math.MathParser.setVariable("armpitch", state -> armPitch);
+        com.geckolib.loading.math.MathParser.setVariable("armyaw", state -> armYaw);
+        com.geckolib.loading.math.MathParser.setVariable("yaw", state -> bodyYaw);
     }
 
     private static net.minecraft.world.phys.Vec3 world(CompanionEntity entity, float partialTick, Vector3f local) {
@@ -289,7 +288,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         poseStack.mulPose(bone.getModelSpaceMatrix());
         poseStack.scale(1.5F, 1.0F, 2.0F);
         poseStack.translate(0.0F, 0.0F, 0.05F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(110.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(110.0F));
         com.fartypoopy.sexmod.client.geo.Draw.item(entity, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
                 net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, bufferSource, packedLight);
         poseStack.popPose();
@@ -359,10 +358,10 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, Vector3f p, float u, float v) {
         consumer.addVertex(pose, p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0.0F, 1.0F, 0.0F);
     }
 
-    private static void wings(com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose) {
+    private static void wings(com.fartypoopy.sexmod.client.geo.BonePass model, com.fartypoopy.sexmod.client.geo.Recorder bufferSource, Matrix4f pose) {
         VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.entityTranslucentEmissive(TEXTURE));
         for (String side : new String[] {"wingRV", "wingLV"}) {
             Vector3f[] p = new Vector3f[14];
@@ -422,7 +421,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
             {0, 1, 5, 4}, {1, 2, 6, 5}, {3, 2, 6, 7}, {0, 4, 7, 3}, {0, 1, 2, 3},
             {4, 5, 9, 8}, {9, 10, 6, 5}, {10, 11, 7, 6}, {4, 7, 11, 8}, {8, 9, 10, 11}};
 
-    private static void hair(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose,
+    private static void hair(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, com.fartypoopy.sexmod.client.geo.Recorder bufferSource, Matrix4f pose,
                              float partialTick) {
         Bone head = (model == null ? null : model.get("head"));
         if (head == null) {
@@ -465,7 +464,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         }
     }
 
-    private static void bra(com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose) {
+    private static void bra(com.fartypoopy.sexmod.client.geo.BonePass model, com.fartypoopy.sexmod.client.geo.Recorder bufferSource, Matrix4f pose) {
         VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.lines());
         for (int i = 0; i + 1 < BRA.length; i++) {
             if (BRA[i] == null || BRA[i + 1] == null) {
@@ -486,7 +485,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         }
     }
 
-    private static void stars(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource,
+    private static void stars(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, com.fartypoopy.sexmod.client.geo.Recorder bufferSource,
                               PoseStack poseStack, float partialTick) {
         Vector3f origin = pos(model, "stars");
         if (origin == null) {
@@ -495,9 +494,9 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         poseStack.pushPose();
         poseStack.translate(origin.x, origin.y, origin.z);
         float time = entity.level().getGameTime() + partialTick;
-        poseStack.mulPose(Axis.XP.rotationDegrees((float) (Math.sin(time * 0.2D) * 5.0D)));
-        poseStack.mulPose(Axis.YP.rotationDegrees(time * 3.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.cos(time * 0.2D) * 5.0D)));
+        poseStack.rotate(Axis.XP.rotationDegrees((float) (Math.sin(time * 0.2D) * 5.0D)));
+        poseStack.rotate(Axis.YP.rotationDegrees(time * 3.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees((float) (Math.cos(time * 0.2D) * 5.0D)));
         Matrix4f pose = poseStack.last().pose();
         // a line strip before 1.21.9; drawn as its segments now (lines carry a normal and a width)
         VertexConsumer ring = bufferSource.getBuffer(RenderTypes.lines());

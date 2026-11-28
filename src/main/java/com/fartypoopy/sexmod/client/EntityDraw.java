@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
@@ -25,7 +25,7 @@ public final class EntityDraw {
 
     /** The camera of the frame being drawn. */
     public static CameraRenderState camera() {
-        return Minecraft.getInstance().gameRenderer.getLevelRenderState().cameraRenderState;
+        return Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
     }
 
     /** The camera's orientation (EntityRenderDispatcher.cameraOrientation() before 1.21.9). */

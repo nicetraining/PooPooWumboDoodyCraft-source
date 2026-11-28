@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.PyrocinicalEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -53,7 +52,7 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
 
     @Override
     public void submit(EntityState<PyrocinicalEntity> state, PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector buffers,
-                       net.minecraft.client.renderer.state.CameraRenderState camera) {
+                       net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         PyrocinicalEntity entity = state.entity;
         float partial = state.partialTick;
         Minecraft mc = Minecraft.getInstance();
@@ -100,7 +99,7 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
 
         pose.pushPose();
         pose.translate(0.0D, bob, 0.0D);
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.getMainCamera().yRot()));
+        pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.mainCamera().yRot()));
         pose.scale(scale, scale, scale);
         int full = 15728880;
         float shown = alpha;

@@ -31,7 +31,7 @@ public final class GalathBindingData extends SavedData {
     private static final String ENTITY_TAG = "Entity";
     /** 1.21.5 saved data is codec based: the tag format stays the same. */
     private static final net.minecraft.world.level.saveddata.SavedDataType<GalathBindingData> TYPE =
-            new net.minecraft.world.level.saveddata.SavedDataType<>(DATA_NAME, GalathBindingData::new,
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fartypoopy.sexmod.FapCraft.MOD_ID, "galath_bindings"), GalathBindingData::new,
                     CompoundTag.CODEC.xmap(tag -> load(tag, null), data -> data.save(new CompoundTag(), null)), DataFixTypes.LEVEL);
 
     private final Map<UUID, UUID> activeByOwner = new HashMap<>();

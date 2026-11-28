@@ -33,6 +33,14 @@ repositories {
             includeGroup('software.bernie.geckolib')
         }
     }
+    // GeckoLib for Minecraft 26.x is published on Modrinth only
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup('maven.modrinth')
+        }
+    }
 }
 
 base {
@@ -40,7 +48,7 @@ base {
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25) // Minecraft 26.x runs on Java 25
 
 minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
 //minecraft.accessTransformers.entry public net.minecraft.client.Minecraft textureManager # textureManager
@@ -102,11 +110,11 @@ dependencies {
     // And its provides the option to then use net.minecraft as the group, and one of; client, server or joined as the module name, plus the game version as version.
     // For all intends and purposes: You can treat this dependency as if it is a normal library you would use.
     implementation "net.neoforged:neoforge:${neo_version}"
-    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    implementation "maven.modrinth:geckolib:${geckolib_version}"
     // GeckoLib ships inside the mod jar (NeoForge jar-in-jar), pinned to the tested version: a newer GeckoLib once
     // refused 132 of the original's animations (4.9.3, easing names in keyframe vectors). Players need no separate
     // GeckoLib jar; another one in the mods folder must be this exact version, or NeoForge reports the conflict.
-    jarJar("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}") {
+    jarJar("maven.modrinth:geckolib") {
         version {
             strictly "[${geckolib_version}]"
             prefer geckolib_version
@@ -150,7 +158,7 @@ tasks.withType(ProcessResources).configureEach {
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            geckolib_version       : geckolib_version,
+            geckolib_version       : geckolib_mod_version,
     ]
     inputs.properties replaceProperties
 

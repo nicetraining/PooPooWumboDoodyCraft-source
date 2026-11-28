@@ -64,18 +64,18 @@ public final class GameTestRegistration {
         if (System.getProperty("neoforge.enabledGameTestNamespaces") == null) { // only the game test run sets it
             return;
         }
-        Map<String, Holder<TestEnvironmentDefinition>> environments = new HashMap<>();
+        Map<String, Holder<TestEnvironmentDefinition<?>>> environments = new HashMap<>();
         for (Method method : FapCraftGameTests.class.getDeclaredMethods()) {
             if (!isTest(method)) {
                 continue;
             }
             GameTest test = method.getAnnotation(GameTest.class);
-            Holder<TestEnvironmentDefinition> environment = environments.computeIfAbsent(test.batch(), batch ->
+            Holder<TestEnvironmentDefinition<?>> environment = environments.computeIfAbsent(test.batch(), batch ->
                     event.registerEnvironment(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "batch_" + batch.toLowerCase(Locale.ROOT))));
             Identifier id = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, name(method));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id),
-                    new TestData<>(environment, Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, test.template()),
-                            test.timeoutTicks(), 0, true, Rotation.NONE, false, 1, 1, true)));
+                    new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, test.template()),
+                            test.timeoutTicks(), 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 }

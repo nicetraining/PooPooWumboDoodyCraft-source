@@ -10,9 +10,9 @@ import net.minecraft.world.level.Level;
  * The tribe control tool. Right-click (on a Kobold or a block) is handled by the Kobold and by {@code TribeEvents};
  * in the air it opens the four-quadrant menu for players that have a tribe. The item has no default use.
  */
-public final class DragonStaffItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
-            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+public final class DragonStaffItem extends LegacyPurposeItem implements com.geckolib.animatable.GeoItem {
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache cache =
+            com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public DragonStaffItem(Properties properties) {
         super(properties, "dragon_staff", 0);
@@ -20,11 +20,11 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
 
     /** Original hy.registerControllers: none, the staff geo is static. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 
@@ -38,12 +38,12 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
 
     /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
     @Override
-    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
-        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+    public void createGeoRenderer(java.util.function.Consumer<com.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new com.geckolib.animatable.client.GeoRenderProvider() {
             private com.fartypoopy.sexmod.client.DragonStaffRenderer renderer;
 
             @Override
-            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+            public com.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null) {
                     this.renderer = new com.fartypoopy.sexmod.client.DragonStaffRenderer();
                 }
