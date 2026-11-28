@@ -66,6 +66,7 @@ public final class FapCraft {
         ModPotions.register(modEventBus);
         ModSounds.register(modEventBus);
         com.fartypoopy.sexmod.worldgen.ModStructures.register(modEventBus);
+        com.fartypoopy.sexmod.gametest.GameTestRegistration.register(modEventBus);
 
         modEventBus.addListener(com.fartypoopy.sexmod.network.CompanionActionPayload::register);
         modEventBus.addListener(com.fartypoopy.sexmod.network.OpenSceneMenuPayload::register);

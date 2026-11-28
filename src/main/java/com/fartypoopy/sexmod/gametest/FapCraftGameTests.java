@@ -16,14 +16,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +31,6 @@ import java.util.UUID;
  * refactors (Phase 2 onward) can be checked against it. Run with:
  * {@code .\gradlew.bat gameTestServer}
  */
-@GameTestHolder(FapCraft.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class FapCraftGameTests {
     /** Registry paths of the 16 secondary IDs kept from the 1.12.2 jar. */
     private static final List<String> SECONDARY_ENTITY_IDS = List.of(
@@ -64,7 +59,7 @@ public final class FapCraftGameTests {
             }
         }
         if (!missing.isEmpty()) {
-            helper.fail("Missing " + what + ": " + missing);
+            helper.fail(net.minecraft.network.chat.Component.literal("Missing " + what + ": " + missing));
         }
     }
 
@@ -90,7 +85,7 @@ public final class FapCraftGameTests {
             }
         }
         if (!bad.isEmpty()) {
-            helper.fail(bad.size() + " animation values do not compile, e.g. " + bad.subList(0, Math.min(5, bad.size())));
+            helper.fail(net.minecraft.network.chat.Component.literal(bad.size() + " animation values do not compile, e.g. " + bad.subList(0, Math.min(5, bad.size()))));
         }
         helper.succeed();
     }
@@ -148,7 +143,7 @@ public final class FapCraftGameTests {
         drops.removeIf(e -> e.getItem().is(net.minecraft.world.item.Items.BIRCH_PLANKS)
                 || e.getItem().is(net.minecraft.world.item.Items.OAK_DOOR) && e.getItem().getCount() == 2);
         if (!drops.isEmpty()) {
-            helper.fail("placing the houses broke blocks: " + drops.stream().map(e -> e.getItem().toString()).toList());
+            helper.fail(net.minecraft.network.chat.Component.literal("placing the houses broke blocks: " + drops.stream().map(e -> e.getItem().toString()).toList()));
         }
         helper.succeed();
     }
@@ -163,7 +158,7 @@ public final class FapCraftGameTests {
         for (String name : new String[]{"jenny", "ellie", "bia", "luna", "goblin_lair"}) {
             var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", name);
             if (!structures.containsKey(id) || !sets.containsKey(id)) {
-                helper.fail("structure and structure set sexmod:" + name + " are loaded");
+                helper.fail(net.minecraft.network.chat.Component.literal("structure and structure set sexmod:" + name + " are loaded"));
                 return;
             }
         }
@@ -177,7 +172,7 @@ public final class FapCraftGameTests {
                     || state.getValue(net.minecraft.world.level.block.DoorBlock.FACING) != facing
                     || !state.getValue(net.minecraft.world.level.block.DoorBlock.HINGE).getSerializedName().equals(hinge)
                     || state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN) != open) {
-                helper.fail("door at " + pos + " is " + state + ", expected facing " + facing + " hinge " + hinge + " open " + open);
+                helper.fail(net.minecraft.network.chat.Component.literal("door at " + pos + " is " + state + ", expected facing " + facing + " hinge " + hinge + " open " + open));
             }
         }
     }
@@ -198,7 +193,7 @@ public final class FapCraftGameTests {
             }
         }
         if (!missing.isEmpty()) {
-            helper.fail("untranslated scene labels: " + missing);
+            helper.fail(net.minecraft.network.chat.Component.literal("untranslated scene labels: " + missing));
         }
         helper.succeed();
     }
@@ -210,7 +205,7 @@ public final class FapCraftGameTests {
             paths.add(kind.registryPath());
         }
         if (paths.size() != 11) {
-            helper.fail("Expected 11 companion kinds, found " + paths.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("Expected 11 companion kinds, found " + paths.size()));
         }
         requireAll(helper, "companion entity types", BuiltInRegistries.ENTITY_TYPE, paths);
         helper.succeed();
@@ -241,7 +236,7 @@ public final class FapCraftGameTests {
                 .filter(key -> key.getNamespace().equals(FapCraft.MOD_ID))
                 .count();
         if (count != EXPECTED_SOUND_EVENTS) {
-            helper.fail("Expected " + EXPECTED_SOUND_EVENTS + " sound events, found " + count);
+            helper.fail(net.minecraft.network.chat.Component.literal("Expected " + EXPECTED_SOUND_EVENTS + " sound events, found " + count));
         }
         helper.succeed();
     }
@@ -254,18 +249,18 @@ public final class FapCraftGameTests {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id(kind.registryPath()));
             Entity entity = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             if (!(entity instanceof CompanionEntity)) {
-                helper.fail(kind + " did not create a CompanionEntity, got " + entity);
+                helper.fail(net.minecraft.network.chat.Component.literal(kind + " did not create a CompanionEntity, got " + entity));
                 return;
             }
             entity.moveTo(spawnAt.x, spawnAt.y, spawnAt.z);
             if (!helper.getLevel().addFreshEntity(entity)) {
-                helper.fail(kind + " could not be added to the level");
+                helper.fail(net.minecraft.network.chat.Component.literal(kind + " could not be added to the level"));
             }
             spawned.add(entity);
         }
         for (Entity entity : spawned) {
             if (!entity.isAlive()) {
-                helper.fail(entity.getType() + " is not alive right after spawning");
+                helper.fail(net.minecraft.network.chat.Component.literal(entity.getType() + " is not alive right after spawning"));
             }
             entity.discard();
         }
@@ -289,26 +284,26 @@ public final class FapCraftGameTests {
         CompanionInventoryMenu lunaMenu = new CompanionInventoryMenu(1, player.getInventory(), luna);
         CompanionInventoryMenu jennyMenu = new CompanionInventoryMenu(2, player.getInventory(), jenny);
         if (lunaMenu.slots.size() != 7 + 36) {
-            helper.fail("Luna menu should have 7 companion slots, slots=" + lunaMenu.slots.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("Luna menu should have 7 companion slots, slots=" + lunaMenu.slots.size()));
         }
         if (jennyMenu.slots.size() != 6 + 36) {
-            helper.fail("Jenny menu should have 6 companion slots, slots=" + jennyMenu.slots.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("Jenny menu should have 6 companion slots, slots=" + jennyMenu.slots.size()));
         }
         Slot weapon = jennyMenu.slots.get(0);
         Slot bow = jennyMenu.slots.get(1);
         Slot helmet = jennyMenu.slots.get(2);
         Slot rod = lunaMenu.slots.get(6);
         if (!weapon.mayPlace(new ItemStack(Items.IRON_SWORD)) || weapon.mayPlace(new ItemStack(Items.BOW))) {
-            helper.fail("weapon slot must take swords/tools only");
+            helper.fail(net.minecraft.network.chat.Component.literal("weapon slot must take swords/tools only"));
         }
         if (!bow.mayPlace(new ItemStack(Items.BOW)) || bow.mayPlace(new ItemStack(Items.IRON_SWORD))) {
-            helper.fail("bow slot must take bows only");
+            helper.fail(net.minecraft.network.chat.Component.literal("bow slot must take bows only"));
         }
         if (!helmet.mayPlace(new ItemStack(Items.IRON_HELMET)) || helmet.mayPlace(new ItemStack(Items.IRON_BOOTS))) {
-            helper.fail("helmet slot must take helmets only");
+            helper.fail(net.minecraft.network.chat.Component.literal("helmet slot must take helmets only"));
         }
         if (!rod.mayPlace(new ItemStack(Items.FISHING_ROD)) || rod.mayPlace(new ItemStack(Items.STICK))) {
-            helper.fail("rod slot must take fishing rods only");
+            helper.fail(net.minecraft.network.chat.Component.literal("rod slot must take fishing rods only"));
         }
         luna.discard();
         jenny.discard();
@@ -320,7 +315,7 @@ public final class FapCraftGameTests {
         for (CompanionKind kind : CompanionKind.values()) {
             boolean expected = kind == CompanionKind.KOBOLD || kind == CompanionKind.BEE;
             if (kind.hasStorage() != expected) {
-                helper.fail(kind + " storage flag is wrong");
+                helper.fail(net.minecraft.network.chat.Component.literal(kind + " storage flag is wrong"));
             }
         }
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
@@ -331,10 +326,10 @@ public final class FapCraftGameTests {
         copy.readAdditionalSaveData(tag);
         ItemStack loaded = copy.storage().getItem(26);
         if (!loaded.is(Items.DIAMOND) || loaded.getCount() != 3) {
-            helper.fail("storage contents were not restored, got " + loaded
+            helper.fail(net.minecraft.network.chat.Component.literal("storage contents were not restored, got " + loaded
                     + "; original=" + kobold.storage().getItem(26)
                     + "; savedTag=" + tag.get("FapCraftStorage")
-                    + "; copyKind=" + copy.kind());
+                    + "; copyKind=" + copy.kind()));
         }
         kobold.equipment().setItem(2, new ItemStack(Items.IRON_HELMET));
         CompoundTag equipTag = new CompoundTag();
@@ -342,7 +337,7 @@ public final class FapCraftGameTests {
         CompanionEntity equipCopy = spawnKind(helper, CompanionKind.KOBOLD);
         equipCopy.readAdditionalSaveData(equipTag);
         if (!equipCopy.equipment().getItem(2).is(Items.IRON_HELMET) || !equipCopy.equipment().getItem(0).isEmpty()) {
-            helper.fail("helmet did not stay in slot 2 after reload");
+            helper.fail(net.minecraft.network.chat.Component.literal("helmet did not stay in slot 2 after reload"));
         }
         equipCopy.discard();
         kobold.discard();
@@ -364,31 +359,31 @@ public final class FapCraftGameTests {
         requireCost(helper, CompanionScene.KOBOLD_ANAL, Items.GOLD_INGOT, 3);
         requireCost(helper, CompanionScene.KOBOLD_BLOWJOB, Items.IRON_PICKAXE, 1);
         if (!CompanionActions.costOf(CompanionScene.JENNY_WAVE).isEmpty()) {
-            helper.fail("actions without an entry must be free");
+            helper.fail(net.minecraft.network.chat.Component.literal("actions without an entry must be free"));
         }
         if (CompanionActions.canAfford(player, luna, CompanionScene.LUNA_SITTING)) {
-            helper.fail("an empty inventory cannot afford a paid action");
+            helper.fail(net.minecraft.network.chat.Component.literal("an empty inventory cannot afford a paid action"));
         }
         player.getInventory().setItem(0, new ItemStack(Items.COD, 2));
         player.getInventory().setItem(1, new ItemStack(Items.COD, 1));
         if (CompanionActions.canAfford(player, luna, CompanionScene.LUNA_SITTING)) {
-            helper.fail("the price must fit in one stack (2+1 cod is not enough)");
+            helper.fail(net.minecraft.network.chat.Component.literal("the price must fit in one stack (2+1 cod is not enough)"));
         }
         player.getInventory().setItem(2, new ItemStack(Items.COD, 5));
         if (!CompanionActions.canAfford(player, luna, CompanionScene.LUNA_SITTING)) {
-            helper.fail("a stack of 5 cod should afford a 3 cod action");
+            helper.fail(net.minecraft.network.chat.Component.literal("a stack of 5 cod should afford a 3 cod action"));
         }
         CompanionActions.pay(player, luna, CompanionScene.LUNA_SITTING);
         if (player.getInventory().countItem(Items.COD) != 5) {
-            helper.fail("paying should leave 5 cod in total, left " + player.getInventory().countItem(Items.COD));
+            helper.fail(net.minecraft.network.chat.Component.literal("paying should leave 5 cod in total, left " + player.getInventory().countItem(Items.COD)));
         }
         if (!CompanionActions.costFor(kobold, player, CompanionScene.KOBOLD_ANAL).is(Items.GOLD_INGOT)) {
-            helper.fail("a stranger pays a wild Kobold");
+            helper.fail(net.minecraft.network.chat.Component.literal("a stranger pays a wild Kobold"));
         }
         kobold.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT, 200));
         if (!CompanionActions.costFor(kobold, player, CompanionScene.KOBOLD_ANAL).isEmpty()) {
-            helper.fail("a Kobold under the horny effect is free");
+            helper.fail(net.minecraft.network.chat.Component.literal("a Kobold under the horny effect is free"));
         }
         luna.discard();
         kobold.discard();
@@ -398,7 +393,7 @@ public final class FapCraftGameTests {
     private static void requireCost(GameTestHelper helper, CompanionScene scene, net.minecraft.world.item.Item item, int count) {
         ItemStack cost = CompanionActions.costOf(scene);
         if (!cost.is(item) || cost.getCount() != count) {
-            helper.fail(scene + " should cost " + count + " x " + item + ", got " + cost);
+            helper.fail(net.minecraft.network.chat.Component.literal(scene + " should cost " + count + " x " + item + ", got " + cost));
         }
     }
 
@@ -412,37 +407,37 @@ public final class FapCraftGameTests {
         var jennyActions = CompanionActions.actionsFor(jenny, player);
         if (jennyActions.size() != 4 || jennyActions.contains(CompanionScene.JENNY_WAVE)
                 || !jennyActions.contains(CompanionScene.JENNY_STRIP)) {
-            helper.fail("Jenny offers blowjob, boobjob, doggy and strip, got " + jennyActions);
+            helper.fail(net.minecraft.network.chat.Component.literal("Jenny offers blowjob, boobjob, doggy and strip, got " + jennyActions));
         }
         var koboldActions = CompanionActions.actionsFor(kobold, player);
         if (koboldActions.size() != 2 || koboldActions.contains(CompanionScene.KOBOLD_MATING_PRESS)) {
-            helper.fail("a stranger gets anal and oral only, got " + koboldActions);
+            helper.fail(net.minecraft.network.chat.Component.literal("a stranger gets anal and oral only, got " + koboldActions));
         }
         if (!CompanionKind.KOBOLD.opensMenuToStrangers() || CompanionKind.JENNY.opensMenuToStrangers()) {
-            helper.fail("only the Kobold menu is public");
+            helper.fail(net.minecraft.network.chat.Component.literal("only the Kobold menu is public"));
         }
         if (!kobold.mayUseSceneActions(player) || !jenny.mayUseSceneActions(player)) {
-            helper.fail("a girl who follows nobody is open to every player");
+            helper.fail(net.minecraft.network.chat.Component.literal("a girl who follows nobody is open to every player"));
         }
         jenny.setMaster(UUID.randomUUID());
         if (jenny.mayUseSceneActions(player) || jenny.canUsePanel(player)) {
-            helper.fail("a girl following someone else is busy for everybody else");
+            helper.fail(net.minecraft.network.chat.Component.literal("a girl following someone else is busy for everybody else"));
         }
         kobold.setMaster(UUID.randomUUID());
         if (!kobold.mayUseSceneActions(player)) {
-            helper.fail("the Kobold's scene menu stays public even when it has a master");
+            helper.fail(net.minecraft.network.chat.Component.literal("the Kobold's scene menu stays public even when it has a master"));
         }
         jenny.setMaster(player.getUUID());
         if (!jenny.canUsePanel(player)) {
-            helper.fail("her master gets the panel");
+            helper.fail(net.minecraft.network.chat.Component.literal("her master gets the panel"));
         }
         if (CompanionActions.actionsFor(luna, player).size() != 3) {
-            helper.fail("Luna offers three actions");
+            helper.fail(net.minecraft.network.chat.Component.literal("Luna offers three actions"));
         }
         if (!CompanionActions.showsFixedButtons(CompanionKind.JENNY)
                 || CompanionActions.showsFixedButtons(CompanionKind.ALLIE)
                 || CompanionActions.showsFixedButtons(CompanionKind.KOBOLD)) {
-            helper.fail("fixed follow/home column: Jenny yes, Allie and Kobold no");
+            helper.fail(net.minecraft.network.chat.Component.literal("fixed follow/home column: Jenny yes, Allie and Kobold no"));
         }
         jenny.discard();
         kobold.discard();
@@ -456,25 +451,25 @@ public final class FapCraftGameTests {
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         jenny.setMaster(player.getUUID());
         if (!jenny.isMaster(player) || !jenny.isFollowing()) {
-            helper.fail("setMaster should make her follow the player");
+            helper.fail(net.minecraft.network.chat.Component.literal("setMaster should make her follow the player"));
         }
         CompoundTag tag = new CompoundTag();
         jenny.addAdditionalSaveData(tag);
         for (String key : List.of("FapCraftOwner", "FapCraftMode", "FapCraftFollowing", "master")) {
             if (tag.contains(key)) {
-                helper.fail("the original saves no owner or follow state, found " + key);
+                helper.fail(net.minecraft.network.chat.Component.literal("the original saves no owner or follow state, found " + key));
             }
         }
         if (!tag.contains("girlID")) {
-            helper.fail("girlID must be saved");
+            helper.fail(net.minecraft.network.chat.Component.literal("girlID must be saved"));
         }
         CompanionEntity copy = spawnKind(helper, CompanionKind.JENNY);
         copy.readAdditionalSaveData(tag);
         if (copy.hasMaster()) {
-            helper.fail("after a reload she follows nobody");
+            helper.fail(net.minecraft.network.chat.Component.literal("after a reload she follows nobody"));
         }
         if (!copy.girlId().equals(jenny.girlId())) {
-            helper.fail("girlID must survive a reload");
+            helper.fail(net.minecraft.network.chat.Component.literal("girlID must survive a reload"));
         }
         jenny.discard();
         copy.discard();
@@ -486,31 +481,31 @@ public final class FapCraftGameTests {
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
         bia.hurt(bia.damageSources().generic(), 1000.0F);
         if (!bia.isDeadOrDying()) {
-            helper.fail("without a master lethal damage kills her");
+            helper.fail(net.minecraft.network.chat.Component.literal("without a master lethal damage kills her"));
         }
 
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         jenny.setMaster(UUID.randomUUID());
         jenny.hurt(jenny.damageSources().generic(), 1000.0F);
         if (jenny.isDeadOrDying() || !jenny.isDowned() || jenny.action() != CompanionAction.DOWNED) {
-            helper.fail("with a master lethal damage leaves her downed; health=" + jenny.getHealth());
+            helper.fail(net.minecraft.network.chat.Component.literal("with a master lethal damage leaves her downed; health=" + jenny.getHealth()));
         }
         if (Math.abs(jenny.getHealth() - 1.0F) > 0.01F) {
-            helper.fail("downed at 1 HP, got " + jenny.getHealth());
+            helper.fail(net.minecraft.network.chat.Component.literal("downed at 1 HP, got " + jenny.getHealth()));
         }
         float before = jenny.getHealth();
         jenny.invulnerableTime = 0;
         jenny.hurt(jenny.damageSources().generic(), 5.0F);
         if (jenny.getHealth() != before) {
-            helper.fail("a downed girl takes no damage");
+            helper.fail(net.minecraft.network.chat.Component.literal("a downed girl takes no damage"));
         }
         jenny.heal(2.0F);
         if (!jenny.isDowned()) {
-            helper.fail("she stays downed until she is fully healed");
+            helper.fail(net.minecraft.network.chat.Component.literal("she stays downed until she is fully healed"));
         }
         jenny.heal(1000.0F);
         if (jenny.isDowned() || jenny.action() != CompanionAction.NONE) {
-            helper.fail("full health ends the downed state");
+            helper.fail(net.minecraft.network.chat.Component.literal("full health ends the downed state"));
         }
         bia.discard();
         jenny.discard();
@@ -543,17 +538,17 @@ public final class FapCraftGameTests {
                         var holder = (net.minecraft.core.Holder<?>) itemField.get(entry);
                         if (holder.value() == com.fartypoopy.sexmod.registry.ModItems.ALLIES_LAMP.get()) {
                             if (!name.equals("pool2")) {
-                                helper.fail("the lamp is in " + table + " " + name);
+                                helper.fail(net.minecraft.network.chat.Component.literal("the lamp is in " + table + " " + name));
                             }
                             found = true;
                         }
                     }
                 } catch (ReflectiveOperationException exception) {
-                    helper.fail(exception.toString());
+                    helper.fail(net.minecraft.network.chat.Component.literal(exception.toString()));
                 }
             }
             if (found != !table.equals("desert_pyramid")) {
-                helper.fail("lamp in " + table + ": " + found);
+                helper.fail(net.minecraft.network.chat.Component.literal("lamp in " + table + ": " + found));
             }
         }
         helper.succeed();
@@ -570,9 +565,9 @@ public final class FapCraftGameTests {
         // gu: armour 8, toughness 3 -> 5 * (1 - max(8 / 5, 8 - 20 / 11) / 25)
         float expected = 5.0F * (1.0F - Math.max(8.0F / 5.0F, 8.0F - 20.0F / 11.0F) / 25.0F);
         if (Math.abs(before - jenny.getHealth() - expected) > 0.01F) {
-            helper.fail("a diamond chestplate lets " + expected + " of 5 through, health " + before + " -> " + jenny.getHealth()
+            helper.fail(net.minecraft.network.chat.Component.literal("a diamond chestplate lets " + expected + " of 5 through, health " + before + " -> " + jenny.getHealth()
                     + " (hit " + hit + ", chest " + jenny.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                    + ", direct " + com.fartypoopy.sexmod.entity.GirlArmour.apply(jenny, jenny.damageSources().cactus(), 5.0F) + ")");
+                    + ", direct " + com.fartypoopy.sexmod.entity.GirlArmour.apply(jenny, jenny.damageSources().cactus(), 5.0F) + ")"));
         }
         jenny.discard();
         helper.succeed();
@@ -585,19 +580,19 @@ public final class FapCraftGameTests {
         // doggySwitch at 0.375 s of the soft loop (tick 7.5), only with the fast key held
         if (prone.keyframeSwitch(2, 8, true, random) != 3 || prone.keyframeSwitch(2, 8, false, random) != -1
                 || prone.keyframeSwitch(2, 5, true, random) != -1 || prone.keyframeSwitch(2, 37, true, random) != 3) {
-            helper.fail("soft turns hard at the doggySwitch keyframe of each soft loop while fast is held");
+            helper.fail(net.minecraft.network.chat.Component.literal("soft turns hard at the doggySwitch keyframe of each soft loop while fast is held"));
         }
         // doggyReset at 0.625 s of the hard loop: a different one of hard1..3
         for (int current : new int[] {3, 5, 6}) {
             int next = prone.keyframeSwitch(current, 13, true, random);
             if (next == current || (next != 3 && next != 5 && next != 6)) {
-                helper.fail("doggyReset picks another hard variant, got " + next + " from " + current);
+                helper.fail(net.minecraft.network.chat.Component.literal("doggyReset picks another hard variant, got " + next + " from " + current));
             }
         }
         // fp PRONE_DOGGY_HARD: length 34, followUp SOFT (doggyReset restarts the count while the key is held)
         if (prone.previousLoopPhase(3) != 2 || prone.previousLoopPhase(5) != 2 || prone.finalePhase() != 4
                 || prone.phase(3).durationTicks() != 34 || !prone.fastAlwaysEndsSlow()) {
-            helper.fail("the hard loop returns to soft 34 ticks after its last restart and finishes with prone_doggy_cum");
+            helper.fail(net.minecraft.network.chat.Component.literal("the hard loop returns to soft 34 ticks after its last restart and finishes with prone_doggy_cum"));
         }
         helper.succeed();
     }
@@ -608,16 +603,16 @@ public final class FapCraftGameTests {
         // original e2.S: starts at 1, attackDone counts it on (back to 0 at 3), so the animations go attack1, attack2, attack0, ...
         int[] expected = {2, 0, 1, 2};
         if (jenny.attackCycle != 1) {
-            helper.fail("the first attack is attack1, got " + jenny.attackCycle);
+            helper.fail(net.minecraft.network.chat.Component.literal("the first attack is attack1, got " + jenny.attackCycle));
         }
         for (int value : expected) {
             jenny.attackDone();
             if (jenny.attackCycle != value || !jenny.attackFinished) {
-                helper.fail("after attackDone expected attack" + value + ", got " + jenny.attackCycle);
+                helper.fail(net.minecraft.network.chat.Component.literal("after attackDone expected attack" + value + ", got " + jenny.attackCycle));
             }
         }
         if (jenny.weaponMode() != 0) {
-            helper.fail("a girl outside a fight shows no weapon, mode " + jenny.weaponMode());
+            helper.fail(net.minecraft.network.chat.Component.literal("a girl outside a fight shows no weapon, mode " + jenny.weaponMode()));
         }
         jenny.discard();
         helper.succeed();
@@ -632,18 +627,18 @@ public final class FapCraftGameTests {
         jenny.setMaster(UUID.randomUUID());
         jenny.startGoHome();
         if (jenny.hasMaster()) {
-            helper.fail("going home ends the following");
+            helper.fail(net.minecraft.network.chat.Component.literal("going home ends the following"));
         }
         if (jenny.action() != CompanionAction.THROW_PEARL) {
-            helper.fail("she starts with the pearl throw, action=" + jenny.action());
+            helper.fail(net.minecraft.network.chat.Component.literal("she starts with the pearl throw, action=" + jenny.action()));
         }
         // checked when the routine ends: afterwards her normal AI may already stroll away from home
         helper.succeedWhen(() -> {
             if (jenny.action() != CompanionAction.NONE) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("the routine ends after the teleport, action=" + jenny.action());
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("the routine ends after the teleport, action=" + jenny.action()));
             }
             if (jenny.position().distanceTo(Vec3.atBottomCenterOf(home)) > 1.5D) {
-                helper.fail("she should stand at home, is at " + jenny.position() + " home " + home);
+                helper.fail(net.minecraft.network.chat.Component.literal("she should stand at home, is at " + jenny.position() + " home " + home));
             }
             jenny.discard();
         });
@@ -657,35 +652,35 @@ public final class FapCraftGameTests {
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
         requireCost(helper, CompanionScene.JENNY_STRIP, Items.GOLD_INGOT, 1);
         if (!CompanionActions.costFor(jenny, player, CompanionScene.JENNY_STRIP).is(Items.GOLD_INGOT)) {
-            helper.fail("stripping a dressed Jenny costs a gold ingot");
+            helper.fail(net.minecraft.network.chat.Component.literal("stripping a dressed Jenny costs a gold ingot"));
         }
         if (!CompanionActions.actionsFor(ellie, player).equals(List.of(CompanionScene.ELLIE_CARRY))) {
-            helper.fail("dressed Ellie offers only her carry scene");
+            helper.fail(net.minecraft.network.chat.Component.literal("dressed Ellie offers only her carry scene"));
         }
         if (!CompanionActions.costFor(bia, player, CompanionScene.BIA_STRIP).isEmpty()) {
-            helper.fail("Bia's strip is free");
+            helper.fail(net.minecraft.network.chat.Component.literal("Bia's strip is free"));
         }
         jenny.toggleClothing();
         ellie.toggleClothing();
         if (!jenny.isNude() || !ellie.isNude()) {
-            helper.fail("toggling undresses");
+            helper.fail(net.minecraft.network.chat.Component.literal("toggling undresses"));
         }
         if (!CompanionActions.costFor(jenny, player, CompanionScene.JENNY_STRIP).isEmpty()) {
-            helper.fail("dressing up again is free");
+            helper.fail(net.minecraft.network.chat.Component.literal("dressing up again is free"));
         }
         if (!CompanionActions.actionsFor(ellie, player).equals(List.of(CompanionScene.ELLIE_STRIP))) {
-            helper.fail("nude Ellie offers only dress up");
+            helper.fail(net.minecraft.network.chat.Component.literal("nude Ellie offers only dress up"));
         }
         CompoundTag tag = new CompoundTag();
         jenny.addAdditionalSaveData(tag);
         CompanionEntity copy = spawnKind(helper, CompanionKind.JENNY);
         copy.readAdditionalSaveData(tag);
         if (copy.isNude()) {
-            helper.fail("nudity is not saved: she is dressed after a reload");
+            helper.fail(net.minecraft.network.chat.Component.literal("nudity is not saved: she is dressed after a reload"));
         }
         jenny.toggleClothing();
         if (jenny.isNude()) {
-            helper.fail("toggling again dresses her");
+            helper.fail(net.minecraft.network.chat.Component.literal("toggling again dresses her"));
         }
         jenny.discard();
         ellie.discard();
@@ -700,16 +695,16 @@ public final class FapCraftGameTests {
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
         if (!CompanionActions.actionsFor(bia, player).equals(
                 List.of(CompanionScene.BIA_STRIP, CompanionScene.BIA_TALK, CompanionScene.BIA_HEADPAT))) {
-            helper.fail("Bia offers strip, talk and head pat, got " + CompanionActions.actionsFor(bia, player));
+            helper.fail(net.minecraft.network.chat.Component.literal("Bia offers strip, talk and head pat, got " + CompanionActions.actionsFor(bia, player)));
         }
         if (!CompanionScene.BIA_ANAL.requiresBed() || !CompanionScene.BIA_PRONE.requiresBed()) {
-            helper.fail("both second-menu scenes need a bed");
+            helper.fail(net.minecraft.network.chat.Component.literal("both second-menu scenes need a bed"));
         }
         if (!CompanionScene.BIA_TALK.isPrelude() || CompanionScene.BIA_ANAL.isPrelude()) {
-            helper.fail("talk is only a prelude");
+            helper.fail(net.minecraft.network.chat.Component.literal("talk is only a prelude"));
         }
         if (CompanionScene.BIA_TALK.phases().size() != 3) {
-            helper.fail("talk, wait for the choice, response");
+            helper.fail(net.minecraft.network.chat.Component.literal("talk, wait for the choice, response"));
         }
         bia.discard();
         helper.succeed();
@@ -721,7 +716,7 @@ public final class FapCraftGameTests {
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
 
         if (bia.beginBedWalk(helper.getLevel(), player, CompanionScene.BIA_ANAL) || bia.isBedWalking()) {
-            helper.fail("with no bed she refuses (nobedinsight) and does not walk");
+            helper.fail(net.minecraft.network.chat.Component.literal("with no bed she refuses (nobedinsight) and does not walk"));
         }
 
         net.minecraft.core.BlockPos foot = new net.minecraft.core.BlockPos(3, 1, 2);
@@ -734,20 +729,20 @@ public final class FapCraftGameTests {
                 net.minecraft.world.level.block.state.properties.BedPart.HEAD));
 
         if (!bia.beginBedWalk(helper.getLevel(), player, CompanionScene.BIA_ANAL) || !bia.isBedWalking()) {
-            helper.fail("with a bed she starts walking to it instead of starting the scene");
+            helper.fail(net.minecraft.network.chat.Component.literal("with a bed she starts walking to it instead of starting the scene"));
         }
         if (bia.isInScene()) {
-            helper.fail("no scene animation plays before she has reached the bed");
+            helper.fail(net.minecraft.network.chat.Component.literal("no scene animation plays before she has reached the bed"));
         }
         Vec3 target = bia.bedWalkTarget();
         Vec3 bedCenter = helper.absoluteVec(new Vec3(3.5, 1.0, 2.5));
         if (target == null || target.distanceTo(bedCenter) > 2.6D || target.distanceTo(bedCenter) < 0.9D) {
-            helper.fail("her spot is on a side of the bed, got " + target);
+            helper.fail(net.minecraft.network.chat.Component.literal("her spot is on a side of the bed, got " + target));
         }
         if (!CompanionScene.BIA_ANAL.waitScene().isWaitScene()
                 || CompanionScene.BIA_PRONE.waitScene() != CompanionScene.BIA_SIT_WAIT
                 || !CompanionScene.BIA_TALK.locksControls()) {
-            helper.fail("wait scenes and the talk control lock exist");
+            helper.fail(net.minecraft.network.chat.Component.literal("wait scenes and the talk control lock exist"));
         }
         bia.discard();
         helper.succeed();
@@ -771,7 +766,7 @@ public final class FapCraftGameTests {
                     beds.append(pos.toShortString()).append(' ');
                 }
             }
-            helper.fail("with no bed Jenny refuses and does not walk (jenny " + origin.toShortString() + ", beds " + beds + ")");
+            helper.fail(net.minecraft.network.chat.Component.literal("with no bed Jenny refuses and does not walk (jenny " + origin.toShortString() + ", beds " + beds + ")"));
         }
         net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
@@ -780,11 +775,11 @@ public final class FapCraftGameTests {
         helper.setBlock(new net.minecraft.core.BlockPos(3, 1, 3), bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         if (!jenny.beginBedWalk(helper.getLevel(), player, CompanionScene.JENNY_DOGGY) || !jenny.isBedWalking()) {
-            helper.fail("with a bed Jenny walks to it first");
+            helper.fail(net.minecraft.network.chat.Component.literal("with a bed Jenny walks to it first"));
         }
         if (CompanionScene.JENNY_DOGGY.waitScene() != CompanionScene.JENNY_DOGGY_WAIT
                 || !CompanionScene.JENNY_DOGGY_WAIT.isWaitScene()) {
-            helper.fail("Jenny's doggy has a wait scene");
+            helper.fail(net.minecraft.network.chat.Component.literal("Jenny's doggy has a wait scene"));
         }
         jenny.discard();
         helper.succeed();
@@ -801,12 +796,12 @@ public final class FapCraftGameTests {
                 || CompanionScene.ALLIE_DEEPTHROAT.isPrelude()
                 || !CompanionScene.ALLIE_DEEPTHROAT.hasPartner()
                 || !CompanionScene.ALLIE_PREPARE.locksControls()) {
-            helper.fail("Allie's scene chain is not set up as in the original");
+            helper.fail(net.minecraft.network.chat.Component.literal("Allie's scene chain is not set up as in the original"));
         }
         CompanionEntity allie = spawnKind(helper, CompanionKind.ALLIE);
         helper.runAfterDelay(12, () -> {
             if (allie.isAlive()) {
-                helper.fail("an Allie without a wish scene should vanish (original: state NULL removes her)");
+                helper.fail(net.minecraft.network.chat.Component.literal("an Allie without a wish scene should vanish (original: state NULL removes her)"));
             }
             helper.succeed();
         });
@@ -820,22 +815,22 @@ public final class FapCraftGameTests {
         tag.putInt("ticksUntilBirth", 100);
         slime.readAdditionalSaveData(tag);
         if (slime.slimeHornyLevel() != 3 || !slime.isPregnant() || !slime.isNude()) {
-            helper.fail("the slime's horny level, pregnancy and nudity are read from the save");
+            helper.fail(net.minecraft.network.chat.Component.literal("the slime's horny level, pregnancy and nudity are read from the save"));
         }
         CompoundTag saved = new CompoundTag();
         slime.addAdditionalSaveData(saved);
         if (saved.getInt("hornyLevel") != 3 || saved.getInt("ticksUntilBirth") != 100) {
-            helper.fail("the slime's horny level and birth timer are saved");
+            helper.fail(net.minecraft.network.chat.Component.literal("the slime's horny level and birth timer are saved"));
         }
         com.fartypoopy.sexmod.entity.FriendlySlimeEntity baby =
                 com.fartypoopy.sexmod.registry.ModEntities.FRIENDLY_SLIME.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (baby == null) {
-            helper.fail("the friendly slime entity can be created");
+            helper.fail(net.minecraft.network.chat.Component.literal("the friendly slime entity can be created"));
             return;
         }
         baby.setSize(1, true);
         if (baby.ageInTicks() != 0 || baby.getSize() != 1 || CompanionScene.SLIME_DOGGY.requiresBed()) {
-            helper.fail("a new baby slime is size 1 and age 0; the slime's doggy needs no bed");
+            helper.fail(net.minecraft.network.chat.Component.literal("a new baby slime is size 1 and age 0; the slime's doggy needs no bed"));
         }
         slime.discard();
         helper.succeed();
@@ -845,7 +840,7 @@ public final class FapCraftGameTests {
     public static void beeTamedAndChestFlagsSurviveReload(GameTestHelper helper) {
         CompanionEntity bee = spawnKind(helper, CompanionKind.BEE);
         if (bee.isBeeTamed() || bee.hasBeeChest()) {
-            helper.fail("a new bee is wild and has no chest");
+            helper.fail(net.minecraft.network.chat.Component.literal("a new bee is wild and has no chest"));
         }
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("isTamed", true);
@@ -854,7 +849,7 @@ public final class FapCraftGameTests {
         CompoundTag saved = new CompoundTag();
         bee.addAdditionalSaveData(saved);
         if (!bee.isBeeTamed() || !bee.hasBeeChest() || !saved.getBoolean("isTamed") || !saved.getBoolean("hasChest")) {
-            helper.fail("isTamed and hasChest are read and saved with the original keys");
+            helper.fail(net.minecraft.network.chat.Component.literal("isTamed and hasChest are read and saved with the original keys"));
         }
         bee.discard();
         helper.succeed();
@@ -870,8 +865,8 @@ public final class FapCraftGameTests {
             if (!gear.getItem(0).is(net.minecraft.world.item.Items.IRON_SWORD)
                     || !gear.getItem(1).is(net.minecraft.world.item.Items.BOW)
                     || rod != (kind == CompanionKind.LUNA)) {
-                helper.fail(kind + " spawned with " + gear.getItem(0) + ", " + gear.getItem(1) + ", " + gear.getItem(6)
-                        + " (original: iron sword, bow, and for Luna a fishing rod)");
+                helper.fail(net.minecraft.network.chat.Component.literal(kind + " spawned with " + gear.getItem(0) + ", " + gear.getItem(1) + ", " + gear.getItem(6)
+                        + " (original: iron sword, bow, and for Luna a fishing rod)"));
                 return;
             }
             girl.discard();
@@ -901,11 +896,11 @@ public final class FapCraftGameTests {
         });
         helper.runAfterDelay(80, () -> {
             if (!landed[0]) {
-                helper.fail("the bee never reached the floor (lowest " + lowest[0] + " above it)");
+                helper.fail(net.minecraft.network.chat.Component.literal("the bee never reached the floor (lowest " + lowest[0] + " above it)"));
                 return;
             }
             if (!bee.isAlive() || bee.getHealth() < bee.getMaxHealth()) {
-                helper.fail("a bee was hurt by a fall: health " + bee.getHealth() + " of " + bee.getMaxHealth());
+                helper.fail(net.minecraft.network.chat.Component.literal("a bee was hurt by a fall: health " + bee.getHealth() + " of " + bee.getMaxHealth()));
                 return;
             }
             bee.discard();
@@ -983,7 +978,7 @@ public final class FapCraftGameTests {
             }
             if (hook == null || !hook.isBobbing() || now != com.fartypoopy.sexmod.entity.LunaFishing.IDLE) {
                 com.fartypoopy.sexmod.entity.LunaFishing.ignoreBiomes = false;
-                helper.fail("Luna walked to the water, cast her rod and the bobber floats (state " + luna.fishState() + ", hook " + hook + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("Luna walked to the water, cast her rod and the bobber floats (state " + luna.fishState() + ", hook " + hook + ")"));
                 return;
             }
             hook.forceBite();
@@ -992,13 +987,13 @@ public final class FapCraftGameTests {
             int state = luna.fishState();
             if (state != com.fartypoopy.sexmod.entity.LunaFishing.EAT && state != com.fartypoopy.sexmod.entity.LunaFishing.THROW_AWAY) {
                 com.fartypoopy.sexmod.entity.LunaFishing.ignoreBiomes = false;
-                helper.fail("after the bite she reeled in and eats or throws away the catch (state " + state + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("after the bite she reeled in and eats or throws away the catch (state " + state + ")"));
             }
         });
         helper.runAfterDelay(560, () -> {
             com.fartypoopy.sexmod.entity.LunaFishing.ignoreBiomes = false;
             if (fishing.catches() != 1 || luna.fishState() == com.fartypoopy.sexmod.entity.LunaFishing.EAT) {
-                helper.fail("the catch is finished and she starts over (catches " + fishing.catches() + ", state " + luna.fishState() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the catch is finished and she starts over (catches " + fishing.catches() + ", state " + luna.fishState() + ")"));
                 return;
             }
             luna.discard();
@@ -1019,10 +1014,10 @@ public final class FapCraftGameTests {
         // polled, not sampled at one tick: her first boss tick can come late while the forced arena chunks load
         helper.succeedWhen(() -> {
             if (galath.hasMaster() || !galath.wildBoss() || galath.bossTargetId() != player.getId()) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("a wild Galath targets the player within 20 blocks (target " + galath.bossTargetId() + ", galath " + galath.position() + " state " + galath.bossState() + " alive " + galath.isAlive() + ", player " + player.position() + " id " + player.getId() + " creative " + player.isCreative() + " inLevel " + level.players().contains(player) + ")");
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("a wild Galath targets the player within 20 blocks (target " + galath.bossTargetId() + ", galath " + galath.position() + " state " + galath.bossState() + " alive " + galath.isAlive() + ", player " + player.position() + " id " + player.getId() + " creative " + player.isCreative() + " inLevel " + level.players().contains(player) + ")"));
             }
             if (galath.boss().attack() == null) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("she starts an attack once she has a target");
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("she starts an attack once she has a target"));
             }
         });
     }
@@ -1054,9 +1049,9 @@ public final class FapCraftGameTests {
         });
         helper.runAfterDelay(160, () -> {
             if (state[0] != 1) {
-                helper.fail("she never targeted the player");
+                helper.fail(net.minecraft.network.chat.Component.literal("she never targeted the player"));
             } else if (retargets[0] > 0) {
-                helper.fail("she keeps taking the dead player as her target (" + retargets[0] + " ticks), replaying her line each time");
+                helper.fail(net.minecraft.network.chat.Component.literal("she keeps taking the dead player as her target (" + retargets[0] + " ticks), replaying her line each time"));
             } else {
                 galath.discard();
                 helper.succeed();
@@ -1084,7 +1079,7 @@ public final class FapCraftGameTests {
         zombie.setNoGravity(true);
         level.addFreshEntity(zombie);
         if (!galath.startRide(player)) {
-            helper.fail("the owner could not mount her");
+            helper.fail(net.minecraft.network.chat.Component.literal("the owner could not mount her"));
             return;
         }
         Vec3 start = galath.position();
@@ -1105,9 +1100,9 @@ public final class FapCraftGameTests {
             daughter.discard();
             zombie.discard();
             if (targeted[0] > 0) {
-                helper.fail("she fought a mob while ridden (" + targeted[0] + " ticks)");
+                helper.fail(net.minecraft.network.chat.Component.literal("she fought a mob while ridden (" + targeted[0] + " ticks)"));
             } else if (moved < 4.0D) {
-                helper.fail("she did not fly where the rider steered (moved " + moved + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("she did not fly where the rider steered (moved " + moved + ")"));
             } else {
                 helper.succeed();
             }
@@ -1129,7 +1124,7 @@ public final class FapCraftGameTests {
         galath.moveTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
         galath.setMaster(player.getUUID());
         if (!galath.startRide(player)) {
-            helper.fail("the owner could not mount her");
+            helper.fail(net.minecraft.network.chat.Component.literal("the owner could not mount her"));
             return;
         }
         long start = helper.getTick();
@@ -1151,9 +1146,9 @@ public final class FapCraftGameTests {
             helper.getLevel().getServer().getPlayerList().remove(player);
             galath.discard();
             if (!landed) {
-                helper.fail("she never reached the ground (" + where + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("she never reached the ground (" + where + ")"));
             } else if (health < player.getMaxHealth()) {
-                helper.fail("the rider took the dive as fall damage (health " + health + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the rider took the dive as fall damage (health " + health + ")"));
             } else {
                 helper.succeed();
             }
@@ -1184,16 +1179,16 @@ public final class FapCraftGameTests {
         });
         helper.runAfterDelay(30, () -> {
             if (galath.bossTargetId() != player.getId()) {
-                helper.fail("she has targeted the player before he runs (target " + galath.bossTargetId() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("she has targeted the player before he runs (target " + galath.bossTargetId() + ")"));
             }
         });
         helper.runAfterDelay(150, () -> {
             if (galath.bossTargetId() != player.getId()) {
-                helper.fail("she still hunts a player who ran 40 blocks away (target " + galath.bossTargetId() + ", at " + galath.position() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("she still hunts a player who ran 40 blocks away (target " + galath.bossTargetId() + ", at " + galath.position() + ")"));
                 return;
             }
             if (galath.distanceTo(player) > 26.0F) {
-                helper.fail("she flew after him (distance " + galath.distanceTo(player) + ", state " + galath.bossState() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("she flew after him (distance " + galath.distanceTo(player) + ", state " + galath.bossState() + ")"));
                 return;
             }
             helper.succeed();
@@ -1219,7 +1214,7 @@ public final class FapCraftGameTests {
         helper.onEachTick(() -> {
             if (galath.bossState() == com.fartypoopy.sexmod.entity.GalathBoss.S_CHARGE) {
                 if (++charged[0] > 150) {
-                    helper.fail("her charge goes past the player and ends (state still charge after " + charged[0] + " ticks at " + galath.position() + ")");
+                    helper.fail(net.minecraft.network.chat.Component.literal("her charge goes past the player and ends (state still charge after " + charged[0] + " ticks at " + galath.position() + ")"));
                 }
             } else if (charged[0] > 0 && galath.boss().attack() != com.fartypoopy.sexmod.entity.GalathBoss.Attack.RAPE) {
                 helper.succeed();
@@ -1243,11 +1238,11 @@ public final class FapCraftGameTests {
             }
             checked[0] = true;
             if (mang.distanceTo(galath) > 3.2F) {
-                helper.fail("the wild Manglelie ran up to the grounded Galath (distance " + mang.distanceTo(galath) + ", action " + mang.action() + "; Galath on the ground " + galath.onGround() + ", her target " + galath.boss().target() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the wild Manglelie ran up to the grounded Galath (distance " + mang.distanceTo(galath) + ", action " + mang.action() + "; Galath on the ground " + galath.onGround() + ", her target " + galath.boss().target() + ")"));
                 return;
             }
             if (mang.action() == com.fartypoopy.sexmod.entity.CompanionAction.MANG_RUN) {
-                helper.fail("once she is there she stands still instead of running against Galath's legs (" + mang.action() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("once she is there she stands still instead of running against Galath's legs (" + mang.action() + ")"));
                 return;
             }
             galath.discard();
@@ -1274,7 +1269,7 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(160, () -> {
             int state = galath.bossState();
             if (state != com.fartypoopy.sexmod.entity.GalathBoss.S_KO_GROUND) {
-                helper.fail("a paralysed Galath does not take off because a player walked up (state " + state + ", paralysed " + galath.boss().paralysed() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("a paralysed Galath does not take off because a player walked up (state " + state + ", paralysed " + galath.boss().paralysed() + ")"));
                 return;
             }
             galath.discard();
@@ -1294,7 +1289,7 @@ public final class FapCraftGameTests {
                 "animation.galath.corrupt_cum");
         try (var in = FapCraftGameTests.class.getResourceAsStream("/assets/sexmod/animations/galath/galath.animation.json")) {
             if (in == null) {
-                helper.fail("the Galath animation file is on the classpath");
+                helper.fail(net.minecraft.network.chat.Component.literal("the Galath animation file is on the classpath"));
                 return;
             }
             var root = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
@@ -1310,11 +1305,11 @@ public final class FapCraftGameTests {
                 }
             }
             if (missing.length() > 0) {
-                helper.fail("these Galath animations leave the wings in the spread bind pose:" + missing);
+                helper.fail(net.minecraft.network.chat.Component.literal("these Galath animations leave the wings in the spread bind pose:" + missing));
                 return;
             }
         } catch (java.io.IOException e) {
-            helper.fail(e.toString());
+            helper.fail(net.minecraft.network.chat.Component.literal(e.toString()));
             return;
         }
         helper.succeed();
@@ -1340,7 +1335,7 @@ public final class FapCraftGameTests {
         });
         helper.runAfterDelay(80, () -> {
             if (!galath.boss().knocked()) {
-                helper.fail("the reflected ball knocked Galath out (state " + galath.bossState() + ", ball alive " + ball.isAlive() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the reflected ball knocked Galath out (state " + galath.bossState() + ", ball alive " + ball.isAlive() + ")"));
                 return;
             }
             helper.succeed();
@@ -1360,17 +1355,17 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(5, () -> galath.hurt(level.damageSources().generic(), 1000.0F));
         helper.runAfterDelay(200, () -> {
             if (!galath.isAlive() || galath.getHealth() <= 0.0F || !galath.boss().paralysed()) {
-                helper.fail("at zero health she is paralysed instead of dying (alive " + galath.isAlive() + ", hp " + galath.getHealth() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("at zero health she is paralysed instead of dying (alive " + galath.isAlive() + ", hp " + galath.getHealth() + ")"));
                 return;
             }
             if (galath.bossState() != com.fartypoopy.sexmod.entity.GalathBoss.S_KO_GROUND) {
-                helper.fail("a paralysed Galath lies on the ground (state " + galath.bossState() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("a paralysed Galath lies on the ground (state " + galath.bossState() + ")"));
                 return;
             }
             player.moveTo(galath.getX() + 2.0D, galath.getY(), galath.getZ());
             var interaction = galath.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
             if (galath.currentScene() != com.fartypoopy.sexmod.entity.CompanionScene.GALATH_WILD_CORRUPT) {
-                helper.fail("right-clicking her starts the corrupt scene (scene " + galath.currentScene() + ", result " + interaction + ", wild " + galath.wildBoss() + ", dist " + player.distanceToSqr(galath) + ", inScene " + galath.isInScene() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("right-clicking her starts the corrupt scene (scene " + galath.currentScene() + ", result " + interaction + ", wild " + galath.wildBoss() + ", dist " + player.distanceToSqr(galath) + ", inScene " + galath.isInScene() + ")"));
                 return;
             }
             helper.succeed();
@@ -1395,11 +1390,11 @@ public final class FapCraftGameTests {
         com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, far);
         helper.runAfterDelay(150, () -> {
             if (near.distanceTo(player) > 6.0F) {
-                helper.fail("a tamed Galath within 16 blocks walks to her owner (distance " + near.distanceTo(player) + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("a tamed Galath within 16 blocks walks to her owner (distance " + near.distanceTo(player) + ")"));
                 return;
             }
             if (far.distanceTo(player) > 6.0F) {
-                helper.fail("a tamed Galath beyond 16 blocks teleports to her owner (distance " + far.distanceTo(player) + ", state " + far.bossState() + ", action " + far.action() + ", master " + far.hasMaster() + ", ai " + far.isNoAi() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("a tamed Galath beyond 16 blocks teleports to her owner (distance " + far.distanceTo(player) + ", state " + far.bossState() + ", action " + far.action() + ", master " + far.hasMaster() + ", ai " + far.isNoAi() + ")"));
                 return;
             }
             helper.succeed();
@@ -1425,11 +1420,11 @@ public final class FapCraftGameTests {
             var plain = com.fartypoopy.sexmod.entity.CompanionActions.actionsFor(alone, player);
             var family = com.fartypoopy.sexmod.entity.CompanionActions.actionsFor(mother, player);
             if (plain.contains(CompanionScene.GALATH_THREESOME) || !plain.contains(CompanionScene.GALATH_COWGIRL)) {
-                helper.fail("without a daughter her menu has cowgirl, anal, ride only: " + plain);
+                helper.fail(net.minecraft.network.chat.Component.literal("without a daughter her menu has cowgirl, anal, ride only: " + plain));
             }
             if (!family.contains(CompanionScene.GALATH_THREESOME) || mother.daughter() == null) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException(
-                        "with a daughter on her head the menu adds the threesome: " + family + " daughter " + mother.daughter());
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal(
+                        "with a daughter on her head the menu adds the threesome: " + family + " daughter " + mother.daughter()));
             }
         });
     }
@@ -1442,12 +1437,12 @@ public final class FapCraftGameTests {
         var bedPos = helper.absolutePos(new net.minecraft.core.BlockPos(10, 223, 10));
         var north = net.minecraft.core.Direction.NORTH;
         if (!com.fartypoopy.sexmod.entity.GalathMorning.hasSpace(level, bedPos, north)) {
-            helper.fail("an empty side of the bed has enough space");
+            helper.fail(net.minecraft.network.chat.Component.literal("an empty side of the bed has enough space"));
             return;
         }
         level.setBlockAndUpdate(bedPos.west().above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         if (com.fartypoopy.sexmod.entity.GalathMorning.hasSpace(level, bedPos, north)) {
-            helper.fail("a block on the right side of the bed blocks the scene");
+            helper.fail(net.minecraft.network.chat.Component.literal("a block on the right side of the bed blocks the scene"));
             return;
         }
         level.setBlockAndUpdate(bedPos.west().above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
@@ -1460,7 +1455,7 @@ public final class FapCraftGameTests {
         if (!galath.startWildScene(player, CompanionScene.GALATH_MORNING)
                 || galath.currentScene() != CompanionScene.GALATH_MORNING
                 || daughter.currentScene() != CompanionScene.MANGLELIE_BED) {
-            helper.fail("the morning scene starts Galath and her daughter together (" + galath.currentScene() + " / " + daughter.currentScene() + ")");
+            helper.fail(net.minecraft.network.chat.Component.literal("the morning scene starts Galath and her daughter together (" + galath.currentScene() + " / " + daughter.currentScene() + ")"));
             return;
         }
         helper.succeed();
@@ -1479,23 +1474,23 @@ public final class FapCraftGameTests {
                 || !config.bonesToHide.equals(java.util.Set.of("hair", "hat")) || !config.enableWhenNude
                 || config.guiSizeFactor != 1.5F || config.guiVerticalPositioning != 2.0F || config.version != 1.2F
                 || !"customHead".equals(config.attachBone()) || config.fits(CompanionKind.ELLIE) || !config.fits(CompanionKind.JENNY)) {
-            helper.fail("a valid cfg parses into its fields (" + config.error + ")");
+            helper.fail(net.minecraft.network.chat.Component.literal("a valid cfg parses into its fields (" + config.error + ")"));
             return;
         }
         var bad = com.fartypoopy.sexmod.custommodel.CustomModelConfig.parse("x",
                 "wear_type=HAT\nwhich_lighting=DEFAULT\nversion=1".getBytes(java.nio.charset.StandardCharsets.UTF_8), "x.cfg");
         if (bad.error == null || !bad.error.startsWith("you entered 'HAT' into the 'wear_type' field")) {
-            helper.fail("a bad wear type is reported: " + bad.error);
+            helper.fail(net.minecraft.network.chat.Component.literal("a bad wear type is reported: " + bad.error));
             return;
         }
         for (String name : new String[] {"../evil", "a/b", "a\\b", "cross", "has space", "a#b", "C:x", ""}) {
             if (com.fartypoopy.sexmod.custommodel.CustomModelConfig.validName(name)) {
-                helper.fail("'" + name + "' must not be a valid custom model name");
+                helper.fail(net.minecraft.network.chat.Component.literal("'" + name + "' must not be a valid custom model name"));
                 return;
             }
         }
         if (!com.fartypoopy.sexmod.custommodel.CustomModels.parseCode("hat#cross##shoe#").equals(java.util.Set.of("hat", "shoe"))) {
-            helper.fail("model codes split on '#' and skip the cross");
+            helper.fail(net.minecraft.network.chat.Component.literal("model codes split on '#' and skip the cross"));
             return;
         }
         helper.succeed();
@@ -1507,17 +1502,17 @@ public final class FapCraftGameTests {
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
         java.util.List<Integer> values = java.util.List.of(40, 3, 7, 5, 2, 80, 20, 1, 2, 3, 1);
         if (!kobold.girlSpecificValid(values)) {
-            helper.fail("kobold values within their bounds are valid");
+            helper.fail(net.minecraft.network.chat.Component.literal("kobold values within their bounds are valid"));
             return;
         }
         kobold.applyGirlSpecific(values);
         if (!kobold.girlSpecificValues().equals(values)) {
-            helper.fail("kobold values round trip: " + kobold.girlSpecificValues());
+            helper.fail(net.minecraft.network.chat.Component.literal("kobold values round trip: " + kobold.girlSpecificValues()));
             return;
         }
         if (kobold.girlSpecificValid(java.util.List.of(40, 3, 7, 8, 2, 80, 20, 1, 2, 3, 1))
                 || kobold.girlSpecificValid(java.util.List.of(-1, 3, 7, 5, 2, 80, 20, 1, 2, 3, 1))) {
-            helper.fail("out-of-range kobold values are refused");
+            helper.fail(net.minecraft.network.chat.Component.literal("out-of-range kobold values are refused"));
             return;
         }
         CompanionEntity goblin = spawnKind(helper, CompanionKind.GOBLIN);
@@ -1525,7 +1520,7 @@ public final class FapCraftGameTests {
         java.util.List<Integer> look = java.util.List.of(3, 2, 1, 15, 4, 5, 7, 4, 5);
         goblin.applyGirlSpecific(look);
         if (!goblin.girlSpecificValues().equals(look) || !goblin.goblinModel().endsWith("-01-")) {
-            helper.fail("goblin values round trip and keep the crown: " + goblin.goblinModel());
+            helper.fail(net.minecraft.network.chat.Component.literal("goblin values round trip and keep the crown: " + goblin.goblinModel()));
             return;
         }
         helper.succeed();
@@ -1542,7 +1537,7 @@ public final class FapCraftGameTests {
         CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.JENNY).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         loaded.load(tag);
         if (!"hat#".equals(loaded.modelCode())) {
-            helper.fail("a girl's model code is saved with her");
+            helper.fail(net.minecraft.network.chat.Component.literal("a girl's model code is saved with her"));
             return;
         }
         UUID owner = UUID.randomUUID();
@@ -1551,13 +1546,13 @@ public final class FapCraftGameTests {
         galath.setModelCode("horns#");
         var data = com.fartypoopy.sexmod.data.GalathBindingData.get(level.getServer());
         if (!"horns#".equals(data.modelCode(owner, false))) {
-            helper.fail("Galath's model code is kept for her owner");
+            helper.fail(net.minecraft.network.chat.Component.literal("Galath's model code is kept for her owner"));
             return;
         }
         net.minecraft.nbt.CompoundTag galathTag = new net.minecraft.nbt.CompoundTag();
         galath.saveWithoutId(galathTag);
         if (galathTag.contains("sexmod:customModel")) {
-            helper.fail("Galath does not save her model code herself");
+            helper.fail(net.minecraft.network.chat.Component.literal("Galath does not save her model code herself"));
             return;
         }
         data.setModelCode(owner, false, "");
@@ -1596,12 +1591,12 @@ public final class FapCraftGameTests {
         com.fartypoopy.sexmod.entity.PlayerForms.startActionForTest(form, male, "action.names.boobjob");
         if (form.currentScene() != CompanionScene.JENNY_BOOBJOB || !form.scenePartnerId().map(male.getUUID()::equals).orElse(false)
                 || !form.isNude()) {
-            helper.fail("the boobjob starts on the form, nude, with the asker as partner (" + form.currentScene() + ")");
+            helper.fail(net.minecraft.network.chat.Component.literal("the boobjob starts on the form, nude, with the asker as partner (" + form.currentScene() + ")"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.leave(girl);
         if (form.isInScene()) {
-            helper.fail("jumping out ends the form's scene");
+            helper.fail(net.minecraft.network.chat.Component.literal("jumping out ends the form's scene"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.become(girl, null);
@@ -1626,7 +1621,7 @@ public final class FapCraftGameTests {
                 form[0] = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
                 com.fartypoopy.sexmod.entity.PlayerForms.startWait(girl, spot, 0.0F);
                 if (form[0].formWait() != 1) {
-                    helper.fail("the wait starts with the intro");
+                    helper.fail(net.minecraft.network.chat.Component.literal("the wait starts with the intro"));
                 }
             }
             if (form[0] != null && !stepped[0] && form[0].formWait() == 2) {
@@ -1637,9 +1632,9 @@ public final class FapCraftGameTests {
         helper.succeedWhen(() -> {
             CompanionEntity f = form[0];
             if (f == null || f.currentScene() != CompanionScene.JENNY_DOGGY || !f.scenePartnerId().map(male.getUUID()::equals).orElse(false)) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("the player stepping up starts the doggy scene ("
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("the player stepping up starts the doggy scene ("
                         + (f == null ? "no form" : f.currentScene() + ", wait " + f.formWait() + ", ticks " + f.formWaitTicks
-                        + ", age " + f.tickCount) + ")");
+                        + ", age " + f.tickCount) + ")"));
             }
             f.stopScene();
             com.fartypoopy.sexmod.entity.PlayerForms.become(girl, null);
@@ -1663,11 +1658,11 @@ public final class FapCraftGameTests {
                 form[0] = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
                 com.fartypoopy.sexmod.entity.PlayerForms.startWait(girl, spot, 0.0F);
                 if (form[0].formWait() != 1 || !form[0].formWaitAnims().isEmpty() || form[0].isNude()) {
-                    helper.fail("at the bed Bia stands there dressed until her player picks");
+                    helper.fail(net.minecraft.network.chat.Component.literal("at the bed Bia stands there dressed until her player picks"));
                 }
                 com.fartypoopy.sexmod.entity.PlayerForms.chooseFollowUp(girl, "doggy");
                 if (!"sitdown|sitdownidle".equals(form[0].formWaitAnims()) || !form[0].isNude()) {
-                    helper.fail("doggy undresses her and sits her down (" + form[0].formWaitAnims() + ")");
+                    helper.fail(net.minecraft.network.chat.Component.literal("doggy undresses her and sits her down (" + form[0].formWaitAnims() + ")"));
                 }
             }
             if (form[0] != null && !stepped[0] && form[0].formWait() == 2) {
@@ -1678,11 +1673,11 @@ public final class FapCraftGameTests {
         helper.succeedWhen(() -> {
             CompanionEntity f = form[0];
             if (f == null || f.currentScene() != CompanionScene.BIA_PRONE || !f.scenePartnerId().map(male.getUUID()::equals).orElse(false)) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("the next player starts her prone scene ("
-                        + (f == null ? "no form" : f.currentScene() + ", wait " + f.formWait()) + ")");
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("the next player starts her prone scene ("
+                        + (f == null ? "no form" : f.currentScene() + ", wait " + f.formWait()) + ")"));
             }
             if (Math.abs(f.getZ() - (spot.z + 1.0D)) > 0.01D) {
-                helper.fail("the doggy intro moves her one block on (z " + f.getZ() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the doggy intro moves her one block on (z " + f.getZ() + ")"));
             }
             f.stopScene();
             com.fartypoopy.sexmod.entity.PlayerForms.become(girl, null);
@@ -1708,7 +1703,7 @@ public final class FapCraftGameTests {
                 form[0] = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
                 com.fartypoopy.sexmod.entity.PlayerForms.pickUpGoblin(form[0], carrier);
                 if (form[0].goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.PICK_UP) {
-                    helper.fail("sneak-clicking her picks her up");
+                    helper.fail(net.minecraft.network.chat.Component.literal("sneak-clicking her picks her up"));
                 }
                 return;
             }
@@ -1723,7 +1718,7 @@ public final class FapCraftGameTests {
             if (stage[0] == 3) {
                 stage[0] = 1;
                 if (Math.abs(girl.getY() - (carrier.getY() + 2.0D)) > 0.01D || f.distanceTo(carrier) > 0.01F) {
-                    helper.fail("her player is held 2 above the carrier, the form sits on him (dy " + (girl.getY() - carrier.getY()) + ")");
+                    helper.fail(net.minecraft.network.chat.Component.literal("her player is held 2 above the carrier, the form sits on him (dy " + (girl.getY() - carrier.getY()) + ")"));
                 }
                 com.fartypoopy.sexmod.entity.PlayerForms.goblinWheel(f, carrier, 0);
             }
@@ -1734,8 +1729,8 @@ public final class FapCraftGameTests {
         helper.succeedWhen(() -> {
             CompanionEntity f = form[0];
             if (stage[0] != 2 || f.goblinCarrier().isPresent() || girl.isNoGravity()) {
-                throw new net.minecraft.gametest.framework.GameTestAssertException("the throw lets her fly off on her own (stage "
-                        + stage[0] + ", state " + (f == null ? -1 : f.goblinState()) + ")");
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("the throw lets her fly off on her own (stage "
+                        + stage[0] + ", state " + (f == null ? -1 : f.goblinState()) + ")"));
             }
             com.fartypoopy.sexmod.entity.PlayerForms.become(girl, null);
         });
@@ -1752,23 +1747,23 @@ public final class FapCraftGameTests {
         com.fartypoopy.sexmod.entity.PlayerForms.become(girl, CompanionKind.BEE);
         CompanionEntity form = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
         if (!girl.getAbilities().mayfly || form.outfit() != com.fartypoopy.sexmod.entity.OutfitMode.ARMORED) {
-            helper.fail("the Bee form lets her fly and starts armored");
+            helper.fail(net.minecraft.network.chat.Component.literal("the Bee form lets her fly and starts armored"));
             return;
         }
         form.moveTo(girl.position());
         com.fartypoopy.sexmod.entity.PlayerForms.startActionForTest(form, male, "action.names.sex");
         if (form.currentScene() != CompanionScene.BEE_SEX || form.outfit() != com.fartypoopy.sexmod.entity.OutfitMode.DEFAULT) {
-            helper.fail("her scene starts on the bare model (" + form.currentScene() + ", " + form.outfit() + ")");
+            helper.fail(net.minecraft.network.chat.Component.literal("her scene starts on the bare model (" + form.currentScene() + ", " + form.outfit() + ")"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.leave(girl);
         if (form.outfit() != com.fartypoopy.sexmod.entity.OutfitMode.ARMORED) {
-            helper.fail("after her scene she is armored again");
+            helper.fail(net.minecraft.network.chat.Component.literal("after her scene she is armored again"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.become(girl, null);
         if (girl.getAbilities().mayfly) {
-            helper.fail("leaving the Bee form takes the flight away");
+            helper.fail(net.minecraft.network.chat.Component.literal("leaving the Bee form takes the flight away"));
             return;
         }
         helper.succeed();
@@ -1784,27 +1779,27 @@ public final class FapCraftGameTests {
         com.fartypoopy.sexmod.entity.PlayerForms.become(player, CompanionKind.KOBOLD);
         CompanionEntity form = com.fartypoopy.sexmod.entity.PlayerForms.formOf(player);
         if (form == null || form.kind() != CompanionKind.KOBOLD || !form.formOwner().map(player.getUUID()::equals).orElse(false)) {
-            helper.fail("picking the Kobold makes a Kobold form owned by the player");
+            helper.fail(net.minecraft.network.chat.Component.literal("picking the Kobold makes a Kobold form owned by the player"));
             return;
         }
         if (form.isPickable() || !form.isInvulnerableTo(level(helper), level(helper).damageSources().generic()) || form.getBbWidth() > 0.02F
                 || !"hat#".equals(form.modelCode()) || form.girlSpecificValues().get(0) != 40) {
-            helper.fail("the form is untouchable, tiny and wears the stored look");
+            helper.fail(net.minecraft.network.chat.Component.literal("the form is untouchable, tiny and wears the stored look"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.become(player, null);
         if (!form.isRemoved() || com.fartypoopy.sexmod.entity.PlayerForms.formOf(player) != null) {
-            helper.fail("picking yourself removes the form");
+            helper.fail(net.minecraft.network.chat.Component.literal("picking yourself removes the form"));
             return;
         }
         if (com.fartypoopy.sexmod.entity.PlayerForms.hasForm(CompanionKind.MANGLELIE)) {
-            helper.fail("Manglelie has no player form");
+            helper.fail(net.minecraft.network.chat.Component.literal("Manglelie has no player form"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.become(player, CompanionKind.GALATH);
         CompanionEntity galath = com.fartypoopy.sexmod.entity.PlayerForms.formOf(player);
         if (galath == null || galath.boss().bar().isVisible() || !galath.boss().bar().getPlayers().isEmpty()) {
-            helper.fail("a Galath form shows no boss health bar (it showed \"Galath\" to everyone around)");
+            helper.fail(net.minecraft.network.chat.Component.literal("a Galath form shows no boss health bar (it showed \"Galath\" to everyone around)"));
             return;
         }
         com.fartypoopy.sexmod.entity.PlayerForms.become(player, null);
@@ -1834,11 +1829,11 @@ public final class FapCraftGameTests {
         galath.discard();
         data.clear(owner);
         if (!loaded.masterId().map(owner::equals).orElse(false)) {
-            helper.fail("a summoned Galath keeps her master after loading");
+            helper.fail(net.minecraft.network.chat.Component.literal("a summoned Galath keeps her master after loading"));
             return;
         }
         if (loaded.getCustomName() == null || !"Lilith".equals(loaded.getCustomName().getString())) {
-            helper.fail("a loaded Galath takes her owner's stored name");
+            helper.fail(net.minecraft.network.chat.Component.literal("a loaded Galath takes her owner's stored name"));
             return;
         }
         helper.succeed();
@@ -1857,7 +1852,7 @@ public final class FapCraftGameTests {
                     && !scene.phase(4).loop()
                     && scene.phaseRole(3) == CompanionScene.PhaseRole.AUTO;
             if (!ok) {
-                helper.fail(scene + " transitions are wired slow -> soft -> fast and fast -> back -> slow");
+                helper.fail(net.minecraft.network.chat.Component.literal(scene + " transitions are wired slow -> soft -> fast and fast -> back -> slow"));
                 return;
             }
         }
@@ -1866,7 +1861,7 @@ public final class FapCraftGameTests {
                 || bj.previousLoopPhase(4) != -1 || bj.finalePhase() != 3 || bj.transitionTarget(5) != 1
                 || bj.transitionTarget(6) != 4 || bj.phaseRole(5) != CompanionScene.PhaseRole.AUTO
                 || bj.phaseRole(4) != CompanionScene.PhaseRole.INTENSITY || bj.lastLoopPhase() != 2) {
-            helper.fail("the Kobold blowjob side variants do not disturb slow/fast/finale navigation");
+            helper.fail(net.minecraft.network.chat.Component.literal("the Kobold blowjob side variants do not disturb slow/fast/finale navigation"));
             return;
         }
         helper.succeed();
@@ -1890,12 +1885,12 @@ public final class FapCraftGameTests {
         });
         helper.runAfterDelay(60, () -> {
             if (galath.action() != com.fartypoopy.sexmod.entity.CompanionAction.GALATH_MASTURBATE) {
-                helper.fail("she keeps masturbating for the 8 seconds: " + galath.action());
+                helper.fail(net.minecraft.network.chat.Component.literal("she keeps masturbating for the 8 seconds: " + galath.action()));
             }
         });
         helper.runAfterDelay(200, () -> {
             if (galath.action() == com.fartypoopy.sexmod.entity.CompanionAction.GALATH_MASTURBATE) {
-                helper.fail("after 8 seconds she is done (tick " + galath.tickCount + ", entityTicking " + helper.getLevel().isPositionEntityTicking(galath.blockPosition()) + ", pos " + galath.blockPosition() + ", alive " + galath.isAlive() + ", noAi " + galath.isNoAi() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("after 8 seconds she is done (tick " + galath.tickCount + ", entityTicking " + helper.getLevel().isPositionEntityTicking(galath.blockPosition()) + ", pos " + galath.blockPosition() + ", alive " + galath.isAlive() + ", noAi " + galath.isNoAi() + ")"));
                 return;
             }
             helper.succeed();
@@ -1917,17 +1912,17 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(450, () -> {
             if (galath.familyId() == null || !mang.getUUID().equals(galath.familyId()) || !mang.mangRiding()
                     || !galath.getUUID().equals(mang.familyId())) {
-                helper.fail("the tamed Galath ran to the wild Manglelie, hugged her and carries her (daughter " + galath.familyId()
-                        + ", riding " + mang.mangRiding() + ", action " + galath.action() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the tamed Galath ran to the wild Manglelie, hugged her and carries her (daughter " + galath.familyId()
+                        + ", riding " + mang.mangRiding() + ", action " + galath.action() + ")"));
                 return;
             }
             if (!bindings.hasMang(owner)) {
-                helper.fail("her owner is now registered as having a daughter");
+                helper.fail(net.minecraft.network.chat.Component.literal("her owner is now registered as having a daughter"));
                 return;
             }
             double dy = mang.getY() - galath.getY();
             if (dy < 1.8D || dy > 2.4D || mang.distanceToSqr(galath.getX(), mang.getY(), galath.getZ()) > 0.25D) {
-                helper.fail("Manglelie sits on Galath's head (dy " + dy + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("Manglelie sits on Galath's head (dy " + dy + ")"));
                 return;
             }
             // damage to the daughter goes to her mother
@@ -1935,7 +1930,7 @@ public final class FapCraftGameTests {
             float mangHealth = mang.getHealth();
             mang.hurt(level.damageSources().generic(), 4.0F);
             if (mang.getHealth() != mangHealth || galath.getHealth() >= galathHealth) {
-                helper.fail("damage to Manglelie goes to Galath (" + mang.getHealth() + " / " + galath.getHealth() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("damage to Manglelie goes to Galath (" + mang.getHealth() + " / " + galath.getHealth() + ")"));
                 return;
             }
             galath.setNoAi(true); // she would wander off and turn away from the zombie
@@ -1960,7 +1955,7 @@ public final class FapCraftGameTests {
                     mang.discard();
                     helper.succeed();
                 } else {
-                    helper.fail("Manglelie shot at the zombie (target " + mang.mangTargetId() + ", health " + zombie.getHealth() + ")");
+                    helper.fail(net.minecraft.network.chat.Component.literal("Manglelie shot at the zombie (target " + mang.mangTargetId() + ", health " + zombie.getHealth() + ")"));
                 }
             });
         });
@@ -1992,7 +1987,7 @@ public final class FapCraftGameTests {
             if (kobold.bodyColor() != newColor || kobold.eyeColor() != newEyes || Math.abs(kobold.koboldSize() - 0.1F) > 0.001F
                     || kobold.koboldGene(0) != horn) {
                 cleanUp.run();
-                helper.fail("3 seconds after the wand: " + now + " (wanted " + newColor + " eyes " + newEyes + " size 0.1 horn " + horn + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("3 seconds after the wand: " + now + " (wanted " + newColor + " eyes " + newEyes + " size 0.1 horn " + horn + ")"));
                 return;
             }
             CompoundTag saved = new CompoundTag();
@@ -2006,7 +2001,7 @@ public final class FapCraftGameTests {
                 cleanUp.run();
                 loaded.discard();
                 if (loaded.bodyColor() != newColor || loaded.eyeColor() != newEyes || loaded.koboldGene(0) != horn) {
-                    helper.fail("after a save and reload: " + loaded.bodyColor() + " eyes " + loaded.eyeColor() + " horn " + loaded.koboldGene(0));
+                    helper.fail(net.minecraft.network.chat.Component.literal("after a save and reload: " + loaded.bodyColor() + " eyes " + loaded.eyeColor() + " horn " + loaded.koboldGene(0)));
                     return;
                 }
                 helper.succeed();
@@ -2022,39 +2017,39 @@ public final class FapCraftGameTests {
         var tribe = com.fartypoopy.sexmod.tribe.TribeManager.spawnTribe(level, helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
         var members = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(server, tribe);
         if (tribe.memberCount() != 4 || members.size() != 4) {
-            helper.fail("a generated tribe has 4 members, got " + tribe.memberCount() + "/" + members.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("a generated tribe has 4 members, got " + tribe.memberCount() + "/" + members.size()));
             return;
         }
         CompanionEntity leader = members.get(0);
         if (!leader.getUUID().equals(tribe.leader) || leader.koboldSize() != 0.25F
                 || Math.abs(leader.getMaxHealth() - 3.75F) > 0.01F || leader.hasMaster()) {
-            helper.fail("member 0 is the unowned full-size leader with 3.75 health");
+            helper.fail(net.minecraft.network.chat.Component.literal("member 0 is the unowned full-size leader with 3.75 health"));
         }
         for (CompanionEntity member : members) {
             if (member.tribeId().isEmpty() || !member.tribeId().get().equals(tribe.id) || member.bodyColor() != tribe.color) {
-                helper.fail("every member knows its tribe and wears its colour");
+                helper.fail(net.minecraft.network.chat.Component.literal("every member knows its tribe and wears its colour"));
             }
         }
         UUID player = UUID.randomUUID();
         if (com.fartypoopy.sexmod.tribe.TribeManager.claim(server, player, "Tester", leader.position(), tribe.id, "")
                 || com.fartypoopy.sexmod.tribe.TribeManager.claim(server, player, "Tester", leader.position(), tribe.id, "ABCDEFGHIJKLMNOP")) {
-            helper.fail("an empty or 16 character tribe name is refused");
+            helper.fail(net.minecraft.network.chat.Component.literal("an empty or 16 character tribe name is refused"));
         }
         if (!com.fartypoopy.sexmod.tribe.TribeManager.claim(server, player, "Tester", leader.position(), tribe.id, "Reds")) {
-            helper.fail("a named wild tribe can be claimed");
+            helper.fail(net.minecraft.network.chat.Component.literal("a named wild tribe can be claimed"));
         }
         for (CompanionEntity member : members) {
             if (!member.isMaster(helper.makeMockPlayer(GameType.SURVIVAL)) && !member.masterId().equals(java.util.Optional.of(player))) {
-                helper.fail("claiming makes the player the owner of every member");
+                helper.fail(net.minecraft.network.chat.Component.literal("claiming makes the player the owner of every member"));
             }
             if (!"Reds".equals(member.tribeName())) {
-                helper.fail("the tribe name is copied to every member");
+                helper.fail(net.minecraft.network.chat.Component.literal("the tribe name is copied to every member"));
             }
         }
         if (!tribe.follow || !player.equals(tribe.master)
                 || com.fartypoopy.sexmod.tribe.TribeData.get(server).ofMaster(player) != tribe
                 || com.fartypoopy.sexmod.tribe.TribeManager.claim(server, UUID.randomUUID(), "Other", leader.position(), tribe.id, "Nope")) {
-            helper.fail("claim turns follow mode on, sets the master and cannot be repeated by someone else");
+            helper.fail(net.minecraft.network.chat.Component.literal("claim turns follow mode on, sets the master and cannot be repeated by someone else"));
         }
 
         // saved data round trip
@@ -2073,7 +2068,7 @@ public final class FapCraftGameTests {
         if (copy == null || copy.color != tribe.color || !player.equals(copy.master) || copy.memberCount() != 4
                 || copy.beds.size() != 2 || copy.chests.size() != 1 || copy.tasks.size() != 1
                 || copy.tasks.get(0).facing != net.minecraft.core.Direction.EAST) {
-            helper.fail("tribe record (colour, master, members, beds, chests, tasks) survives saving");
+            helper.fail(net.minecraft.network.chat.Component.literal("tribe record (colour, master, members, beds, chests, tasks) survives saving"));
         }
 
         // kobold NBT
@@ -2084,7 +2079,7 @@ public final class FapCraftGameTests {
         if (!fresh.tribeId().equals(leader.tribeId()) || !fresh.isTribeLeader() || !"Reds".equals(fresh.tribeName())
                 || fresh.koboldSize() != 0.25F || fresh.bodyColor() != leader.bodyColor() || !fresh.masterId().equals(leader.masterId())
                 || !fresh.koboldName().equals(leader.koboldName())) {
-            helper.fail("a Kobold keeps tribe id, leader flag, tribe name, size, colour, owner and name across a reload");
+            helper.fail(net.minecraft.network.chat.Component.literal("a Kobold keeps tribe id, leader flag, tribe name, size, colour, owner and name across a reload"));
         }
         fresh.discard();
         members.forEach(Entity::discard);
@@ -2111,7 +2106,7 @@ public final class FapCraftGameTests {
         var members = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(server, tribe);
         UUID player = UUID.randomUUID();
         if (!com.fartypoopy.sexmod.tribe.TribeManager.claim(server, player, "Tester", members.get(0).position(), tribe.id, "Doomed")) {
-            helper.fail("the tribe could be claimed");
+            helper.fail(net.minecraft.network.chat.Component.literal("the tribe could be claimed"));
             return;
         }
         // a ghost left behind by the old bug: a member in this loaded area that no longer exists anywhere
@@ -2120,14 +2115,14 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(30, () -> members.forEach(m -> m.hurt(level.damageSources().genericKill(), 1000.0F)));
         helper.runAfterDelay(170, () -> {
             if (!tribe.members.isEmpty() || data.ofMaster(player) != null) {
-                helper.fail("every member died, so the tribe is empty and no longer bound to its owner (members "
-                        + tribe.members.size() + ", ghost still there " + tribe.members.containsKey(ghost) + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("every member died, so the tribe is empty and no longer bound to its owner (members "
+                        + tribe.members.size() + ", ghost still there " + tribe.members.containsKey(ghost) + ")"));
                 return;
             }
             var second = com.fartypoopy.sexmod.tribe.TribeManager.spawnTribe(level, helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
             var others = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(server, second);
             if (!com.fartypoopy.sexmod.tribe.TribeManager.claim(server, player, "Tester", others.get(0).position(), second.id, "Again")) {
-                helper.fail("the owner can claim a new tribe with the staff");
+                helper.fail(net.minecraft.network.chat.Component.literal("the owner can claim a new tribe with the staff"));
                 return;
             }
             others.forEach(Entity::discard);
@@ -2162,7 +2157,7 @@ public final class FapCraftGameTests {
         var task = com.fartypoopy.sexmod.tribe.KoboldWork.treeTask(level, helper.absolutePos(base), tribe);
         if (task.kind != com.fartypoopy.sexmod.tribe.TribeTask.Kind.FALL_TREE || task.blocks.size() != 3
                 || task.kind.maxWorkers != 1) {
-            helper.fail("a three log trunk is one FALL_TREE task with one worker, got " + task.blocks.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("a three log trunk is one FALL_TREE task with one worker, got " + task.blocks.size()));
             return;
         }
         tribe.tasks.add(task);
@@ -2175,11 +2170,11 @@ public final class FapCraftGameTests {
                 }
             }
             if (!gone || logs < 1 || tribe.tasks.contains(task)) {
-                helper.fail("the Kobold walked to the tree, swung, felled it and finished the task (base gone=" + gone
+                helper.fail(net.minecraft.network.chat.Component.literal("the Kobold walked to the tree, swung, felled it and finished the task (base gone=" + gone
                         + ", logs=" + logs + ", task left=" + tribe.tasks.contains(task) + ") DIAG tc=" + kobold.tickCount + " scene=" + kobold.isInScene() + " bed=" + kobold.isBedWalking() + " tid=" + kobold.tribeId() + " pos=" + kobold.position() + " st=" + kobold.koboldState()
                         + " workers=" + task.workers + " mode=" + tribe.mode + " under=" + kobold.koboldUnderAttack() + " enemies=" + tribe.enemies
                         + " blocks=" + task.blocks.size() + " nav=" + kobold.getNavigation().isDone() + " t=" + level.getDayTime() + " chunk=" + kobold.chunkPosition()
-                        + " base=" + helper.absolutePos(base));
+                        + " base=" + helper.absolutePos(base)));
                 return;
             }
             kobold.discard();
@@ -2215,7 +2210,7 @@ public final class FapCraftGameTests {
         var start = helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
         var blocks = com.fartypoopy.sexmod.tribe.TribeCommands.tunnel(start, net.minecraft.core.Direction.EAST, level);
         if (blocks.size() != 6 * 9 - 0 && blocks.size() <= 0) {
-            helper.fail("the tunnel covers the stone 3x3 cross sections");
+            helper.fail(net.minecraft.network.chat.Component.literal("the tunnel covers the stone 3x3 cross sections"));
             return;
         }
         int total = blocks.size();
@@ -2230,7 +2225,7 @@ public final class FapCraftGameTests {
                 }
             }
             if (cobble < 1 || task.blocks.size() >= total) {
-                helper.fail("the Kobold mined at least one block of the tunnel (cobble=" + cobble + ", left=" + task.blocks.size() + "/" + total + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("the Kobold mined at least one block of the tunnel (cobble=" + cobble + ", left=" + task.blocks.size() + "/" + total + ")"));
                 return;
             }
             kobold.discard();
@@ -2262,10 +2257,10 @@ public final class FapCraftGameTests {
         tribe.enemies.add(cow.getUUID());
         helper.runAfterDelay(260, () -> {
             if (cow.getHealth() >= cow.getMaxHealth() || !kobold.koboldUnderAttack() && cow.isAlive()) {
-                helper.fail("the Kobold ran at the enemy and hit it for 5 (cow health " + cow.getHealth() + ", kobold at "
+                helper.fail(net.minecraft.network.chat.Component.literal("the Kobold ran at the enemy and hit it for 5 (cow health " + cow.getHealth() + ", kobold at "
                         + kobold.position() + " cow at " + cow.position() + " state " + kobold.koboldState()
                         + " attacked " + kobold.koboldUnderAttack() + " enemies " + tribe.enemies.size()
-                        + " tribe " + kobold.tribeId().isPresent() + ")");
+                        + " tribe " + kobold.tribeId().isPresent() + ")"));
                 return;
             }
             kobold.discard();
@@ -2294,7 +2289,7 @@ public final class FapCraftGameTests {
             var hatched = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(level.getServer(), tribe);
             if (hatched.size() != 1 || !hatched.get(0).isMaster(helper.makeMockPlayer(GameType.SURVIVAL)) && !hatched.get(0).masterId().equals(java.util.Optional.of(owner))
                     || egg.isAlive() || hatched.get(0).bodyColor() != com.fartypoopy.sexmod.tribe.KoboldColor.SILVER) {
-                helper.fail("a hatched egg is a new member of the tribe, owned by its master (members " + hatched.size() + ", eggAlive " + egg.isAlive() + ", eggTicks " + egg.tickCount + ", masters " + hatched.stream().map(h -> h.masterId().toString() + "/" + h.bodyColor()).toList() + ")");
+                helper.fail(net.minecraft.network.chat.Component.literal("a hatched egg is a new member of the tribe, owned by its master (members " + hatched.size() + ", eggAlive " + egg.isAlive() + ", eggTicks " + egg.tickCount + ", masters " + hatched.stream().map(h -> h.masterId().toString() + "/" + h.bodyColor()).toList() + ")"));
                 return;
             }
             hatched.forEach(Entity::discard);
@@ -2320,36 +2315,36 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(5, () -> {
             goblin.goblin().interact(player); // too far: nothing happens
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.RUN) {
-                helper.fail("a robber further than 3.5 blocks cannot be caught");
+                helper.fail(net.minecraft.network.chat.Component.literal("a robber further than 3.5 blocks cannot be caught"));
                 return;
             }
             goblin.moveTo(player.getX() + 1.0D, player.getY(), player.getZ());
             goblin.goblin().interact(player);
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.CATCH
                     || goblin.goblinCarrier().isEmpty()) {
-                helper.fail("a robber in reach is caught, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("a robber in reach is caught, state " + goblin.goblinState()));
             }
         });
         helper.runAfterDelay(5 + 170 + 28 + 5, () -> {
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.CATCH_BJ_IDLE) {
-                helper.fail("catch -> bj -> bj idle, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("catch -> bj -> bj idle, state " + goblin.goblinState()));
                 return;
             }
             goblin.goblin().choose(player, 0);
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.THROWING
                     || player.getInventory().countItem(net.minecraft.world.item.Items.GOLD_INGOT) != 3) {
-                helper.fail("take back returns the stolen item and starts the throw");
+                helper.fail(net.minecraft.network.chat.Component.literal("take back returns the stolen item and starts the throw"));
             }
         });
         helper.runAfterDelay(5 + 170 + 28 + 5 + 50, () -> {
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.THROWN
                     && goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.STAND_UP) {
-                helper.fail("thrown goblin, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("thrown goblin, state " + goblin.goblinState()));
             }
         });
         helper.runAfterDelay(5 + 170 + 28 + 5 + 160, () -> {
             if (goblin.isAlive()) {
-                helper.fail("an untamed robber disappears after the scene, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("an untamed robber disappears after the scene, state " + goblin.goblinState()));
                 return;
             }
             level.removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
@@ -2370,7 +2365,7 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(5, () -> goblin.goblin().interact(player));
         helper.runAfterDelay(70, () -> {
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.SHOULDER || !goblin.goblinTamed()) {
-                helper.fail("picked up goblin sits on the shoulder and is tamed, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("picked up goblin sits on the shoulder and is tamed, state " + goblin.goblinState()));
                 return;
             }
             var other = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
@@ -2378,7 +2373,7 @@ public final class FapCraftGameTests {
             level.addFreshEntity(other);
             other.goblin().interact(player);
             if (other.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.NULL) {
-                helper.fail("you can carry only one goblin");
+                helper.fail(net.minecraft.network.chat.Component.literal("you can carry only one goblin"));
             }
             other.discard();
             // thrown straight down: a level throw flies up to ~35 blocks and could leave the forced chunks (the goblin
@@ -2389,7 +2384,7 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(200, () -> {
             if (!goblin.isAlive() || goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.NULL
                     || goblin.goblinCarrier().isPresent()) {
-                helper.fail("thrown goblin lands, stands up and is free, state " + goblin.goblinState());
+                helper.fail(net.minecraft.network.chat.Component.literal("thrown goblin lands, stands up and is free, state " + goblin.goblinState()));
                 return;
             }
             goblin.discard();
@@ -2437,7 +2432,7 @@ public final class FapCraftGameTests {
             }
             report.append(name).append(' ').append(size.toShortString()).append(" solid=").append(solid).append('/').append(total).append("; ");
             if (solid < total / 10) {
-                helper.fail("structure " + name + " placed almost nothing: " + report);
+                helper.fail(net.minecraft.network.chat.Component.literal("structure " + name + " placed almost nothing: " + report));
                 return;
             }
         }
@@ -2464,13 +2459,13 @@ public final class FapCraftGameTests {
         }
         // nothing is wrong with a solid block: but a missing floor must stop the hall
         if (!com.fartypoopy.sexmod.worldgen.OriginalStructures.placeHall(level, base)) {
-            helper.fail("a cave with a solid floor, solid ceiling and one entrance takes the goblin hall");
+            helper.fail(net.minecraft.network.chat.Component.literal("a cave with a solid floor, solid ceiling and one entrance takes the goblin hall"));
             return;
         }
         var queens = level.getEntitiesOfClass(CompanionEntity.class, new net.minecraft.world.phys.AABB(base).inflate(14.0D),
                 e -> e.kind() == CompanionKind.GOBLIN);
         if (queens.size() != 1 || !queens.get(0).goblinQueen() || queens.get(0).goblin().thronePos == null) {
-            helper.fail("the hall has exactly one queen with a throne, found " + queens.size());
+            helper.fail(net.minecraft.network.chat.Component.literal("the hall has exactly one queen with a throne, found " + queens.size()));
             return;
         }
         var queen = queens.get(0);
@@ -2500,12 +2495,12 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(300, () -> {
             if (queen.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.SIT
                     || queen.position().distanceTo(queen.goblin().thronePos) > 0.01D) {
-                helper.fail("the queen sits on her throne, state " + queen.goblinState() + " alive=" + queen.isAlive() + " tc=" + queen.tickCount + " pos=" + queen.position() + " throne=" + queen.goblin().thronePos + " hp=" + queen.getHealth() + " ticking=" + level.isPositionEntityTicking(queen.blockPosition()) + " forced=" + level.getForcedChunks().size() + " players=" + level.players().size() + " rm=" + queen.isRemoved());
+                helper.fail(net.minecraft.network.chat.Component.literal("the queen sits on her throne, state " + queen.goblinState() + " alive=" + queen.isAlive() + " tc=" + queen.tickCount + " pos=" + queen.position() + " throne=" + queen.goblin().thronePos + " hp=" + queen.getHealth() + " ticking=" + level.isPositionEntityTicking(queen.blockPosition()) + " forced=" + level.getForcedChunks().size() + " players=" + level.players().size() + " rm=" + queen.isRemoved()));
                 return;
             }
             var floorless = base.offset(40, 0, 0);
             if (com.fartypoopy.sexmod.worldgen.OriginalStructures.placeHall(level, floorless)) {
-                helper.fail("open air is not a goblin hall");
+                helper.fail(net.minecraft.network.chat.Component.literal("open air is not a goblin hall"));
                 return;
             }
             // a player walks in: the queen and two guards jump, then the breeding scene starts
@@ -2514,7 +2509,7 @@ public final class FapCraftGameTests {
             visitor.setOnGround(true);
             helper.runAfterDelay(15, () -> {
                 if (queen.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.JUMP) {
-                    helper.fail("a visitor in the hall makes the queen jump, state " + queen.goblinState());
+                    helper.fail(net.minecraft.network.chat.Component.literal("a visitor in the hall makes the queen jump, state " + queen.goblinState()));
                 }
             });
             
@@ -2524,8 +2519,8 @@ public final class FapCraftGameTests {
                         e -> e.goblin() != null && !e.goblinQueen());
                 if (!sawScene.get() || !sawGuards.get() || guards.size() != 2
                         || !sawAwait.get()) {
-                    helper.fail("breeding: scene " + sawScene + " guards in scene " + sawGuards + "; afterwards guards " + guards.size()
-                            + " " + guards.stream().map(g -> g.goblinState()).toList() + " queen " + queen.goblinState());
+                    helper.fail(net.minecraft.network.chat.Component.literal("breeding: scene " + sawScene + " guards in scene " + sawGuards + "; afterwards guards " + guards.size()
+                            + " " + guards.stream().map(g -> g.goblinState()).toList() + " queen " + queen.goblinState()));
                     return;
                 }
                 guards.forEach(Entity::discard);
@@ -2546,7 +2541,7 @@ public final class FapCraftGameTests {
             if (wild.length != 10 || queen.length != 10 || robber.length != 10
                     || wild[9] != 0 || queen[9] != 1 || queen[3] != 7 || queen[4] != 7 || robber[7] != 3 || robber[9] != 0
                     || wild[0] > 3 || wild[1] > 2 || wild[5] > 5 || wild[6] > 7 || wild[7] > 4 || wild[8] > 5) {
-                helper.fail("goblin model strings have ten fields inside the original ranges");
+                helper.fail(net.minecraft.network.chat.Component.literal("goblin model strings have ten fields inside the original ranges"));
                 return;
             }
         }
@@ -2555,7 +2550,7 @@ public final class FapCraftGameTests {
                 || com.fartypoopy.sexmod.entity.GoblinModel.subset(2, 1).get(0) != 1
                 || com.fartypoopy.sexmod.entity.GoblinModel.subset(2, 3).size() != 2
                 || com.fartypoopy.sexmod.entity.GoblinModel.subset(4, 15).size() != 4) {
-            helper.fail("accessory subsets count in binary with child 0 as the high bit");
+            helper.fail(net.minecraft.network.chat.Component.literal("accessory subsets count in binary with child 0 as the high bit"));
             return;
         }
         helper.succeed();
