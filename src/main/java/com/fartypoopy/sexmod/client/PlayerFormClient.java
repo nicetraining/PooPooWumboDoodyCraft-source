@@ -34,7 +34,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -107,12 +107,11 @@ public final class PlayerFormClient {
             return -1.0F;
         }
         EntityRenderer<? super CompanionEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(form);
-        if (!(renderer instanceof GeoRenderer<?> geo)) {
+        if (!(renderer instanceof GeoRenderer<?, ?, ?> geo)
+                || !(geo.getGeoModel() instanceof com.fartypoopy.sexmod.client.CompanionModel model)) {
             return -1.0F;
         }
-        @SuppressWarnings("unchecked")
-        var model = ((GeoRenderer<CompanionEntity>) geo).getGeoModel();
-        var baked = model.getBakedModel(model.getModelResource(form, (GeoRenderer<CompanionEntity>) geo));
+        var baked = model.getBakedModel(model.getModelResource(form));
         GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
         if (cam == null) {
             return -1.0F;
@@ -150,8 +149,7 @@ public final class PlayerFormClient {
         if (wasStripping || busy || own != null && com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(own)) {
             var input = event.getInput();
             input.keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
-            input.forwardImpulse = 0.0F;
-            input.leftImpulse = 0.0F;
+            input.moveVector = net.minecraft.world.phys.Vec2.ZERO;
         }
     }
 

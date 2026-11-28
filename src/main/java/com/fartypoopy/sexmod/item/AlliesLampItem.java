@@ -45,10 +45,10 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
     /** Original ap predicate: while the player rubs the lamp it plays animation.lamp.rub (and holds its last frame), else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "controller", 0, state -> {
+    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.animatable.processing.AnimationController<>("controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !rubbing()) {
-                state.getController().forceAnimationReset();
+                state.controller().forceAnimationReset();
                 return software.bernie.geckolib.animation.PlayState.STOP;
             }
             return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
@@ -110,9 +110,21 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
         return player.position().add(Vec3.directionFromRotation(0.0F, player.getYHeadRot()).scale(2.0D));
     }
 
+    /** 1.21.5 ticks inventory items on the server only; the client half runs from {@link #clientTick}. */
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, level, entity, slot, selected);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        this.tickInInventory(stack, level, entity);
+    }
+
+    /** Called on the client each tick for this item in the local player's inventory. */
+    public static void clientTick(ItemStack stack, Player player) {
+        if (stack.getItem() instanceof AlliesLampItem item) {
+            item.tickInInventory(stack, player.level(), player);
+        }
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         if (!(entity instanceof Player player)) {
             return;
         }
@@ -154,10 +166,11 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
-            List<Component> tooltip,
+            net.minecraft.world.item.component.TooltipDisplay display,
+            java.util.function.Consumer<Component> tooltip,
             TooltipFlag flag
     ) {
-        super.appendHoverText(stack, context, tooltip, flag);
+        super.appendHoverText(stack, context, display, tooltip, flag);
         // Original: nothing on a fresh lamp, then "2 wishes left", "1 wish left", "no wishes left".
         if (stack.get(DataComponents.CUSTOM_DATA) == null) {
             return;
@@ -170,7 +183,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
             default -> null;
         };
         if (text != null) {
-            tooltip.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.literal(text).withStyle(ChatFormatting.GRAY));
         }
     }
 

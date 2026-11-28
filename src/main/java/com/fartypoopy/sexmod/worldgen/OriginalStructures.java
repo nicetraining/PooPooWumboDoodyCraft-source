@@ -107,24 +107,24 @@ public final class OriginalStructures {
             Map<BlockPos, net.minecraft.nbt.CompoundTag> upper = new java.util.HashMap<>();
             Map<BlockPos, net.minecraft.nbt.CompoundTag> lower = new java.util.HashMap<>();
             for (int i = 0; i < blocks.size(); i++) {
-                var block = blocks.getCompound(i);
-                var entry = palette.getCompound(block.getInt("state"));
-                if (!entry.getString("Name").endsWith("_door") || entry.getString("Name").contains("trap")) {
+                var block = blocks.getCompoundOrEmpty(i);
+                var entry = palette.getCompoundOrEmpty(block.getIntOr("state", 0));
+                if (!entry.getStringOr("Name", "").endsWith("_door") || entry.getStringOr("Name", "").contains("trap")) {
                     continue;
                 }
-                var at = block.getList("pos", net.minecraft.nbt.Tag.TAG_INT);
-                BlockPos pos = new BlockPos(at.getInt(0), at.getInt(1), at.getInt(2));
-                var properties = entry.getCompound("Properties");
-                (properties.getString("half").equals("upper") ? upper : lower).put(pos, properties);
+                var at = block.getListOrEmpty("pos");
+                BlockPos pos = new BlockPos(at.getIntOr(0, 0), at.getIntOr(1, 0), at.getIntOr(2, 0));
+                var properties = entry.getCompoundOrEmpty("Properties");
+                (properties.getStringOr("half", "").equals("upper") ? upper : lower).put(pos, properties);
             }
             for (var e : lower.entrySet()) {
                 var top = upper.getOrDefault(e.getKey().above(), new net.minecraft.nbt.CompoundTag());
                 var facing = net.minecraft.core.Direction.byName(e.getValue().getStringOr("facing", ""));
                 doors.add(new SavedDoor(e.getKey(), facing == null ? net.minecraft.core.Direction.NORTH : facing,
-                        e.getValue().getString("open").equals("true"),
-                        top.getString("hinge").equals("right") ? net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT
+                        e.getValue().getStringOr("open", "").equals("true"),
+                        top.getStringOr("hinge", "").equals("right") ? net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT
                                 : net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT,
-                        top.getString("powered").equals("true")));
+                        top.getStringOr("powered", "").equals("true")));
             }
         } catch (java.io.IOException exception) {
             FapCraft.LOGGER.warn("Could not read the doors of structure {}", name, exception);

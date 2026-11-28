@@ -29,11 +29,10 @@ public final class GalathBindingData extends SavedData {
     private static final String BINDINGS_TAG = "Bindings";
     private static final String OWNER_TAG = "Owner";
     private static final String ENTITY_TAG = "Entity";
-    private static final Factory<GalathBindingData> FACTORY = new Factory<>(
-            GalathBindingData::new,
-            GalathBindingData::load,
-            DataFixTypes.LEVEL
-    );
+    /** 1.21.5 saved data is codec based: the tag format stays the same. */
+    private static final net.minecraft.world.level.saveddata.SavedDataType<GalathBindingData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(DATA_NAME, GalathBindingData::new,
+                    CompoundTag.CODEC.xmap(tag -> load(tag, null), data -> data.save(new CompoundTag(), null)), DataFixTypes.LEVEL);
 
     private final Map<UUID, UUID> activeByOwner = new HashMap<>();
     /** Original v.i: players whose Galath has adopted a daughter (Manglelie); she is recreated on every summon. */
@@ -51,7 +50,7 @@ public final class GalathBindingData extends SavedData {
     public static GalathBindingData get(MinecraftServer server) {
         return server.overworld()
                 .getDataStorage()
-                .computeIfAbsent(FACTORY, DATA_NAME);
+                .computeIfAbsent(TYPE);
     }
 
     private static GalathBindingData load(
@@ -73,15 +72,15 @@ public final class GalathBindingData extends SavedData {
 
         for (Tag raw : tag.getListOrEmpty("MangOwners")) {
             try {
-                data.mangOwners.add(UUID.fromString(raw.getAsString()));
+                data.mangOwners.add(UUID.fromString(raw.asString().orElse("")));
             } catch (IllegalArgumentException ignored) {
                 // skip a corrupt entry
             }
         }
-        for (long packed : tag.getLongArray("MangSpawns")) {
+        for (long packed : tag.getLongArray("MangSpawns").orElse(new long[0])) {
             data.mangSpawns.add(net.minecraft.core.BlockPos.of(packed));
         }
-        for (long packed : tag.getLongArray("GalathSpawns")) {
+        for (long packed : tag.getLongArray("GalathSpawns").orElse(new long[0])) {
             data.galathSpawns.add(net.minecraft.core.BlockPos.of(packed));
         }
         CompoundTag cum = tag.getCompoundOrEmpty("LastCum");
@@ -204,7 +203,6 @@ public final class GalathBindingData extends SavedData {
         }
     }
 
-    @Override
     public CompoundTag save(
             CompoundTag tag,
             HolderLookup.Provider registries

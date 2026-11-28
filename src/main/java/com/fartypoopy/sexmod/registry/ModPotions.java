@@ -43,7 +43,7 @@ public final class ModPotions {
             () -> new Potion(
                     "horny_potion",
                     new MobEffectInstance(HORNY_EFFECT, 20 * 180),
-                    new MobEffectInstance(MobEffects.CONFUSION, 200, 1)
+                    new MobEffectInstance(MobEffects.NAUSEA, 200, 1)
             )
     );
 

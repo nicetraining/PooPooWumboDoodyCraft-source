@@ -60,6 +60,10 @@ public final class GameTestRegistration {
     }
 
     private static void registerTests(RegisterGameTestsEvent event) {
+        // NeoForge 21.5 also fires this on a dev runServer, after the registries are frozen
+        if (!net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
+            return;
+        }
         Map<String, Holder<TestEnvironmentDefinition>> environments = new HashMap<>();
         for (Method method : FapCraftGameTests.class.getDeclaredMethods()) {
             if (!isTest(method)) {

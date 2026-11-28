@@ -466,7 +466,7 @@ public final class GoblinBehavior {
             return;
         }
         List<Integer> slots = new java.util.ArrayList<>();
-        for (int i = 0; i < best.getInventory().items.size(); i++) {
+        for (int i = 0; i < best.getInventory().getNonEquipmentItems().size(); i++) {
             ItemStack candidate = best.getInventory().getItem(i);
             if (!candidate.isEmpty() && VALUABLES.contains(candidate.getItem())) {
                 slots.add(i);

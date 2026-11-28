@@ -41,10 +41,10 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
 
     /** Original cc predicate: the summon animation plays once while a summon or a dismissal is running, else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "controller", 0, state -> {
+    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.animatable.processing.AnimationController<>("controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !running()) {
-                state.getController().forceAnimationReset();
+                state.controller().forceAnimationReset();
                 return software.bernie.geckolib.animation.PlayState.STOP;
             }
             return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
@@ -115,9 +115,21 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
         return InteractionResult.SUCCESS;
     }
 
+    /** 1.21.5 ticks inventory items on the server only; the client half runs from {@link #clientTick}. */
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, level, entity, slot, selected);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        this.tickInInventory(stack, level, entity);
+    }
+
+    /** Called on the client each tick for this item in the local player's inventory. */
+    public static void clientTick(ItemStack stack, Player player) {
+        if (stack.getItem() instanceof GalathCoinItem item) {
+            item.tickInInventory(stack, player.level(), player);
+        }
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         if (level.isClientSide && entity instanceof Player clientPlayer) {
             // client mirror of the timers (the server clears its copy the same way): the animation and glow read them
             CompoundTag mirror = clientPlayer.getPersistentData();

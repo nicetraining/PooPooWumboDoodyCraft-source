@@ -57,9 +57,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animatable.processing.AnimationController;
+import software.bernie.geckolib.animatable.processing.AnimationTest;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -85,7 +85,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** The player she is following right now (original "master"); transient, never saved. */
     private static final EntityDataAccessor<Optional<UUID>> DATA_MASTER =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> DATA_ACTION =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> DATA_DOWNED =
@@ -112,10 +112,10 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_SCENE_PHASE =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> DATA_SCENE_PARTNER =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     /** The player she is walking up to before a scene (original d3.a(false) from the menu choice on). */
     private static final EntityDataAccessor<Optional<UUID>> DATA_APPROACH_PARTNER =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> DATA_BEE_TAMED =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
     /** What the payment animation shows in her hand (original d_.a(): picked by the scene that follows). */
@@ -136,7 +136,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_GALATH_BOOST =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> DATA_FAMILY =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> DATA_MANG_RIDING =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_MANG_TARGET =
@@ -192,7 +192,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     private int swingCooldown;
     private int reaggroCooldown;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRIBE =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> DATA_TRIBE_NAME =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> DATA_KOBOLD_SIZE =
@@ -225,7 +225,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_G_STATE =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> DATA_G_CARRIER =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<ItemStack> DATA_G_ITEM =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> DATA_G_TAMED =
@@ -236,7 +236,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
     /** Original ei.ai: the player this girl is the form of (player-as-girl), empty for every normal girl. */
     private static final EntityDataAccessor<Optional<UUID>> DATA_FORM_OWNER =
-            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(CompanionEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     /** Player form waiting on a bed / the ground: 0 none, 1 intro, 2 waiting loop (original states STARTDOGGY / WAITDOGGY ...). */
     private static final EntityDataAccessor<Integer> DATA_FORM_WAIT =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
@@ -1462,8 +1462,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_EFFECTS)) {
             return amount;
         }
-        if (this.hasEffect(MobEffects.DAMAGE_RESISTANCE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) {
-            int resistance = (this.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() + 1) * 5;
+        if (this.hasEffect(MobEffects.RESISTANCE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) {
+            int resistance = (this.getEffect(MobEffects.RESISTANCE).getAmplifier() + 1) * 5;
             amount = Math.max(amount * (25 - resistance) / 25.0F, 0.0F);
         }
         return amount;
@@ -3136,7 +3136,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+    public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
         if (this.goblinBehavior != null) {
             int st = this.goblinState(); // original e3: no fall damage while being thrown
             if (st == GoblinBehavior.THROWN || st == GoblinBehavior.THROWING) {
@@ -5123,7 +5123,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
 
         if (!this.hasCustomName() && tag.contains("sexmod:customname")) {
-            String legacyName = tag.getString("sexmod:customname").strip();
+            String legacyName = tag.getStringOr("sexmod:customname", "").strip();
             if (!legacyName.isEmpty()) {
                 this.setCustomName(Component.literal(legacyName.substring(
                         0,
@@ -5170,7 +5170,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         if (this.kind == CompanionKind.MANGLELIE) {
             // original f8 second controller: the angry face while she has an arrow target
-            controllers.add(new AnimationController<CompanionEntity>(this, "face", 0, state -> this.mangTargetId() == -1
+            controllers.add(new AnimationController<CompanionEntity>("face", 0, state -> this.mangTargetId() == -1
                     ? software.bernie.geckolib.animation.PlayState.STOP
                     : state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("animation.manglelie.angry_face"))));
         }
@@ -5189,7 +5189,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             String none = eyes.substring(0, eyes.lastIndexOf('.')) + ".null";
             // original "eyes" controller (created with 10, but em.a() zeroes it on every call): the blink track only in
             // the states each class allows
-            controllers.add(new AnimationController<CompanionEntity>(this, "eyes", 0, state -> {
+            controllers.add(new AnimationController<CompanionEntity>("eyes", 0, state -> {
                 if (this.kind == CompanionKind.GALATH && !this.isPlayerForm()) {
                     // f_: while the state has autoBlink (and is not GALATH_DE_SUMMON), else STOP
                     return blinkingGalathAnimation(com.fartypoopy.sexmod.client.ClientHooks.playingAnimation(this))
@@ -5204,30 +5204,30 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
         if (this.kind == CompanionKind.ALLIE) {
             // original ev / e5 "movement" controller (created with 5, zeroed by em.a()): the tail wags all the time
-            controllers.add(new AnimationController<CompanionEntity>(this, "movement", 0, state -> {
+            controllers.add(new AnimationController<CompanionEntity>("movement", 0, state -> {
                 if (this.isPlayerForm()) {
                     // e5: the tail wags faster the more she moves, min(1 + 4 * (|dx| + |dy| + |dz|), 4)
                     double moved = Math.abs(this.getX() - this.xo) + Math.abs(this.getY() - this.yo)
                             + Math.abs(this.getZ() - this.zo);
-                    state.getController().setAnimationSpeed(Math.min(1.0D + 4.0D * moved, 4.0D));
+                    state.controller().setAnimationSpeed(Math.min(1.0D + 4.0D * moved, 4.0D));
                 }
                 return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("animation.allie.tail"));
             }));
         }
-        controllers.add(new AnimationController<CompanionEntity>(this, "main", 0, this::animationPredicate)
+        controllers.add(new AnimationController<CompanionEntity>("main", 0, this::animationPredicate)
                 .setSoundKeyframeHandler(event -> {
-                    var current = event.getController().getCurrentAnimation();
+                    var current = event.controller().getCurrentAnimation();
                     this.lastKeyframeAnimation = current == null ? null : current.animation().name();
-                    this.lastKeyframeTick = event.getKeyframeData().getStartTick();
-                    com.fartypoopy.sexmod.client.KeyframeEvents.handle(this, event.getKeyframeData().getSound());
+                    this.lastKeyframeTick = event.keyframeData().getStartTick();
+                    com.fartypoopy.sexmod.client.KeyframeEvents.handle(this, event.keyframeData().getSound());
                 }));
     }
 
     private <T extends CompanionEntity> software.bernie.geckolib.animation.PlayState animationPredicate(
-            AnimationState<T> state
+            AnimationTest<T> state
     ) {
         if (this.level() != null && this.level().isClientSide) {
-            this.trackMainAnimation(state.getController());
+            this.trackMainAnimation(state.controller());
         }
         software.bernie.geckolib.animation.PlayState result = this.selectAnimation(state);
         // Original em.a(): every play call sets transitionLengthTicks to 0, so a new animation snaps to its first
@@ -5235,25 +5235,25 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         // long that first frame is held (GeckoLib leaves the transition once its tick passes the length). Movement
         // animations ran on em.E in the NULL state (transitionTick 0) and switch at once. CompanionModel restores the
         // hold after processing, like cv.
-        software.bernie.geckolib.animation.RawAnimation picked = state.getController().getCurrentRawAnimation();
-        if (this.restartHold && state.getController().getAnimationState()
-                != software.bernie.geckolib.animation.AnimationController.State.TRANSITIONING) {
+        software.bernie.geckolib.animation.RawAnimation picked = state.controller().getCurrentRawAnimation();
+        if (this.restartHold && state.controller().getAnimationState()
+                != software.bernie.geckolib.animatable.processing.AnimationController.State.TRANSITIONING) {
             this.restartHold = false;
         }
         this.mainHoldTicks = this.restartHold || picked == null || picked.getAnimationStages().isEmpty() ? 0
                 : TransitionTicks.forState(picked.getAnimationStages().get(0).animationName());
-        state.getController().transitionLength(0);
+        state.controller().transitionLength(0);
         return result;
     }
 
     private <T extends CompanionEntity> software.bernie.geckolib.animation.PlayState selectAnimation(
-            AnimationState<T> state
+            AnimationTest<T> state
     ) {
         CompanionScene.Phase sceneAnimation = this.currentSceneAnimation();
         // original f_ predicate case RUN: animation.galath.running at controller speed 0.7
         boolean galathSeekRun = sceneAnimation == null && this.kind == CompanionKind.GALATH
                 && this.entityData.get(DATA_SPEED_CLASS) == 3;
-        state.getController().setAnimationSpeed(galathSeekRun ? 0.7D : 1.0D);
+        state.controller().setAnimationSpeed(galathSeekRun ? 0.7D : 1.0D);
         if (galathSeekRun) {
             return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin()
                     .thenLoop("animation.galath.running"));
@@ -5265,19 +5265,19 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             int serial = this.entityData.get(DATA_PHASE_SERIAL);
             if (serial != this.seenPhaseSerial) {
                 this.seenPhaseSerial = serial;
-                state.getController().forceAnimationReset(); // a Ready restart of the same animation
+                state.controller().forceAnimationReset(); // a Ready restart of the same animation
                 this.restartHold = true; // original N() only rewinds tickOffset: no first-frame hold
             }
             return state.setAndContinue(sceneAnimation.rawAnimation(this.isPlayerForm()));
         }
         if (this.isPlayerForm()) {
-            return state.setAndContinue(this.formAnimation(state.getController()));
+            return state.setAndContinue(this.formAnimation(state.controller()));
         }
 
         if (this.kind == CompanionKind.GALATH && this.bossState() != GalathBoss.S_NONE) {
             var raw = software.bernie.geckolib.animation.RawAnimation.begin();
             if (this.bossState() == GalathBoss.S_KO_FLY) {
-                state.getController().setAnimationSpeed(1.5D); // original f_ KNOCK_OUT_FLY
+                state.controller().setAnimationSpeed(1.5D); // original f_ KNOCK_OUT_FLY
             }
             return state.setAndContinue(switch (this.bossState()) {
                 case GalathBoss.S_SUMMON -> raw.thenLoop(this.bossFlag(GalathBoss.F_MIRROR)
@@ -5351,7 +5351,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (this.koboldBehavior != null) {
             software.bernie.geckolib.animation.RawAnimation kobold = this.koboldAnimation();
             if (this.koboldState() == com.fartypoopy.sexmod.tribe.KoboldBehavior.ST_NONE && !this.isPassenger()) {
-                state.getController().setAnimationSpeed(this.koboldWalkSpeed);
+                state.controller().setAnimationSpeed(this.koboldWalkSpeed);
             }
             return state.setAndContinue(kobold);
         }
@@ -5469,14 +5469,14 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
-    private void flushKeyframeTail(software.bernie.geckolib.animation.AnimationProcessor.QueuedAnimation queued) {
+    private void flushKeyframeTail(software.bernie.geckolib.animatable.processing.AnimationProcessor.QueuedAnimation queued) {
         if (queued.loopType() == software.bernie.geckolib.animation.Animation.LoopType.LOOP) {
             return;
         }
         software.bernie.geckolib.animation.Animation animation = queued.animation();
         double fired = animation.name().equals(this.lastKeyframeAnimation) ? this.lastKeyframeTick : -1.0D;
         double from = animation.length() - (this.mainHoldTicks + 4);
-        for (var keyframe : animation.keyFrames().sounds()) {
+        for (var keyframe : animation.keyframeMarkers().sounds()) {
             if (keyframe.getStartTick() > fired && keyframe.getStartTick() >= from) {
                 this.lastKeyframeAnimation = animation.name();
                 this.lastKeyframeTick = keyframe.getStartTick();
@@ -5512,7 +5512,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
         double fired = animation.name().equals(this.lastKeyframeAnimation) ? this.lastKeyframeTick : -1.0D;
         double from = animation.length() - 4.0D;
-        for (var keyframe : animation.keyFrames().sounds()) {
+        for (var keyframe : animation.keyframeMarkers().sounds()) {
             if (keyframe.getStartTick() > fired && keyframe.getStartTick() >= from) {
                 this.lastKeyframeAnimation = animation.name();
                 this.lastKeyframeTick = keyframe.getStartTick();
@@ -5522,9 +5522,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     /** Client: the main controller's animation as last seen by the predicate (to flush its tail when it is replaced). */
-    private software.bernie.geckolib.animation.AnimationProcessor.QueuedAnimation trackedAnimation;
+    private software.bernie.geckolib.animatable.processing.AnimationProcessor.QueuedAnimation trackedAnimation;
 
-    private void trackMainAnimation(software.bernie.geckolib.animation.AnimationController<?> controller) {
+    private void trackMainAnimation(software.bernie.geckolib.animatable.processing.AnimationController<?> controller) {
         var current = controller.getCurrentAnimation();
         if (current != this.trackedAnimation) {
             if (this.trackedAnimation != null) {
@@ -5586,7 +5586,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
      * everything; else her player's movement: sitting while riding, flying in the air ("fly" / "fly2", the variant
      * flips on every landing), running when sprinting, walking forwards or backwards, idling; Ellie and Galath crouch.
      */
-    private RawAnimation formAnimation(software.bernie.geckolib.animation.AnimationController<?> controller) {
+    private RawAnimation formAnimation(software.bernie.geckolib.animatable.processing.AnimationController<?> controller) {
         controller.setAnimationSpeed(1.0D);
         if (this.kind == CompanionKind.GOBLIN && this.goblinState() != GoblinBehavior.NULL) {
             return this.goblinAnimation(); // original eq: PICK_UP, SHOULDER_IDLE, START_THROWING, THROWN, STAND_UP

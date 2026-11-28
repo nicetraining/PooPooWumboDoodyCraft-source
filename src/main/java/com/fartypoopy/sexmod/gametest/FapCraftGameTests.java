@@ -72,7 +72,7 @@ public final class FapCraftGameTests {
     public static void everyAnimationValueCompiles(GameTestHelper helper) {
         List<String> bad = new ArrayList<>();
         for (String file : ANIMATION_FILES) {
-            String path = "/assets/sexmod/animations/" + file + ".animation.json";
+            String path = "/assets/sexmod/geckolib/animations/" + file + ".animation.json";
             try (var in = FapCraftGameTests.class.getResourceAsStream(path)) {
                 if (in == null) {
                     bad.add(path + " missing");
@@ -1113,15 +1113,15 @@ public final class FapCraftGameTests {
     @GameTest(template = "empty", timeoutTicks = 200, batch = "b_galathdive")
     public static void aBoostDiveDoesNotHurtGalathsRider(GameTestHelper helper) {
         forceArena(helper);
-        skyFloor(helper, 20, 250);
+        skyFloor(helper, 20, 282); // its own height: the floor at 270 of another test would catch her
         var player = helper.makeMockServerPlayerInLevel(); // a FakePlayer cannot ride and takes no damage
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().instabuild = false;
         player.getAbilities().invulnerable = false;
         player.setHealth(player.getMaxHealth());
-        player.snapTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 310.0, 8.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 310.0, 8.5)));
         galath.setMaster(player.getUUID());
         if (!galath.startRide(player)) {
             helper.fail(net.minecraft.network.chat.Component.literal("the owner could not mount her"));
@@ -1137,7 +1137,7 @@ public final class FapCraftGameTests {
             }
         });
         helper.runAfterDelay(140, () -> {
-            double floorTop = helper.absoluteVec(new Vec3(0.0D, 251.0D, 0.0D)).y;
+            double floorTop = helper.absoluteVec(new Vec3(0.0D, 283.0D, 0.0D)).y;
             boolean landed = galath.getY() - floorTop < 0.5D;
             String where = "y " + (galath.getY() - floorTop) + " above the floor, onGround " + galath.onGround()
                     + ", rider " + (galath.galathRider() != null);
@@ -1287,7 +1287,7 @@ public final class FapCraftGameTests {
         java.util.Set<String> exempt = java.util.Set.of("animation.galath.blink", "animation.galath.double_holding_hard1",
                 "animation.galath.corrupt_slow", "animation.galath.corrupt_soft", "animation.galath.corrupt_hard",
                 "animation.galath.corrupt_cum");
-        try (var in = FapCraftGameTests.class.getResourceAsStream("/assets/sexmod/animations/galath/galath.animation.json")) {
+        try (var in = FapCraftGameTests.class.getResourceAsStream("/assets/sexmod/geckolib/animations/galath/galath.animation.json")) {
             if (in == null) {
                 helper.fail(net.minecraft.network.chat.Component.literal("the Galath animation file is on the classpath"));
                 return;
@@ -2495,7 +2495,7 @@ public final class FapCraftGameTests {
         helper.runAfterDelay(300, () -> {
             if (queen.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.SIT
                     || queen.position().distanceTo(queen.goblin().thronePos) > 0.01D) {
-                helper.fail(net.minecraft.network.chat.Component.literal("the queen sits on her throne, state " + queen.goblinState() + " alive=" + queen.isAlive() + " tc=" + queen.tickCount + " pos=" + queen.position() + " throne=" + queen.goblin().thronePos + " hp=" + queen.getHealth() + " ticking=" + level.isPositionEntityTicking(queen.blockPosition()) + " forced=" + level.getForcedChunks().size() + " players=" + level.players().size() + " rm=" + queen.isRemoved()));
+                helper.fail(net.minecraft.network.chat.Component.literal("the queen sits on her throne, state " + queen.goblinState() + " alive=" + queen.isAlive() + " tc=" + queen.tickCount + " pos=" + queen.position() + " throne=" + queen.goblin().thronePos + " hp=" + queen.getHealth() + " ticking=" + level.isPositionEntityTicking(queen.blockPosition()) + " players=" + level.players().size() + " rm=" + queen.isRemoved()));
                 return;
             }
             var floorless = base.offset(40, 0, 0);

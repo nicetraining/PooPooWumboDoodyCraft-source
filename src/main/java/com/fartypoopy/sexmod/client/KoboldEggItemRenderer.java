@@ -1,5 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.KoboldEggItem;
@@ -21,34 +23,42 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
     public KoboldEggItemRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(KoboldEggItem animatable, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggItem> renderer) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/kobold/koboldegg.geo.json");
+            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/koboldegg");
             }
 
             @Override
-            public ResourceLocation getTextureResource(KoboldEggItem animatable, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggItem> renderer) {
+            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/kobold/koboldegg.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(KoboldEggItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/kobold/egg.animation.json");
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/egg");
             }
         });
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, KoboldEggItem animatable, GeoBone bone, RenderType renderType,
+    public void addRenderData(KoboldEggItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    }
+
+    @Override
+    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  int packedLight, int packedOverlay, int colour) {
+        KoboldEggItem animatable = (KoboldEggItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
         int alpha = colour & 0xFF000000;
         if (bone.getName().equals("shell")) {
             colour = alpha | 0xDFCE9B;
         } else if (bone.getName().equals("colorSpots")) {
-            CustomData data = this.currentItemStack == null ? null : this.currentItemStack.get(DataComponents.CUSTOM_DATA);
+            CustomData data = currentItemStack == null ? null : currentItemStack.get(DataComponents.CUSTOM_DATA);
             colour = alpha | KoboldColor.byName(data == null ? "" : data.copyTag().getStringOr("tribeColor", "")).mainRgb();
         }
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
                 packedLight, packedOverlay, colour);
     }
 }

@@ -290,8 +290,7 @@ public final class ClientGameplayEvents {
         if (locked) {
             net.minecraft.client.player.ClientInput input = event.getInput();
             input.keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
-            input.forwardImpulse = 0.0F;
-            input.leftImpulse = 0.0F;
+            input.moveVector = net.minecraft.world.phys.Vec2.ZERO;
         }
     }
 
@@ -331,6 +330,21 @@ public final class ClientGameplayEvents {
     private static int allieMenuDelay;
 
     /** Original ev.ac(): Allie's wish menu cannot be dismissed, it comes back until a wish is chosen. */
+    /** 1.21.5 ticks inventory items on the server only: the lamp and the coin get their client half here. */
+    @SubscribeEvent
+    public static void tickHeldItemsOnClient(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || Minecraft.getInstance().isPaused()) {
+            return;
+        }
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            var stack = inventory.getItem(i);
+            com.fartypoopy.sexmod.item.AlliesLampItem.clientTick(stack, player);
+            com.fartypoopy.sexmod.item.GalathCoinItem.clientTick(stack, player);
+        }
+    }
+
     @SubscribeEvent
     public static void reopenAllieMenu(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();

@@ -10,14 +10,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original dh.a(em, BufferBuilder, Tessellator, float) + af.a: Manglelie's chest cloth is three thin four sided
  * prisms drawn between pairs of bones (clothBoob{L,R}conStart to End, clothBoobMidconStart to End).
  */
-public final class ClothLayer extends GeoRenderLayer<CompanionEntity> {
+public final class ClothLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     /** Original f7 (half width x, half height y, half depth z) at the start and the end of a strip. */
     private record Section(float x, float y, float z) {
     }
@@ -27,14 +27,16 @@ public final class ClothLayer extends GeoRenderLayer<CompanionEntity> {
     private static final Section MID = new Section(0.0F, 0.03F, 0.03F);
     private static final int[] COLOUR = {115, 108, 188};
 
-    public ClothLayer(GeoRenderer<CompanionEntity> renderer) {
+    public ClothLayer(GeoRenderer<CompanionEntity, Void, R> renderer) {
         super(renderer);
     }
 
     @Override
-    public void render(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
+    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
+                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
                        int packedOverlay, int renderColor) {
+        CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }

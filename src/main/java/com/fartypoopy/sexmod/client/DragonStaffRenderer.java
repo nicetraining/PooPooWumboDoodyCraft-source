@@ -51,18 +51,18 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     public DragonStaffRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoRenderer<DragonStaffItem> renderer) {
-                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "geo/kobold/staff.geo.json");
+            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "kobold/staff");
             }
 
             @Override
-            public ResourceLocation getTextureResource(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoRenderer<DragonStaffItem> renderer) {
+            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
                 return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/kobold/staff.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(DragonStaffItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "animations/kobold/staff.animation.json");
+                return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "kobold/staff");
             }
         });
     }
@@ -90,36 +90,42 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
             return null;
         }
         for (Player player : level.players()) {
-            for (ItemStack other : player.getInventory().items) {
+            for (ItemStack other : player.getInventory().getNonEquipmentItems()) {
                 if (other == stack) {
                     return player;
                 }
             }
-            for (ItemStack other : player.getInventory().offhand) {
-                if (other == stack) {
-                    return player;
-                }
+            if (player.getOffhandItem() == stack) {
+                return player;
             }
         }
         return null;
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, DragonStaffItem animatable, GeoBone bone, RenderType renderType,
+    public void addRenderData(DragonStaffItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    }
+
+    @Override
+    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  int packedLight, int packedOverlay, int colour) {
+        DragonStaffItem animatable = (DragonStaffItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
         if (bone.getName().equals("staff") && !isReRender) {
-            this.renderTop(poseStack, bone, bufferSource, packedLight, packedOverlay);
+            this.renderTop(poseStack, bone, bufferSource, packedLight, packedOverlay, currentItemStack);
             buffer = bufferSource.getBuffer(renderType); // the crystal and wool batches may have ended the staff's
         }
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
                 packedLight, packedOverlay, colour);
     }
 
-    private void renderTop(PoseStack poseStack, GeoBone bone, MultiBufferSource buffer, int light, int overlay) {
+    private void renderTop(PoseStack poseStack, GeoBone bone, MultiBufferSource buffer, int light, int overlay, ItemStack currentItemStack) {
         Minecraft minecraft = Minecraft.getInstance();
         ItemRenderer items = minecraft.getItemRenderer();
-        ItemStack stack = this.currentItemStack;
+        ItemStack stack = currentItemStack;
         this.bake();
 
         float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);

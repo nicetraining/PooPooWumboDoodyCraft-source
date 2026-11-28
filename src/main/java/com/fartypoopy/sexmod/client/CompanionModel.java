@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.processing.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -34,7 +34,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             "energyballl"
     );
 
-    private static final ResourceLocation COMBINED = ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_con_mang.geo.json");
+    private static final ResourceLocation COMBINED = ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_con_mang");
 
     /** Original cb.a(em): the combined Galath + daughter model in the hug (HUG_MANG) and in the morning scene. */
     static boolean combinedModel(CompanionEntity entity) {
@@ -44,8 +44,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public ResourceLocation getModelResource(CompanionEntity entity, software.bernie.geckolib.renderer.GeoRenderer<CompanionEntity> renderer) {
-        return this.getModelResource(entity);
+    public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        return this.getModelResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
     public ResourceLocation getModelResource(CompanionEntity entity) {
@@ -60,8 +60,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureResource(CompanionEntity entity, software.bernie.geckolib.renderer.GeoRenderer<CompanionEntity> renderer) {
-        return this.getTextureResource(entity);
+    public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        return this.getTextureResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
     public ResourceLocation getTextureResource(CompanionEntity entity) {
@@ -75,28 +75,25 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
     /** Runs before the controllers process this frame (original: Molang values set in the predicate / cv before super). */
     @Override
-    public void applyMolangQueries(AnimationState<CompanionEntity> animationState, double animTime) {
-        super.applyMolangQueries(animationState, animTime);
-        CompanionEntity entity = animationState.getAnimatable();
+    public void applyMolangQueries(CompanionEntity entity) {
+        super.applyMolangQueries(entity);
         if (entity.kind() == CompanionKind.KOBOLD) {
             // original ff / e7 predicate: "size" = 0.25 - body size bends 16 Kobold animations ("-102.75 + size * 30")
             double size = 0.25D - entity.koboldSize();
-            software.bernie.geckolib.loading.math.MathParser.setVariable("size", () -> size);
+            software.bernie.geckolib.loading.math.MathParser.setVariable("size", state -> size);
         } else if (entity.kind() == CompanionKind.GALATH
                 && GalathMeshLayer.playing(entity).equals("animation.galath.masterbate")) {
             // original cb.k() before super.setLivingAnimations: aim pitch / armpitch / armyaw / yaw at the viewer
             GalathMeshLayer.aimAtViewer(entity, this.getBakedModel(this.getModelResource(entity)),
-                    animationState.getPartialTick());
+                    net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         }
     }
 
     @Override
-    public void setCustomAnimations(
-            CompanionEntity entity,
-            long instanceId,
-            AnimationState<CompanionEntity> animationState
-    ) {
-        super.setCustomAnimations(entity, instanceId, animationState);
+    public void setCustomAnimations(AnimationState<CompanionEntity> animationState) {
+        super.setCustomAnimations(animationState);
+        CompanionEntity entity = animationState.renderState().getGeckolibData(CompanionRenderer.COMPANION);
+        long instanceId = entity.getId();
         // original cv.a(): after the controllers ran, the action controller gets the state's transitionTick back
         var main = entity.getAnimatableInstanceCache().getManagerForId(instanceId).getAnimationControllers().get("main");
         if (main != null) {
@@ -131,7 +128,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             this.trackLook(entity, animationState);
         }
         if (entity.kind() == CompanionKind.MANGLELIE) {
-            ManglelieRide.pose(this, entity, animationState.getPartialTick()); // original ce: seat pose, arms, head look
+            ManglelieRide.pose(this, entity, animationState.partialTick()); // original ce: seat pose, arms, head look
         }
         if (entity.kind() == CompanionKind.LUNA) {
             this.lunaHair(entity);
@@ -150,7 +147,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             }
         }
         if (entity.kind() == CompanionKind.GALATH) {
-            this.galathPose(entity, animationState.getPartialTick());
+            this.galathPose(entity, animationState.partialTick());
             GeoBone head = this.bone("head");
             GeoBone body = this.bone("body");
             if (head != null) {
@@ -199,7 +196,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             var controller = manager == null ? null : manager.getAnimationControllers().get("main");
             GeoBone body2 = this.bone("body2");
             if (controller != null && body2 != null
-                    && controller.getAnimationState() == software.bernie.geckolib.animation.AnimationController.State.TRANSITIONING) {
+                    && controller.getAnimationState() == software.bernie.geckolib.animatable.processing.AnimationController.State.TRANSITIONING) {
                 body2.setPosX(0.0F);
                 body2.setPosY(-0.53F);
                 body2.setPosZ(-40.05F);
@@ -349,11 +346,15 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if (head == null) {
             return;
         }
-        software.bernie.geckolib.model.data.EntityModelData data =
-                state.getData(software.bernie.geckolib.constant.DataTickets.ENTITY_MODEL_DATA);
-        if (data == null) {
+        // GeckoLib 5: the head angles come from the render state (yaw relative to the body, pitch), not negated
+        Float stateYaw = state.getData(software.bernie.geckolib.constant.DataTickets.ENTITY_YAW);
+        Float statePitch = state.getData(software.bernie.geckolib.constant.DataTickets.ENTITY_PITCH);
+        if (stateYaw == null || statePitch == null) {
             return;
         }
+        record HeadAngles(float netHeadYaw, float headPitch) {
+        }
+        HeadAngles data = new HeadAngles(-stateYaw, -statePitch); // GeckoLib 4 handed these over negated
         GeoBone neck = kobold ? null : this.bone("neck");
         if (neck != null) {
             neck.setRotY(data.netHeadYaw() * 0.5F * 0.017453292F);
@@ -377,7 +378,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
         var controller = kobold.getAnimatableInstanceCache().getManagerForId(kobold.getId()).getAnimationControllers().get("main");
-        if (controller == null || controller.getAnimationState() != software.bernie.geckolib.animation.AnimationController.State.TRANSITIONING) {
+        if (controller == null || controller.getAnimationState() != software.bernie.geckolib.animatable.processing.AnimationController.State.TRANSITIONING) {
             return;
         }
         GeoBone body = this.bone("body");

@@ -1,5 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.GalathCoinItem;
@@ -26,33 +28,41 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
     public GalathCoinRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoRenderer<GalathCoinItem> renderer) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_coin.geo.json");
+            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_coin");
             }
 
             @Override
-            public ResourceLocation getTextureResource(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoRenderer<GalathCoinItem> renderer) {
+            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/items/galath_coin/galath_coin.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(GalathCoinItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/galath/galath_coin.animation.json");
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_coin");
             }
         });
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, GalathCoinItem animatable, GeoBone bone, RenderType renderType,
+    public void addRenderData(GalathCoinItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    }
+
+    @Override
+    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  int packedLight, int packedOverlay, int colour) {
+        GalathCoinItem animatable = (GalathCoinItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
         if (bone.getName().equals("pentagram")) {
             Minecraft minecraft = Minecraft.getInstance();
             Player player = minecraft.player;
             float[] rgb = PINK;
             float light = pulse(player, partialTick);
-            if (player != null && this.currentItemStack != null
-                    && (player.getMainHandItem() == this.currentItemStack || player.getOffhandItem() == this.currentItemStack)) {
+            if (player != null && currentItemStack != null
+                    && (player.getMainHandItem() == currentItemStack || player.getOffhandItem() == currentItemStack)) {
                 long now = player.level().getGameTime();
                 long activated = player.getPersistentData().getLongOr(GalathCoinItem.activationKey(), 0L);
                 long deactivated = player.getPersistentData().getLongOr(GalathCoinItem.deactivationKey(), 0L);
@@ -74,7 +84,7 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
             int level = Mth.clamp((int) (light / 16.0F), 0, 15);
             packedLight = LightTexture.pack(level, level);
         }
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
                 packedLight, packedOverlay, colour);
     }
 

@@ -30,7 +30,6 @@ public class CustomModelStubEntity extends LivingEntity {
         return !source.is(DamageTypes.FELL_OUT_OF_WORLD) && !source.is(DamageTypes.GENERIC_KILL); // 1.12 /kill was void damage
     }
 
-    @Override
     public Iterable<ItemStack> getArmorSlots() {
         return java.util.List.of();
     }

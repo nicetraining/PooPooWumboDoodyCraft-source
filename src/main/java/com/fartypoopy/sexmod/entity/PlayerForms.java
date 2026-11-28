@@ -245,7 +245,8 @@ public final class PlayerForms {
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             wanted.put(slot, ItemStack.EMPTY);
         }
-        for (ItemStack stack : owner.getArmorSlots()) {
+        for (ItemStack stack : java.util.List.of(owner.getItemBySlot(EquipmentSlot.FEET), owner.getItemBySlot(EquipmentSlot.LEGS),
+                owner.getItemBySlot(EquipmentSlot.CHEST), owner.getItemBySlot(EquipmentSlot.HEAD))) {
             if (stack.has(net.minecraft.core.component.DataComponents.GLIDER)) {
                 wanted.put(EquipmentSlot.CHEST, stack);
             } else if (ArmourKinds.of(stack) != null && ArmourKinds.slot(stack) != null) {

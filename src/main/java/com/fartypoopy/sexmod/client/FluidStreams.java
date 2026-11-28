@@ -1,12 +1,5 @@
 package com.fartypoopy.sexmod.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
@@ -272,9 +265,7 @@ public final class FluidStreams {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getCamera().getPosition();
         Matrix4f pose = event.getPoseStack().last().pose();
-        RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_COLOR);
-        RenderSystem.disableCull();
-        RenderSystem.enableDepthTest();
+        net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         for (Stream stream : STREAMS) {
             CompanionEntity girl = stream.girl();
             if (stream.drops().size() < stream.max() && !girl.isRemoved() && girl.level() == minecraft.level) {
@@ -292,30 +283,29 @@ public final class FluidStreams {
             for (Drop drop : stream.drops()) {
                 Vec3 at = drop.previous.lerp(drop.position, partial);
                 if (last != null && last.distanceTo(at) > stream.gap()) {
-                    draw(polygon, pose, camera);
+                    draw(polygon, pose, camera, buffers);
                     polygon.clear();
                 }
                 polygon.add(at);
                 last = at;
             }
-            draw(polygon, pose, camera);
+            draw(polygon, pose, camera, buffers);
         }
-        RenderSystem.enableCull();
     }
 
     /** One GL_POLYGON of the original as a triangle fan; fewer than three drops fill nothing. */
-    private static void draw(List<Vec3> polygon, Matrix4f pose, Vec3 camera) {
+    private static void draw(List<Vec3> polygon, Matrix4f pose, Vec3 camera,
+                             net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers) {
         if (polygon.size() < 3) {
             return;
         }
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+        // a triangle fan per polygon, so each one is drawn on its own (one shared fan would join them)
+        net.minecraft.client.renderer.RenderType type = net.minecraft.client.renderer.RenderType.debugTriangleFan();
+        com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(type);
         for (Vec3 at : polygon) {
             buffer.addVertex(pose, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))
                     .setColor(255, 255, 255, 255);
         }
-        MeshData mesh = buffer.build();
-        if (mesh != null) {
-            BufferUploader.drawWithShader(mesh);
-        }
+        buffers.endBatch(type);
     }
 }

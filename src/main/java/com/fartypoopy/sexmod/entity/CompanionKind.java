@@ -13,89 +13,89 @@ import java.util.Locale;
 public enum CompanionKind {
     JENNY(
             "jenny", "Jenny",
-            "geo/jenny/jennydressed.geo.json",
+            "jenny/jennydressed",
             "textures/entity/jenny/jenny.png",
-            "animations/jenny/jenny.animation.json",
+            "jenny/jenny",
             "animation.jenny.idle", "animation.jenny.walk",
             0.49F, 1.95F, 20.0D, 0.50D, 0x322640, 0xC11A85
     ),
     ELLIE(
             "ellie", "Ellie",
-            "geo/ellie/dressed.geo.json",
+            "ellie/dressed",
             "textures/entity/ellie/ellie.png",
-            "animations/ellie/ellie.animation.json",
+            "ellie/ellie",
             "animation.ellie.idle", "animation.ellie.walk",
             0.60F, 1.80F, 20.0D, 0.50D, 0x161616, 0x980000
     ),
     SLIME(
             "slime", "Slime",
-            "geo/slime/dressed.geo.json",
+            "slime/dressed",
             "textures/entity/slime/slime.png",
-            "animations/slime/slime.animation.json",
+            "slime/slime",
             "animation.slime.idle", "animation.slime.walk",
             0.60F, 1.80F, 20.0D, 0.28D, 0xC8ECA4, 0x7DCC6A
     ),
     BIA(
             "bia", "Bia",
-            "geo/bia/biadressed.geo.json",
+            "bia/biadressed",
             "textures/entity/bia/bia.png",
-            "animations/bia/bia.animation.json",
+            "bia/bia",
             "animation.bia.idle", "animation.bia.walk",
             0.49F, 1.65F, 20.0D, 0.50D, 0x724530, 0x6EB24B
     ),
     BEE(
             "bee", "Bee",
-            "geo/bee/bee.geo.json",
+            "bee/bee",
             "textures/entity/bee/bee.png",
-            "animations/bee/bee.animation.json",
+            "bee/bee",
             "animation.bee.idle", "animation.bee.idle",
             0.30F, 1.50F, 12.0D, 0.20D, 0xFED668, 0x43241B
     ),
     LUNA(
             "luna", "Luna",
-            "geo/cat/cat.geo.json",
+            "cat/cat",
             "textures/entity/cat/cat.png",
-            "animations/cat/cat.animation.json",
+            "cat/cat",
             "animation.cat.idle", "animation.cat.walk",
             0.60F, 1.80F, 20.0D, 0.50D, 0x78443B, 0x792946
     ),
     ALLIE(
             "allie", "Allie",
-            "geo/allie/allie.geo.json",
+            "allie/allie",
             "textures/entity/allie/allie.png",
-            "animations/allie/allie.animation.json",
+            "allie/allie",
             "animation.allie.null", "animation.allie.null",
             0.50F, 1.00F, 20.0D, 0.28D, 0x5FD5AF, 0xD8B899
     ),
     KOBOLD(
             "kobold", "Kobold",
-            "geo/kobold/kobold.geo.json",
+            "kobold/kobold",
             "textures/entity/kobold/kobold.png",
-            "animations/kobold/kobold.animation.json",
+            "kobold/kobold",
             "animation.kobold.idle", "animation.kobold.walk",
             0.50F, 0.99F, 20.0D, 0.50D, 0x783F69, 0xE7B36E
     ),
     GOBLIN(
             "goblin", "Goblin",
-            "geo/goblin/goblin.geo.json",
+            "goblin/goblin",
             "textures/entity/goblin/goblin.png",
-            "animations/goblin/goblin.animation.json",
+            "goblin/goblin",
             "animation.goblin.idle", "animation.goblin.walk",
             0.50F, 0.99F, 20.0D, 0.50D, 0x009A00, 0x004C00
     ),
     GALATH(
             "galath", "Galath",
-            "geo/galath/galath.geo.json",
+            "galath/galath",
             "textures/entity/galath/galath.png",
-            "animations/galath/galath.animation.json",
+            "galath/galath",
             "animation.galath.idle", "animation.galath.walk",
             0.60F, 1.80F, 110.0D, 0.60D, 0xFF0000, 0xFF0000
     ),
     MANGLELIE(
             "manglelie", "Manglelie",
-            "geo/manglelie/manglelie.geo.json",
+            "manglelie/manglelie",
             "textures/entity/manglelie/manglelie.png",
-            "animations/manglelie/manglelie.animation.json",
+            "manglelie/manglelie",
             "animation.manglelie.idle", "animation.manglelie.walk",
             0.60F, 1.80F, 20.0D, 0.50D, 0xF9F9F9, 0x817AC6
     );
@@ -162,18 +162,18 @@ public enum CompanionKind {
     public ResourceLocation modelResource(OutfitMode outfit) {
         String selectedPath = switch (outfit) {
             case ALTERNATE -> switch (this) {
-                case JENNY -> "geo/jenny/jennynude.geo.json";
-                case ELLIE -> "geo/ellie/nude.geo.json";
-                case SLIME -> "geo/slime/nude.geo.json";
-                case BIA -> "geo/bia/bianude.geo.json";
+                case JENNY -> "jenny/jennynude";
+                case ELLIE -> "ellie/nude";
+                case SLIME -> "slime/nude";
+                case BIA -> "bia/bianude";
                 default -> this.modelPath;
             };
             case ARMORED -> switch (this) {
-                case ALLIE -> "geo/allie/armored.geo.json";
-                case BEE -> "geo/bee/armored.geo.json";
-                case SLIME -> "geo/slime/armored.geo.json";
-                case KOBOLD -> "geo/kobold/armored.geo.json";
-                case GOBLIN -> "geo/goblin/armored.geo.json";
+                case ALLIE -> "allie/armored";
+                case BEE -> "bee/armored";
+                case SLIME -> "slime/armored";
+                case KOBOLD -> "kobold/armored";
+                case GOBLIN -> "goblin/armored";
                 default -> this.modelPath;
             };
             default -> this.modelPath;

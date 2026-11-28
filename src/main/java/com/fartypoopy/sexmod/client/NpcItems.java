@@ -245,7 +245,7 @@ final class NpcItems {
     }
 
     private static void render(CompanionEntity girl, ItemStack stack, PoseStack poseStack, MultiBufferSource buffers, int light) {
-        Minecraft.getInstance().getItemRenderer().renderStatic(girl, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
+        Minecraft.getInstance().getItemRenderer().renderStatic(girl, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 poseStack, buffers, girl.level(), light, OverlayTexture.NO_OVERLAY, girl.getId());
     }
 }

@@ -83,8 +83,6 @@ public final class FlightHud {
         int centre = width / 2;
         int top = height - 70;
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         graphics.blit(RenderType::guiTextured, TEXTURE, centre - 64, top, 0, 77, 128, 41, 256, 256);
         graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre - 1.5F * 23 + 1.0F), top + 3, 23, 2, 20, 31, 256, 256);
@@ -98,7 +96,6 @@ public final class FlightHud {
         wing(graphics, 2, -23 / 2.0F, regain, spend, centre, top, alpha);
         wing(graphics, 3, 23 / 2.0F, regain, spend, centre, top, alpha);
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.disableBlend();
     }
 
     private static final float[] SPENT_SHIFT = {-14.25F, -15.5F, -16.875F};

@@ -20,7 +20,7 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
 
     /** Original hy.registerControllers: none, the staff geo is static. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override

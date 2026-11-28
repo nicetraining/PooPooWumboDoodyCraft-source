@@ -1,5 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.AlliesLampItem;
@@ -19,26 +21,34 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     public AlliesLampRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoRenderer<AlliesLampItem> renderer) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/allie/lamp.geo.json");
+            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "allie/lamp");
             }
 
             @Override
-            public ResourceLocation getTextureResource(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoRenderer<AlliesLampItem> renderer) {
+            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(AlliesLampItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "animations/allie/lamp.animation.json");
+                return ResourceLocation.fromNamespaceAndPath("sexmod", "allie/lamp");
             }
         });
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, AlliesLampItem animatable, GeoBone bone, RenderType renderType,
+    public void addRenderData(AlliesLampItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    }
+
+    @Override
+    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+                                  int packedLight, int packedOverlay, int colour) {
+        AlliesLampItem animatable = (AlliesLampItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
         String name = bone.getName();
         if (name.equals("leftArm") || name.equals("rightArm")) {
             Minecraft minecraft = Minecraft.getInstance();
@@ -51,7 +61,7 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
             renderType = RenderType.entityCutoutNoCull(minecraft.player.getSkin().texture());
             buffer = bufferSource.getBuffer(renderType);
         }
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
                 packedLight, packedOverlay, colour);
     }
 }

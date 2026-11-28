@@ -85,7 +85,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
             poseStack.pushPose();
             poseStack.scale(2.0F, 2.0F, 2.0F);
             poseStack.translate(0.0F, -0.2F, 0.0F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(luna, caught, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
+            Minecraft.getInstance().getItemRenderer().renderStatic(luna, caught, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                     poseStack, buffers, luna.level(), light, OverlayTexture.NO_OVERLAY, luna.getId());
             poseStack.popPose();
         }

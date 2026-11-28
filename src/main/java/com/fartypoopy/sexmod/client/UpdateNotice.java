@@ -60,8 +60,8 @@ public final class UpdateNotice {
         Component link = Component.translatable("chat.sexmod.update.download").withStyle(style -> style
                 .withColor(ChatFormatting.AQUA)
                 .withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(url))));
+                .withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(url)))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal(url))));
         return Component.translatable("chat.sexmod.update", result.target().toString(),
                 container.getModInfo().getVersion().toString(), link).withStyle(ChatFormatting.YELLOW);
     }

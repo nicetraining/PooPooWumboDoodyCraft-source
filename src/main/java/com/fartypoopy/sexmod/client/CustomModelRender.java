@@ -17,7 +17,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.GeckoLibResources;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
@@ -36,7 +36,7 @@ import java.util.Set;
  * from its girl bone with that bone's pose (rotation point kept), shifted back by the custom model's own root pivot.
  */
 public final class CustomModelRender {
-    public static final ResourceLocation CROSS_MODEL = ResourceLocation.fromNamespaceAndPath("sexmod", "geo/cross.geo.json");
+    public static final ResourceLocation CROSS_MODEL = ResourceLocation.fromNamespaceAndPath("sexmod", "cross");
     public static final ResourceLocation CROSS_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/cross.png");
     /** Singleplayer clean-up already asked for, per entity, so the request is not repeated every frame. */
     private static final Map<Integer, String> STRIPPED = new HashMap<>();
@@ -191,6 +191,6 @@ public final class CustomModelRender {
 
     /** The cross shown for an empty wardrobe slot (original o with cy.f). */
     public static BakedGeoModel crossModel() {
-        return GeckoLibCache.getBakedModels().get(CROSS_MODEL);
+        return GeckoLibResources.getBakedModels().get(CROSS_MODEL);
     }
 }

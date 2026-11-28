@@ -99,7 +99,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         try (InputStream in = new FileInputStream(png)) {
             NativeImage image = NativeImage.read(in);
             ResourceLocation location = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "custom_model/" + (textureCounter++));
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
+            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "sexmod custom model " + location, image));
             ResourceLocation old = TEXTURES.put(name, location);
             if (old != null) {
                 Minecraft.getInstance().getTextureManager().release(old);

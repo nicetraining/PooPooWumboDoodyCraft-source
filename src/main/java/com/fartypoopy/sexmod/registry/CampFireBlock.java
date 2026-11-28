@@ -20,7 +20,8 @@ public final class CampFireBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+                                net.minecraft.world.entity.InsideBlockEffectApplier effects) {
         if (!entity.fireImmune()) {
             entity.igniteForSeconds(8.0F);
             entity.hurt(level.damageSources().inFire(), 1.0F);

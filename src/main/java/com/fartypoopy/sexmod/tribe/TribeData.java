@@ -21,12 +21,15 @@ import java.util.UUID;
 /** Original "tribes" WorldSavedData (ax.b), kept once per save in the overworld storage. */
 public final class TribeData extends SavedData {
     private static final String NAME = "tribes";
-    private static final Factory<TribeData> FACTORY = new Factory<>(TribeData::new, TribeData::load, DataFixTypes.LEVEL);
+    /** 1.21.5 saved data is codec based: the tag format stays the same. */
+    private static final net.minecraft.world.level.saveddata.SavedDataType<TribeData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(NAME, TribeData::new,
+                    CompoundTag.CODEC.xmap(tag -> load(tag, null), data -> data.save(new CompoundTag(), null)), DataFixTypes.LEVEL);
 
     private final Map<UUID, Tribe> tribes = new LinkedHashMap<>();
 
     public static TribeData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     public Tribe tribe(UUID id) {
@@ -106,10 +109,10 @@ public final class TribeData extends SavedData {
                 }
             }
             for (Tag b : tag.getListOrEmpty("beds")) {
-                parse(b.getAsString()).ifPresent(tribe.beds::add);
+                parse(b.asString().orElse("")).ifPresent(tribe.beds::add);
             }
             for (Tag c : tag.getListOrEmpty("chests")) {
-                parse(c.getAsString()).ifPresent(tribe.chests::add);
+                parse(c.asString().orElse("")).ifPresent(tribe.chests::add);
             }
             for (Tag t : tag.getListOrEmpty("tasks")) {
                 CompoundTag task = (CompoundTag) t;
@@ -125,7 +128,7 @@ public final class TribeData extends SavedData {
                 }
                 Set<BlockPos> blocks = new HashSet<>();
                 for (Tag block : task.getListOrEmpty("blocks")) {
-                    parse(block.getAsString()).ifPresent(blocks::add);
+                    parse(block.asString().orElse("")).ifPresent(blocks::add);
                 }
                 Direction facing = Direction.byName(task.getStringOr("facing", ""));
                 tribe.tasks.add(new TribeTask(kind, origin.get(), blocks, facing));
@@ -135,7 +138,6 @@ public final class TribeData extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag root, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Tribe tribe : this.tribes.values()) {

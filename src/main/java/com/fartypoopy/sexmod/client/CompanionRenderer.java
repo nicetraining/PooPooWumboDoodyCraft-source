@@ -17,13 +17,28 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> {
+public final class CompanionRenderer<R extends net.minecraft.client.renderer.entity.state.EntityRenderState & software.bernie.geckolib.renderer.base.GeoRenderState>
+        extends GeoEntityRenderer<CompanionEntity, R> {
+    /** GeckoLib 5 renders from a render state: the girl it was made from rides along in it. */
+    public static final software.bernie.geckolib.constant.dataticket.DataTicket<CompanionEntity> COMPANION =
+            software.bernie.geckolib.constant.dataticket.DataTicket.create("sexmod_companion", CompanionEntity.class);
+
+    @Override
+    public void addRenderData(CompanionEntity entity, Void relatedObject, R renderState) {
+        renderState.addGeckolibData(COMPANION, entity);
+    }
+
+    /** Her body yaw as the renderer turns her, after the tweaks the render makes to it (GeckoLib 5 reads it from the state). */
+    private static void refreshYaw(software.bernie.geckolib.renderer.base.GeoRenderState state, CompanionEntity entity, float partialTick) {
+        state.addGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_BODY_YAW,
+                net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
+    }
+
     private static final java.util.Map<Integer, GeoBone> BOY_CAMS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<Integer, GeoBone> GIRL_CAMS = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
-    public RenderType getRenderType(CompanionEntity entity, net.minecraft.resources.ResourceLocation texture,
-                                    MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(R renderState, net.minecraft.resources.ResourceLocation texture) {
         // original d_: every girl is drawn with blending on (SRC_ALPHA, ONE_MINUS_SRC_ALPHA), so half transparent
         // texels stay half transparent (the slime's hat and bed slime, wing membranes) instead of GeckoLib's cutout
         return RenderType.entityTranslucent(texture);
@@ -73,17 +88,16 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     public CompanionRenderer(EntityRendererProvider.Context context) {
         super(context, new CompanionModel());
         this.shadowRadius = 0.2F;
-        this.addRenderLayer(new SkirtLayer(this));
-        this.addRenderLayer(new ClothLayer(this));
-        this.addRenderLayer(new GalathMeshLayer(this));
+        this.addRenderLayer(new SkirtLayer<>(this));
+        this.addRenderLayer(new ClothLayer<>(this));
+        this.addRenderLayer(new GalathMeshLayer<>(this));
     }
 
     @Override
-    public void render(net.minecraft.client.renderer.entity.state.EntityRenderState renderState, PoseStack poseStack,
+    public void render(R renderState, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
-        // 1.21.4: the entity comes through its render state; GeckoLib keeps the entity it was extracted from
-        CompanionEntity entity = this.animatable;
-        float partialTick = this.partialTick;
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
         if (entity == null) {
             return;
         }
@@ -148,12 +162,14 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 poseStack.translate(at.x - self.x, at.y - self.y, at.z - self.z);
                 // original dh.func_76979_b: no shadow while she rides her mother (the dispatcher reads it after render)
                 this.shadowRadius = 0.0F;
+                refreshYaw(renderState, entity, partialTick);
                 super.render(renderState, poseStack, bufferSource, packedLight);
                 this.clearBoneMarks();
                 poseStack.popPose();
                 return;
             }
         }
+        refreshYaw(renderState, entity, partialTick);
         super.render(renderState, poseStack, bufferSource, packedLight);
         this.clearBoneMarks();
         this.renderChargingBalls(entity, partialTick, poseStack, bufferSource);
@@ -220,7 +236,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     /** Original am (first person hold on the camera) and dy.a (where and how a carried goblin is drawn for everyone else). */
-    private boolean renderCarriedGoblin(CompanionEntity goblin, net.minecraft.client.renderer.entity.state.EntityRenderState renderState, float partial, PoseStack poseStack,
+    private boolean renderCarriedGoblin(CompanionEntity goblin, R renderState, float partial, PoseStack poseStack,
                                         MultiBufferSource bufferSource, int packedLight) {
         int state = goblin.goblinState();
         boolean shoulder = state == com.fartypoopy.sexmod.entity.GoblinBehavior.SHOULDER;
@@ -296,6 +312,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             poseStack.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
                     (float) Math.cos(yawRad), 0.0F, (float) Math.sin(yawRad)));
         }
+        refreshYaw(renderState, goblin, partial);
         super.render(renderState, poseStack, bufferSource, packedLight);
         this.clearBoneMarks();
         poseStack.popPose();
@@ -307,8 +324,8 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     private static void updateSway(net.minecraft.world.entity.player.Player me) {
         float yaw = me.getYRot();
         float pitch = -me.getXRot();
-        float strafe = me instanceof net.minecraft.client.player.LocalPlayer local ? local.input.leftImpulse : 0.0F;
-        float forward = me instanceof net.minecraft.client.player.LocalPlayer local ? local.input.forwardImpulse : 0.0F;
+        float strafe = me instanceof net.minecraft.client.player.LocalPlayer local ? local.input.getMoveVector().x : 0.0F;
+        float forward = me instanceof net.minecraft.client.player.LocalPlayer local ? local.input.getMoveVector().y : 0.0F;
         float n = strafe * 10.0F + -(yaw - swayPrevYaw) * 3.0F;
         n = goblinSwayZ + (n - goblinSwayZ) * 0.1F;
         float x = (float) (forward * -10.0D + (float) me.getDeltaMovement().y * -20.0D) + -(pitch - swayPrevPitch) * 3.0F;
@@ -321,9 +338,10 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     /** Original d_.b(T, f, f, f): a form whose player glides on an elytra lies in the flight direction like the player. */
     @Override
-    protected void applyRotations(CompanionEntity entity, PoseStack poseStack, float ageInTicks, float rotationYaw,
-                                  float partialTick, float nativeScale) {
-        super.applyRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
+    protected void applyRotations(R renderState, PoseStack poseStack, float nativeScale) {
+        super.applyRotations(renderState, poseStack, nativeScale);
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
         if (!entity.isPlayerForm()) {
             return;
         }
@@ -371,19 +389,19 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
      * layers run in the model's own frame.
      */
     @Override
-    public void applyRenderLayers(PoseStack poseStack, CompanionEntity entity, software.bernie.geckolib.cache.object.BakedGeoModel model,
+    public void applyRenderLayers(R renderState, PoseStack poseStack, software.bernie.geckolib.cache.object.BakedGeoModel model,
                                   net.minecraft.client.renderer.RenderType renderType, MultiBufferSource bufferSource,
-                                  VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int renderColor) {
+                                  VertexConsumer buffer, int packedLight, int packedOverlay, int renderColor) {
         org.joml.Matrix4f frame = this.modelRenderTranslations;
         if (frame == null) {
-            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
+            super.applyRenderLayers(renderState, poseStack, model, renderType, bufferSource, buffer, packedLight, packedOverlay, renderColor);
             return;
         }
         poseStack.pushPose();
         poseStack.last().pose().set(frame);
         poseStack.last().normal().set(frame.normal(new org.joml.Matrix3f()));
         try {
-            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
+            super.applyRenderLayers(renderState, poseStack, model, renderType, bufferSource, buffer, packedLight, packedOverlay, renderColor);
         } finally {
             poseStack.popPose();
         }
@@ -391,25 +409,25 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     @Override
     public void preRender(
+            R renderState,
             PoseStack poseStack,
-            CompanionEntity entity,
             BakedGeoModel model,
             MultiBufferSource bufferSource,
             VertexConsumer buffer,
             boolean isReRender,
-            float partialTick,
             int packedLight,
             int packedOverlay,
             int renderColor
     ) {
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
         super.preRender(
+                renderState,
                 poseStack,
-                entity,
                 model,
                 bufferSource,
                 buffer,
                 isReRender,
-                partialTick,
                 packedLight,
                 packedOverlay,
                 renderColor
@@ -432,18 +450,23 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     @Override
     public void renderRecursively(
+            R renderState,
             PoseStack poseStack,
-            CompanionEntity entity,
             GeoBone bone,
             RenderType renderType,
             MultiBufferSource bufferSource,
             VertexConsumer buffer,
             boolean isReRender,
-            float partialTick,
             int packedLight,
             int packedOverlay,
             int renderColor
     ) {
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
+        if (renderType != null) {
+            // anything drawn since the buffer was taken (another girl, an item, a layer) may have ended its batch
+            buffer = freshen(buffer, bufferSource, renderType);
+        }
         if (entity.kind() == CompanionKind.MANGLELIE
                 && entity.currentScene() == com.fartypoopy.sexmod.entity.CompanionScene.MANGLELIE_THREESOME
                 && bone.getParent() != null && bone.getParent().getParent() == null
@@ -524,7 +547,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             if (fade <= 0.0F) {
                 return;
             }
-            renderType = RenderType.entityTranslucent(this.getTextureLocation(entity));
+            renderType = RenderType.entityTranslucent(this.getTextureLocation(renderState));
             buffer = bufferSource.getBuffer(renderType);
             renderColor = (Math.min(255, (int) (fade * 255.0F)) << 24) | (renderColor & 0xFFFFFF);
         }
@@ -595,7 +618,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         }
         if (entity.goblin() != null && entity.goblinFade() < 1.0F) {
             // original dy.a(GeoModel, e3, ...): a vanishing robber is drawn with alpha e3.ar (-0.05 per tick)
-            renderType = RenderType.entityTranslucent(this.getTextureLocation(entity));
+            renderType = RenderType.entityTranslucent(this.getTextureLocation(renderState));
             buffer = bufferSource.getBuffer(renderType);
             renderColor = ((int) (Math.max(0.0F, entity.goblinFade()) * 255.0F) << 24) | (renderColor & 0xFFFFFF);
         }
@@ -646,14 +669,13 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         Object softBefore = JigglePhysics.enter(entity, bone); // a chest or butt bone: its mesh is bent by the jiggle springs
         try {
             super.renderRecursively(
+                    renderState,
                     poseStack,
-                    entity,
                     bone,
                     renderType,
                     bufferSource,
                     buffer,
                     isReRender,
-                    partialTick,
                     packedLight,
                     packedOverlay,
                     renderColor
@@ -681,14 +703,14 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     private final java.util.List<CustomModelRender.Attachment> attachments = new java.util.ArrayList<>();
 
     @Override
-    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay,
-                                  int colour) {
+    public void renderCubesOfBone(R renderState, GeoBone bone, PoseStack poseStack, VertexConsumer buffer, int packedLight,
+                                  int packedOverlay, int colour) {
         JigglePhysics.posed(bone, poseStack.last().pose()); // before the hide check: a hidden root's children still draw
         if (this.modelHiddenBones.contains(bone.getName()) || this.hidingFormHead) {
             return;
         }
         this.shadeOn = this.shadeEntity != null && this.shadeToModel != null && LightTint.shaded(this.shadeEntity, bone);
-        super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+        super.renderCubesOfBone(renderState, bone, poseStack, buffer, packedLight, packedOverlay, colour);
         this.shadeOn = false;
     }
 
@@ -701,15 +723,15 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     /** Original d_ quad loop with gx.a(this, bone, colour, normal): the light tint per quad. */
     @Override
-    public void createVerticesOfQuad(software.bernie.geckolib.cache.object.GeoQuad quad, org.joml.Matrix4f poseState,
-                                     org.joml.Vector3f normal, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+    public void createVerticesOfQuad(R renderState, software.bernie.geckolib.cache.object.GeoQuad quad, org.joml.Matrix4f poseState,
+                                     org.joml.Vector3f normal, VertexConsumer buffer, int packedOverlay, int packedLight, int colour) {
         if (this.shadeOn) {
             colour = LightTint.tint(colour, normal, this.shadeToModel, this.shadeLight);
         }
         // original d_: GL_LIGHTING is off while the girl is drawn, so only gx's tint shades her. 1.21's entity shaders
         // light by the vertex normal; an upward (world) normal is fully lit by both level lights
         if (!JigglePhysics.displacing()) {
-            super.createVerticesOfQuad(quad, poseState, UNLIT_NORMAL, buffer, packedLight, packedOverlay, colour);
+            super.createVerticesOfQuad(renderState, quad, poseState, UNLIT_NORMAL, buffer, packedOverlay, packedLight, colour);
             return;
         }
         // GeckoLib's own vertex loop, with each transformed vertex then moved by the soft-part springs
@@ -725,10 +747,11 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     /** Original b: the worn custom models, drawn after her with their own textures. */
     @Override
-    public void postRender(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource,
-                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           int colour) {
-        super.postRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+    public void postRender(R renderState, PoseStack poseStack, BakedGeoModel model, MultiBufferSource bufferSource,
+                           VertexConsumer buffer, boolean isReRender, int packedLight, int packedOverlay, int colour) {
+        super.postRender(renderState, poseStack, model, bufferSource, buffer, isReRender, packedLight, packedOverlay, colour);
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
         if (!isReRender) {
             JigglePhysics.capture(entity, this.getGeoModel().getAnimationProcessor(), partialTick);
             for (CustomModelRender.Attachment attachment : this.attachments) {
@@ -896,11 +919,11 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     @Override
-    protected void renderNameTag(net.minecraft.client.renderer.entity.state.EntityRenderState renderState,
+    protected void renderNameTag(R renderState,
                                  net.minecraft.network.chat.Component displayName, PoseStack poseStack,
                                  MultiBufferSource bufferSource, int packedLight) {
-        CompanionEntity entity = this.animatable;
-        float partialTick = this.partialTick;
+        CompanionEntity entity = renderState.getGeckolibData(COMPANION);
+        float partialTick = renderState.partialTick;
         if (entity == null) {
             return;
         }
@@ -961,7 +984,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             propTextureLocation = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                     com.fartypoopy.sexmod.FapCraft.MOD_ID, "dynamic/partner_prop");
             Minecraft.getInstance().getTextureManager().register(
-                    propTextureLocation, new net.minecraft.client.renderer.texture.DynamicTexture(image));
+                    propTextureLocation, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "sexmod partner prop", image));
         }
         return propTextureLocation;
     }
@@ -1024,6 +1047,15 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     /** Adds a fixed offset to the U coordinate of every vertex (the armour material strips of the girls' textures). */
+    /** The buffer of this render type as it is now, keeping the UV shifts wrapped around it. */
+    private static VertexConsumer freshen(VertexConsumer buffer, MultiBufferSource bufferSource, RenderType renderType) {
+        if (buffer instanceof UvShift shift) {
+            VertexConsumer inner = freshen(shift.delegate, bufferSource, renderType);
+            return inner == shift.delegate ? shift : new UvShift(inner, shift.offset);
+        }
+        return buffer instanceof com.mojang.blaze3d.vertex.BufferBuilder ? bufferSource.getBuffer(renderType) : buffer;
+    }
+
     private static final class UvShift implements VertexConsumer {
         private final VertexConsumer delegate;
         private final float offset;

@@ -101,7 +101,7 @@ public final class CompanionActions {
     }
 
     private static ItemStack findStack(Player player, ItemStack cost) {
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (stack.is(cost.getItem()) && stack.getCount() >= cost.getCount()) {
                 return stack;
             }

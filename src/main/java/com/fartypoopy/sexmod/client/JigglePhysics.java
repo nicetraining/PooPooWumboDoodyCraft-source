@@ -17,8 +17,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationProcessor;
+import software.bernie.geckolib.animatable.processing.AnimationController;
+import software.bernie.geckolib.animatable.processing.AnimationProcessor;
 import software.bernie.geckolib.animation.keyframe.BoneAnimation;
 import software.bernie.geckolib.animation.keyframe.Keyframe;
 import software.bernie.geckolib.animation.keyframe.KeyframeStack;
@@ -299,7 +299,7 @@ final class JigglePhysics {
                     if (value.isMutable()) {
                         return true;
                     }
-                    double v = value.get();
+                    double v = value.get(null); // constant: no state is read
                     if (first == null) {
                         first = v;
                     } else if (Math.abs(v - first) > 1.0E-4D) {

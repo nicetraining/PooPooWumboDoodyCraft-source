@@ -88,8 +88,9 @@ public final class CompanionInventoryMenu extends AbstractContainerMenu {
 
         boolean accepts(ItemStack stack) {
             return switch (this) {
-                case WEAPON -> stack.getItem() instanceof net.minecraft.world.item.SwordItem
-                        || stack.getItem() instanceof net.minecraft.world.item.DiggerItem;
+                case WEAPON -> stack.is(net.minecraft.tags.ItemTags.SWORDS) || stack.is(net.minecraft.tags.ItemTags.AXES)
+                        || stack.is(net.minecraft.tags.ItemTags.PICKAXES) || stack.is(net.minecraft.tags.ItemTags.SHOVELS)
+                        || stack.is(net.minecraft.tags.ItemTags.HOES); // 1.21.5: no sword / digger item classes
                 case BOW -> stack.getItem() instanceof net.minecraft.world.item.BowItem;
                 case HELMET -> armor(stack, EquipmentSlot.HEAD);
                 case CHEST_PLATE -> armor(stack, EquipmentSlot.CHEST);

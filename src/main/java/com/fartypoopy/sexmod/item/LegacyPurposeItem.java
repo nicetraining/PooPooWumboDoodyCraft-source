@@ -25,13 +25,14 @@ public class LegacyPurposeItem extends Item {
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
-            List<Component> tooltip,
+            net.minecraft.world.item.component.TooltipDisplay display,
+            java.util.function.Consumer<Component> tooltip,
             TooltipFlag flag
     ) {
-        super.appendHoverText(stack, context, tooltip, flag);
+        super.appendHoverText(stack, context, display, tooltip, flag);
 
         for (int line = 1; line <= this.tooltipLines; line++) {
-            tooltip.add(Component.translatable(
+            tooltip.accept(Component.translatable(
                     "tooltip.sexmod." + this.tooltipKey + "." + line
             ).withStyle(line == 1 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         }

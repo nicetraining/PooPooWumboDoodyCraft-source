@@ -1,7 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
 import net.minecraft.client.renderer.RenderType;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionScene;
@@ -141,8 +140,6 @@ public final class EscapeHud {
         int baseY = height + 385;
         int startY = 4 * height;
         boolean lit = blink;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         var pose = graphics.pose();
         pose.pushPose();
         pose.scale(0.33F, 0.33F, 1.0F);
@@ -158,7 +155,6 @@ public final class EscapeHud {
             graphics.blit(RenderType::guiTextured, TEXTURE, width / 2 - 87 + 8, (int) lerp(startY - 8, baseY + 8, t), 8, 152, fill, 32, 256, 256);
         }
         pose.popPose();
-        RenderSystem.disableBlend();
     }
 
     private static void key(GuiGraphics graphics, int x, int y, int u, boolean highlighted) {

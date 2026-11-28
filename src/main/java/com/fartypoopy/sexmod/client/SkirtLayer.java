@@ -11,26 +11,28 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original dh.a(em, BufferBuilder, Tessellator): Manglelie's skirt is not made of cubes. Forty rings of three bones
  * (skirt_N_0..2) are joined by quads, alternating two shades of purple, and drawn flat shaded.
  */
-public final class SkirtLayer extends GeoRenderLayer<CompanionEntity> {
+public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     private static final int RINGS = 40;
     private static final int[] EVEN = {79, 74, 188};
     private static final int[] ODD = {63, 59, 150};
 
-    public SkirtLayer(GeoRenderer<CompanionEntity> renderer) {
+    public SkirtLayer(GeoRenderer<CompanionEntity, Void, R> renderer) {
         super(renderer);
     }
 
     @Override
-    public void render(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
+    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
+                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
                        int packedOverlay, int renderColor) {
+        CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }

@@ -18,9 +18,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animatable.processing.AnimationController;
+import software.bernie.geckolib.animatable.processing.AnimationTest;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -36,9 +36,9 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<String> DATA_COLOR =
             SynchedEntityData.defineId(KoboldEggEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRIBE =
-            SynchedEntityData.defineId(KoboldEggEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(KoboldEggEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER =
-            SynchedEntityData.defineId(KoboldEggEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+            SynchedEntityData.defineId(KoboldEggEntity.class, com.fartypoopy.sexmod.registry.ModDataSerializers.OPTIONAL_UUID);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean hatching;
 
@@ -209,10 +209,10 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 0, this::animationPredicate));
+        controllers.add(new AnimationController<>("main", 0, this::animationPredicate));
     }
 
-    private PlayState animationPredicate(AnimationState<KoboldEggEntity> state) {
+    private PlayState animationPredicate(AnimationTest<KoboldEggEntity> state) {
         int age = this.hatchAge();
         String animation;
         if (MAX_HATCH_AGE - age < 20) {

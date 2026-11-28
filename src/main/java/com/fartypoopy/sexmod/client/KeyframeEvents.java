@@ -124,8 +124,8 @@ public final class KeyframeEvents {
         if (entry.has("flap") && local != null && girl.getFirstPassenger() == local) {
             // Original flapControlled: each wing beat pushes her along the rider's input direction.
             FlightHud.show();
-            float forward = local.input.forwardImpulse;
-            float strafe = local.input.leftImpulse;
+            float forward = local.input.getMoveVector().y;
+            float strafe = local.input.getMoveVector().x;
             if (forward != 0.0F || strafe != 0.0F) {
                 net.minecraft.world.phys.Vec3 impulse = new net.minecraft.world.phys.Vec3(strafe, 0.0D, forward)
                         .xRot(-local.getXRot() * ((float) Math.PI / 180.0F))

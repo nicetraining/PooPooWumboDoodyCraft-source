@@ -25,7 +25,7 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
 
     /** Original c7.registerControllers: none, the item model is static. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override

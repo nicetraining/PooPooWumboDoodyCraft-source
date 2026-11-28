@@ -49,7 +49,7 @@ public final class FapCraft {
     private static void registerAnimationVariables() {
         for (String name : ANIMATION_VARIABLES) {
             // easing names stay 0 (what 1.12 and GeckoLib 4.9.2 read them as); the renderers set the model variables
-            software.bernie.geckolib.loading.math.MathParser.setVariable(name, () -> 0.0D);
+            software.bernie.geckolib.loading.math.MathParser.setVariable(name, state -> 0.0D);
         }
     }
 
@@ -66,6 +66,7 @@ public final class FapCraft {
         ModPotions.register(modEventBus);
         ModSounds.register(modEventBus);
         com.fartypoopy.sexmod.worldgen.ModStructures.register(modEventBus);
+        com.fartypoopy.sexmod.registry.ModDataSerializers.register(modEventBus);
         com.fartypoopy.sexmod.gametest.GameTestRegistration.register(modEventBus);
 
         modEventBus.addListener(com.fartypoopy.sexmod.network.CompanionActionPayload::register);

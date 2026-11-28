@@ -16,14 +16,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * Original da (Galath renderer) procedural geometry: wing membranes between wingRV0..13 / wingLV0..13 (galath.png tiles),
  * the two hair strands (12-corner prisms from the head), the bra strings (black lines) and the paralysis stars.
  */
-public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
+public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/galath/galath.png");
     private static final ResourceLocation STAR = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/star.png");
     private static final String[] BRA = {
@@ -33,7 +33,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
             "braStringMidStartL", "braStringMidMid1L", "braStringMidMid2L", "braStringMidMid3L", "braStringMidEndL",
             "braStringBackL", "braStringLeftEndL", "braStringLeftStartL"};
 
-    public GalathMeshLayer(GeoRenderer<CompanionEntity> renderer) {
+    public GalathMeshLayer(GeoRenderer<CompanionEntity, Void, R> renderer) {
         super(renderer);
     }
 
@@ -46,9 +46,11 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
     }
 
     @Override
-    public void render(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
+    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
+                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
                        int packedOverlay, int renderColor) {
+        CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
+        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.GALATH) {
             return;
         }
@@ -246,10 +248,10 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         double armPitch = distance * 5.0D - 20.0D + pitchAngle - 110.0D;
         double armYaw = yaw + 80.0F;
         double bodyYaw = yaw + 90.0F;
-        software.bernie.geckolib.loading.math.MathParser.setVariable("pitch", () -> pitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armpitch", () -> armPitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armyaw", () -> armYaw);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("yaw", () -> bodyYaw);
+        software.bernie.geckolib.loading.math.MathParser.setVariable("pitch", state -> pitch);
+        software.bernie.geckolib.loading.math.MathParser.setVariable("armpitch", state -> armPitch);
+        software.bernie.geckolib.loading.math.MathParser.setVariable("armyaw", state -> armYaw);
+        software.bernie.geckolib.loading.math.MathParser.setVariable("yaw", state -> bodyYaw);
     }
 
     private static net.minecraft.world.phys.Vec3 world(CompanionEntity entity, float partialTick, Vector3f local) {
@@ -272,7 +274,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         poseStack.mulPose(Axis.XP.rotationDegrees(110.0F));
         net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(entity,
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
-                net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, bufferSource,
+                net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, bufferSource,
                 entity.level(), packedLight, OverlayTexture.NO_OVERLAY, entity.getId());
         poseStack.popPose();
     }

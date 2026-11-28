@@ -235,7 +235,7 @@ final class FormRenderExtras {
         poseStack.scale(0.75F, 0.75F, 0.75F);
         ItemRenderer items = Minecraft.getInstance().getItemRenderer();
         // the player draws the bow / raises the shield: drawn for her so the item shows the same state
-        items.renderStatic(pass.owner != null ? pass.owner : form, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
+        items.renderStatic(pass.owner != null ? pass.owner : form, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 poseStack, buffers, form.level(), packedLight, OverlayTexture.NO_OVERLAY, form.getId());
         poseStack.popPose();
         return true;
