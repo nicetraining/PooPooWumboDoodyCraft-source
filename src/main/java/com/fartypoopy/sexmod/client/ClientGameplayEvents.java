@@ -159,7 +159,7 @@ public final class ClientGameplayEvents {
             return;
         }
         {
-            software.bernie.geckolib.cache.object.GeoBone bone = CompanionRenderer.boyCam(companion.getId());
+            com.fartypoopy.sexmod.client.geo.Bone bone = CompanionRenderer.boyCam(companion.getId());
             if (bone != null) {
                 org.joml.Vector3d position = bone.getWorldPosition();
                 if (position.lengthSquared() > 1.0E-6D) {

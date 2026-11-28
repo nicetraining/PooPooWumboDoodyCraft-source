@@ -1,11 +1,12 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -13,9 +14,9 @@ import net.minecraft.util.Mth;
  * them slide across the screen right to left, roughly 23 ticks in all. Movement is locked while it runs.
  */
 public final class TransitionOverlay {
-    private static final ResourceLocation STRIP = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier STRIP = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/gui/transitionscreen.png");
-    private static final ResourceLocation STRIP_MIRRORED = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier STRIP_MIRRORED = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/gui/mirroredtransitionscreen.png");
 
     private static boolean active;
@@ -77,7 +78,7 @@ public final class TransitionOverlay {
     }
 
     /** One 256x256 tile whose texture rows scroll downwards, wrapping around inside the texture. */
-    private static void strip(GuiGraphics graphics, ResourceLocation texture, int x, int y, int scroll) {
+    private static void strip(GuiGraphics graphics, Identifier texture, int x, int y, int scroll) {
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, 0, scroll, 256, 256 - scroll, 256, 256);
         if (scroll > 0) {
             graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y + 256 - scroll, 0, 0, 256, scroll, 256, 256);

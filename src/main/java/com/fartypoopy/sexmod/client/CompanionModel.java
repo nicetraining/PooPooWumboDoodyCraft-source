@@ -3,9 +3,10 @@ package com.fartypoopy.sexmod.client;
 import net.minecraft.client.Minecraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animatable.processing.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
+import net.minecraft.resources.Identifier;
+import com.fartypoopy.sexmod.client.geo.BonePass;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.Locale;
@@ -34,7 +35,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             "energyballl"
     );
 
-    private static final ResourceLocation COMBINED = ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_con_mang");
+    private static final Identifier COMBINED = Identifier.fromNamespaceAndPath("sexmod", "galath/galath_con_mang");
 
     /** Original cb.a(em): the combined Galath + daughter model in the hug (HUG_MANG) and in the morning scene. */
     static boolean combinedModel(CompanionEntity entity) {
@@ -44,11 +45,11 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
         return this.getModelResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
-    public ResourceLocation getModelResource(CompanionEntity entity) {
+    public Identifier getModelResource(CompanionEntity entity) {
         var scene = entity.currentScene();
         if (scene != null && scene.modelOverride() != null) {
             return scene.modelOverride();
@@ -60,23 +61,21 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
         return this.getTextureResource(renderState.getGeckolibData(CompanionRenderer.COMPANION));
     }
 
-    public ResourceLocation getTextureResource(CompanionEntity entity) {
+    public Identifier getTextureResource(CompanionEntity entity) {
         return entity.kind().textureResource();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(CompanionEntity entity) {
+    public Identifier getAnimationResource(CompanionEntity entity) {
         return entity.kind().animationResource();
     }
 
     /** Runs before the controllers process this frame (original: Molang values set in the predicate / cv before super). */
-    @Override
-    public void applyMolangQueries(CompanionEntity entity) {
-        super.applyMolangQueries(entity);
+    public void applyMolangQueries(CompanionEntity entity, float partialTick) {
         if (entity.kind() == CompanionKind.KOBOLD) {
             // original ff / e7 predicate: "size" = 0.25 - body size bends 16 Kobold animations ("-102.75 + size * 30")
             double size = 0.25D - entity.koboldSize();
@@ -84,28 +83,32 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         } else if (entity.kind() == CompanionKind.GALATH
                 && GalathMeshLayer.playing(entity).equals("animation.galath.masterbate")) {
             // original cb.k() before super.setLivingAnimations: aim pitch / armpitch / armyaw / yaw at the viewer
-            GalathMeshLayer.aimAtViewer(entity, this.getBakedModel(this.getModelResource(entity)),
-                    net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            GalathMeshLayer.aimAtViewer(entity, com.fartypoopy.sexmod.client.geo.BonePass.last(entity.getId()),
+                    partialTick);
         }
     }
 
-    @Override
-    public void setCustomAnimations(AnimationState<CompanionEntity> animationState) {
-        super.setCustomAnimations(animationState);
-        CompanionEntity entity = animationState.renderState().getGeckolibData(CompanionRenderer.COMPANION);
-        long instanceId = entity.getId();
-        // original cv.a(): after the controllers ran, the action controller gets the state's transitionTick back
-        var main = entity.getAnimatableInstanceCache().getManagerForId(instanceId).getAnimationControllers().get("main");
-        if (main != null) {
-            main.transitionLength(entity.mainHoldTicks());
-        }
+    /** This frame's bones of the girl being posed (GeckoLib 5.4 keeps them per render pass). */
+    private BonePass pass;
 
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
+    /** Original setCustomAnimations: run by the renderer as a bone updater, after the controllers set the pose. */
+    public void customAnimations(BonePass pass, CompanionEntity entity, GeoRenderState renderState, float partialTick) {
+        this.pass = pass;
+        try {
+            this.customAnimations(entity, renderState, partialTick);
+        } finally {
+            this.pass = null;
+        }
+    }
+
+    private void customAnimations(CompanionEntity entity, GeoRenderState animationState, float partialTick) {
+        // the main controller's first-frame hold is kept by the entity itself (GeckoLib 5.4 has no such hold)
+        for (Bone bone : this.pass.all()) {
             bone.setHidden(false);
             bone.setChildrenHidden(false);
         }
 
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
+        for (Bone bone : this.pass.all()) {
             if (shouldHide(entity, bone.getName())) {
                 bone.setHidden(true);
                 bone.setChildrenHidden(true);
@@ -128,15 +131,15 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             this.trackLook(entity, animationState);
         }
         if (entity.kind() == CompanionKind.MANGLELIE) {
-            ManglelieRide.pose(this, entity, animationState.partialTick()); // original ce: seat pose, arms, head look
+            ManglelieRide.pose(this, entity, partialTick); // original ce: seat pose, arms, head look
         }
         if (entity.kind() == CompanionKind.LUNA) {
             this.lunaHair(entity);
         }
         if (entity.kind() == CompanionKind.SLIME && !entity.isPlayerForm()) {
             // original cr.a(new String[]{"head"}, "hat"): the hat (a child of the dress) takes the head's rotation and position
-            GeoBone head = this.bone("head");
-            GeoBone hat = this.bone("hat");
+            Bone head = this.bone("head");
+            Bone hat = this.bone("hat");
             if (head != null && hat != null) {
                 hat.setRotX(head.getRotX());
                 hat.setRotY(head.getRotY());
@@ -147,9 +150,9 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             }
         }
         if (entity.kind() == CompanionKind.GALATH) {
-            this.galathPose(entity, animationState.partialTick());
-            GeoBone head = this.bone("head");
-            GeoBone body = this.bone("body");
+            this.galathPose(entity, partialTick);
+            Bone head = this.bone("head");
+            Bone body = this.bone("body");
             if (head != null) {
                 entity.galathHeadPitch = head.getRotX(); // original cb: f_.aE, read by her daughter's pose
             }
@@ -159,8 +162,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             }
         }
         // last: the soft parts swing on top of the finished pose
-        JigglePhysics.track(this.getAnimationProcessor());
-        JigglePhysics.apply(entity, this.getAnimationProcessor());
+        JigglePhysics.track(this.pass);
+        JigglePhysics.apply(entity, this.pass);
     }
 
     /**
@@ -168,10 +171,10 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
      * (and fade in during its transition), the arms lean toward the target while she charges.
      */
     private void galathPose(CompanionEntity entity, float partialTick) {
-        GeoBone head = this.bone("head");
+        Bone head = this.bone("head");
         if (head != null) {
             float pitch = (float) Math.toDegrees(head.getRotX());
-            GeoBone back = this.bone("hairBack");
+            Bone back = this.bone("hairBack");
             if (back != null) {
                 back.setRotX((float) Math.toRadians(-pitch));
                 if (pitch >= 0.0F) {
@@ -179,7 +182,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
                 }
             }
             for (String side : new String[] {"hairDownSideL", "hairDownSideR"}) {
-                GeoBone bone = this.bone(side);
+                Bone bone = this.bone(side);
                 if (bone != null) {
                     bone.setRotX((float) Math.toRadians(pitch < 0.0F ? -pitch / 2.0F : -pitch));
                     if (pitch >= 0.0F) {
@@ -194,9 +197,9 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             // original cb.d(): while the controller still blends into the hug, the daughter half sits at her rest offset
             var manager = entity.getAnimatableInstanceCache().getManagerForId(entity.getId());
             var controller = manager == null ? null : manager.getAnimationControllers().get("main");
-            GeoBone body2 = this.bone("body2");
+            Bone body2 = this.bone("body2");
             if (controller != null && body2 != null
-                    && controller.getAnimationState() == software.bernie.geckolib.animatable.processing.AnimationController.State.TRANSITIONING) {
+                    && entity.animationHolding()) {
                 body2.setPosX(0.0F);
                 body2.setPosY(-0.53F);
                 body2.setPosZ(-40.05F);
@@ -216,7 +219,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
                 head.setRotY(head.getRotY() + sway * k);
                 head.setRotZ(head.getRotZ() + sway2 * k);
             }
-            GeoBone head3 = this.bone("head3");
+            Bone head3 = this.bone("head3");
             if (head3 != null) {
                 float k = slow ? 1.0F : 1.0F - ramp;
                 head3.setRotY(head3.getRotY() + ((float) (Math.sin(t * 0.1F) * 0.1D) + 0.2F) * k);
@@ -224,13 +227,13 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             }
             if (slow) {
                 for (String iris : new String[] {"irisL", "irisR"}) {
-                    GeoBone bone = this.bone(iris);
+                    Bone bone = this.bone(iris);
                     if (bone != null) {
                         bone.setPosX((float) (bone.getPosX() + Math.sin(t * 0.1F) * -0.1D));
                     }
                 }
                 for (String face : new String[] {"irsisFaceR2", "irsisFaceR3"}) {
-                    GeoBone bone = this.bone(face);
+                    Bone bone = this.bone(face);
                     if (bone != null) {
                         bone.setPosX((float) (bone.getPosX() + Math.sin(t * 0.1F) * -0.15D));
                     }
@@ -247,7 +250,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             double local = -Math.cos(rad) * dx - Math.sin(rad) * dz;
             float lean = (float) Math.toRadians(45.0D * -net.minecraft.util.Mth.clamp(local, -1.0D, 1.0D));
             for (String arm : new String[] {"armL", "armR"}) {
-                GeoBone bone = this.bone(arm);
+                Bone bone = this.bone(arm);
                 if (bone != null) {
                     bone.setRotZ(bone.getRotZ() + lean);
                 }
@@ -260,25 +263,25 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
      * out along Y/Z by the pitch (back 0.75, sides 1.3 at 45 degrees), unless she is moved to a target position (scene).
      */
     private void lunaHair(CompanionEntity entity) {
-        GeoBone head = this.bone("head");
+        Bone head = this.bone("head");
         if (head == null) {
             return;
         }
         float pitch = head.getRotX();
         float t = pitch / (float) Math.toRadians(45.0D);
         if (entity.isPlayerForm()) {
-            // original di.a(String, GeoBone): nothing while she is busy; the back hair only while she looks down, no side hair
+            // original di.a(String, Bone): nothing while she is busy; the back hair only while she looks down, no side hair
             if (entity.isInScene() || entity.formWait() != 0) {
                 return;
             }
-            GeoBone back = this.bone("backHair");
+            Bone back = this.bone("backHair");
             if (back != null && pitch > 0.0F) {
                 back.setPosZ(0.75F * t);
                 back.setPosY(0.75F * t);
                 back.setRotX(-pitch);
             }
             for (String front : new String[] {"frontHairL", "frontHairR"}) {
-                GeoBone bone = this.bone(front);
+                Bone bone = this.bone(front);
                 if (bone != null) {
                     bone.setRotX(-pitch);
                 }
@@ -286,14 +289,14 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
         boolean placed = entity.isInScene();
-        GeoBone back = this.bone("backHair");
+        Bone back = this.bone("backHair");
         if (back != null && !placed) {
             back.setPosZ(0.75F * t);
             back.setPosY(0.75F * t);
             back.setRotX(-pitch);
         }
         for (String side : new String[] {"sideHairR", "sideHairL"}) {
-            GeoBone bone = this.bone(side);
+            Bone bone = this.bone(side);
             if (bone != null) {
                 float out = 1.3F * t;
                 bone.setPosZ(-out);
@@ -304,7 +307,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             }
         }
         for (String front : new String[] {"frontHairL", "frontHairR"}) {
-            GeoBone bone = this.bone(front);
+            Bone bone = this.bone(front);
             if (bone != null) {
                 bone.setRotX(-pitch);
             }
@@ -315,7 +318,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
      * Original cv.a(T, AnimationProcessor, AnimationEvent): outside scenes (states NULL, ATTACK and BOW) the neck turns half
      * of the head yaw, the head follows yaw and pitch of the look direction.
      */
-    private void trackLook(CompanionEntity entity, AnimationState<CompanionEntity> state) {
+    private void trackLook(CompanionEntity entity, GeoRenderState state) {
         com.fartypoopy.sexmod.entity.CompanionAction action = entity.action();
         if (entity.isInScene() || entity.currentSceneAnimation() != null
                 || action != com.fartypoopy.sexmod.entity.CompanionAction.NONE
@@ -342,27 +345,27 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
                 return;
             }
         }
-        software.bernie.geckolib.cache.object.GeoBone head = this.bone("head");
+        com.fartypoopy.sexmod.client.geo.Bone head = this.bone("head");
         if (head == null) {
             return;
         }
         // GeckoLib 5: the head angles come from the render state (yaw relative to the body, pitch), not negated
-        Float stateYaw = state.getData(software.bernie.geckolib.constant.DataTickets.ENTITY_YAW);
-        Float statePitch = state.getData(software.bernie.geckolib.constant.DataTickets.ENTITY_PITCH);
+        Float stateYaw = state.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_YAW);
+        Float statePitch = state.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_PITCH);
         if (stateYaw == null || statePitch == null) {
             return;
         }
         record HeadAngles(float netHeadYaw, float headPitch) {
         }
         HeadAngles data = new HeadAngles(-stateYaw, -statePitch); // GeckoLib 4 handed these over negated
-        GeoBone neck = kobold ? null : this.bone("neck");
+        Bone neck = kobold ? null : this.bone("neck");
         if (neck != null) {
             neck.setRotY(data.netHeadYaw() * 0.5F * 0.017453292F);
         }
         head.setRotY(data.netHeadYaw() * 0.017453292F);
         // original c0 (Bee model): her head is tilted 1.0 rad further down
         head.setRotX((entity.kind() == CompanionKind.BEE ? 1.0F : 0.0F) + data.headPitch() * 0.017453292F);
-        GeoBone body = this.bone("body") != null ? this.bone("body") : this.bone("dd");
+        Bone body = this.bone("body") != null ? this.bone("body") : this.bone("dd");
         if (body != null) {
             body.setRotY(0.0F);
         }
@@ -378,10 +381,10 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
         var controller = kobold.getAnimatableInstanceCache().getManagerForId(kobold.getId()).getAnimationControllers().get("main");
-        if (controller == null || controller.getAnimationState() != software.bernie.geckolib.animatable.processing.AnimationController.State.TRANSITIONING) {
+        if (controller == null || !kobold.animationHolding()) {
             return;
         }
-        GeoBone body = this.bone("body");
+        Bone body = this.bone("body");
         if (body == null) {
             return;
         }
@@ -411,7 +414,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     private void koboldScales(CompanionEntity kobold) {
         float breast = 0.75F + (1.35F - 0.75F) * (kobold.koboldGene(2) / 100.0F);
         for (String name : new String[] {"boobL", "boobR", "armorBoobs"}) {
-            GeoBone bone = this.bone(name);
+            Bone bone = this.bone(name);
             if (bone != null) {
                 bone.setScaleX(breast);
                 bone.setScaleY(breast);
@@ -420,15 +423,15 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         }
         float eye = 1.0F + (1.2F - 1.0F) * (kobold.koboldGene(3) / 100.0F);
         for (String name : new String[] {"eyeL", "eyeR"}) {
-            GeoBone bone = this.bone(name);
+            Bone bone = this.bone(name);
             if (bone != null) {
                 bone.setScaleX(eye);
                 bone.setScaleY(eye);
                 bone.setScaleZ(eye);
             }
         }
-        GeoBone left = this.bone("eyeL");
-        GeoBone right = this.bone("eyeR");
+        Bone left = this.bone("eyeL");
+        Bone right = this.bone("eyeR");
         if (left != null && right != null) {
             left.setPosX(left.getPosX() + (eye - 1.0F));
             right.setPosX(right.getPosX() - (eye - 1.0F));
@@ -437,7 +440,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
     /** Original cx.a(): while Ellie sits on the bed waiting, her head follows the nearest player within 15 blocks. */
     private void ellieSitLook(CompanionEntity ellie) {
-        GeoBone head = this.bone("head");
+        Bone head = this.bone("head");
         net.minecraft.world.entity.player.Player player = ellie.level().getNearestPlayer(ellie, 15.0D);
         if (head == null || player == null) {
             return;
@@ -487,13 +490,13 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     /**
-     * Original dh.a(em, String, GeoBone, boolean): the skirt rings follow the cheeks (rings 17-35: lifted by the cheek
+     * Original dh.a(em, String, Bone, boolean): the skirt rings follow the cheeks (rings 17-35: lifted by the cheek
      * rotation) and the legs (rings 1-11, middle bone: tilted by the leg rotation) when those swing forward.
      */
     private void skirtPhysics() {
         for (int ring = 1; ring <= 35; ring++) {
             if (ring >= 17) {
-                GeoBone cheek = this.bone(ring < 26 ? "cheekL" : "cheekR");
+                Bone cheek = this.bone(ring < 26 ? "cheekL" : "cheekR");
                 if (cheek == null) {
                     continue;
                 }
@@ -502,14 +505,14 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
                     continue;
                 }
                 for (int part = 0; part < 3; part++) {
-                    GeoBone skirt = this.bone("skirt_" + ring + "_" + part);
+                    Bone skirt = this.bone("skirt_" + ring + "_" + part);
                     if (skirt != null) {
                         skirt.setPosY(skirt.getPosY() + degrees * 0.01F);
                     }
                 }
             } else if (ring <= 11) {
-                GeoBone leg = this.bone(ring < 6 ? "legR" : "legL");
-                GeoBone skirt = this.bone("skirt_" + ring + "_1");
+                Bone leg = this.bone(ring < 6 ? "legR" : "legL");
+                Bone skirt = this.bone("skirt_" + ring + "_1");
                 if (leg == null || skirt == null) {
                     continue;
                 }
@@ -523,13 +526,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         }
     }
 
-    GeoBone bone(String name) {
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
-            if (bone.getName().equals(name)) {
-                return bone;
-            }
-        }
-        return null;
+    Bone bone(String name) {
+        return this.pass == null ? null : this.pass.get(name);
     }
 
     /** Original ci.a(): per-state bone rules of the goblin (look at the nearest player, carried legs, throw tumble). */
@@ -539,7 +537,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
      * Original cb.i(): in the licking state her head bobs (pitch sin(0.3 t) * 10, roll sin(0.15 t) * 7, yaw sin(-0.15 t) * 7
      * degrees), fading in over the forward transition; once in the loop every sign change of the pitch wave plays a lip sound.
      */
-    private void lickBob(CompanionEntity entity, GeoBone head, String animation, float partialTick) {
+    private void lickBob(CompanionEntity entity, Bone head, String animation, float partialTick) {
         boolean forward = animation.equals("animation.galath.pussy_licking_forward");
         boolean loop = animation.equals("animation.galath.pussy_licking");
         if (head == null || (!forward && !loop) || Minecraft.getInstance().isPaused()) {
@@ -564,9 +562,9 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
     private void goblinPose(CompanionEntity goblin) {
         int state = goblin.goblinState();
-        GeoBone body = this.bone("body");
-        GeoBone head = this.bone("head");
-        GeoBone steve = this.bone("steve");
+        Bone body = this.bone("body");
+        Bone head = this.bone("head");
+        Bone steve = this.bone("steve");
         Minecraft minecraft = Minecraft.getInstance();
         boolean localCarrier = minecraft.player != null
                 && goblin.goblinCarrier().filter(minecraft.player.getUUID()::equals).isPresent();
@@ -605,7 +603,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if (CompanionRenderer.goblinFirstPersonShoulder) {
             // original dy.a(em, bone) and dy.a(u, bone, ...): in her first-person shoulder pass she tilts with the view and sways
             body.setPivotY(8.0F);
-            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.getMainCamera().getXRot()));
+            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.getMainCamera().xRot()));
             this.sway("LegR", 25.0F, 25.0F);
             this.sway("boobR", 30.0F, 30.0F);
             this.sway("boobR1", 10.0F, 15.0F);
@@ -614,8 +612,8 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if ((state == com.fartypoopy.sexmod.entity.GoblinBehavior.THROWING
                 || state == com.fartypoopy.sexmod.entity.GoblinBehavior.PICK_UP) && goblin.goblinCarrier().isPresent()) {
             net.minecraft.world.entity.player.Player carrier = goblin.level().getPlayerByUUID(goblin.goblinCarrier().get());
-            GeoBone left = this.bone("LeftLeg");
-            GeoBone right = this.bone("RightLeg");
+            Bone left = this.bone("LeftLeg");
+            Bone right = this.bone("RightLeg");
             if (carrier != null && left != null && right != null) {
                 float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float speed = net.minecraft.util.Mth.lerp(partial, carrier.walkAnimation.speed(-1.0F), carrier.walkAnimation.speed());
@@ -642,7 +640,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     private void sway(String name, float limitX, float limitZ) {
-        GeoBone bone = this.bone(name);
+        Bone bone = this.bone(name);
         if (bone != null && !Minecraft.getInstance().isPaused()) {
             bone.setRotX(bone.getRotX() + (float) Math.toRadians(net.minecraft.util.Mth.clamp(CompanionRenderer.goblinSwayX, -limitX, limitX)));
             bone.setRotZ(bone.getRotZ() + (float) Math.toRadians(net.minecraft.util.Mth.clamp(CompanionRenderer.goblinSwayZ, -limitZ, limitZ)));
@@ -650,7 +648,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     /** Original ci.a(em, IBone) (bytecode): a sitting goblin turns her head to a player standing in front of her. */
-    private void goblinSitLook(CompanionEntity goblin, GeoBone head) {
+    private void goblinSitLook(CompanionEntity goblin, Bone head) {
         net.minecraft.world.entity.player.Player player = goblin.level().getNearestPlayer(goblin, 15.0D);
         if (player == null) {
             return;
@@ -780,12 +778,12 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
         if (ALEX_ARM_BONES.contains(normalized)) {
             return CompanionRenderer.partnerSkin(entity).model()
-                    != net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                    != net.minecraft.world.entity.player.PlayerModelType.SLIM;
         }
 
         if (STEVE_ARM_BONES.contains(normalized)) {
             return CompanionRenderer.partnerSkin(entity).model()
-                    == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                    == net.minecraft.world.entity.player.PlayerModelType.SLIM;
         }
 
         CompanionKind kind = entity.kind();

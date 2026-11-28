@@ -73,7 +73,7 @@ public class PyrocinicalEntity extends Mob {
         if (!(source.getEntity() instanceof Player player)) {
             return false;
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             // original al.b(): only the hitting player's client starts the fat animation, timed by that player's ticks,
             // and plays the sound for itself; other players only see her vanish
             this.localHitTick = player.tickCount;

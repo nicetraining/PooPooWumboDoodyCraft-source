@@ -177,7 +177,7 @@ final class SlimeBehavior {
         this.slime.yHeadRot = this.hopYaw;
         double radians = this.hopYaw * (Math.PI / 180.0D);
         this.slime.setDeltaMovement(-Math.sin(radians) * HOP_SPEED, HOP_POWER, Math.cos(radians) * HOP_SPEED);
-        this.slime.hasImpulse = true;
+        this.slime.needsSync = true;
         this.groundTicks = 0;
         this.stateTicks = 0;
         this.wasOnGround = false;

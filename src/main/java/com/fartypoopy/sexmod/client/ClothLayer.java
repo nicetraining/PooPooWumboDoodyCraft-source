@@ -5,11 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
@@ -32,36 +33,49 @@ public final class ClothLayer<R extends software.bernie.geckolib.renderer.base.G
     }
 
     @Override
-    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
-                       int packedOverlay, int renderColor) {
+    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+                                 net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        R renderState = info.renderState();
+        PoseStack poseStack = info.poseStack();
+        int packedLight = info.packedLight();
+        CompanionRenderer.Frame frame = renderState.getGeckolibData(CompanionRenderer.FRAME);
+        if (frame == null) {
+            return;
+        }
+        com.fartypoopy.sexmod.client.geo.BonePass bones = frame.bones();
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
         float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }
-        VertexConsumer consumer = null;
-        Matrix4f pose = poseStack.last().pose();
+        java.util.List<Vector3f[]> joined = new java.util.ArrayList<>();
+        java.util.List<Section[]> sections = new java.util.ArrayList<>();
         String[][] strips = {
                 {"clothBoobLconStart", "clothBoobLconEnd"},
                 {"clothBoobRconStart", "clothBoobRconEnd"},
                 {"clothBoobMidconStart", "clothBoobMidconEnd"}};
         for (int index = 0; index < strips.length; index++) {
-            GeoBone start = model.getBone(strips[index][0]).orElse(null);
-            GeoBone end = model.getBone(strips[index][1]).orElse(null);
+            Bone start = bones.get(strips[index][0]);
+            Bone end = bones.get(strips[index][1]);
             if (start == null || end == null || start.isHidden() || end.isHidden()) {
                 continue;
             }
-            if (consumer == null) {
-                consumer = bufferSource.getBuffer(RenderType.debugQuads());
-            }
             Section a = index == 2 ? MID : SIDE_START;
             Section b = index == 2 ? MID : SIDE_END;
-            prism(consumer, pose, position(start), position(end), a, b);
+            joined.add(new Vector3f[] {position(start), position(end)});
+            sections.add(new Section[] {a, b});
         }
+        if (joined.isEmpty()) {
+            return;
+        }
+        collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (last, consumer) -> {
+            for (int i = 0; i < joined.size(); i++) {
+                prism(consumer, last.pose(), joined.get(i)[0], joined.get(i)[1], sections.get(i)[0], sections.get(i)[1]);
+            }
+        });
     }
 
-    static Vector3f position(GeoBone bone) {
+    static Vector3f position(Bone bone) {
         return bone.getModelSpaceMatrix().transformPosition(0.0F, 0.0F, 0.0F, new Vector3f());
     }
 

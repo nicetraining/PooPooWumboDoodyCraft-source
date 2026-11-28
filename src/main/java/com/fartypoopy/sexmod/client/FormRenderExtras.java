@@ -5,13 +5,14 @@ import com.mojang.math.Axis;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ElytraModel;
+import net.minecraft.client.model.object.equipment.ElytraModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.ItemUseAnimation;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.util.RenderUtil;
 
 import java.util.EnumMap;
@@ -39,7 +40,7 @@ final class FormRenderExtras {
     }
 
     private static final Map<CompanionKind, Table> TABLES = new EnumMap<>(CompanionKind.class);
-    private static final ResourceLocation ELYTRA = ResourceLocation.withDefaultNamespace("textures/entity/elytra.png");
+    private static final Identifier ELYTRA = Identifier.withDefaultNamespace("textures/entity/elytra.png");
     private static ElytraModel elytraModel;
 
     private static float[] r(float angle, float x, float y, float z) {
@@ -156,7 +157,7 @@ final class FormRenderExtras {
     }
 
     /** Original dm.renderRecursively before the bone: lean, bow / shield arms, Slime and Allie bones. Returns what to restore. */
-    static float[] poseBone(CompanionEntity form, Pass pass, GeoBone bone) {
+    static float[] poseBone(CompanionEntity form, Pass pass, Bone bone) {
         float[] saved = {bone.getRotX(), bone.getRotY(), bone.getRotZ(), bone.getPosY()};
         String name = bone.getName();
         if (pass.sneaking) {
@@ -191,7 +192,7 @@ final class FormRenderExtras {
         return saved;
     }
 
-    static void restore(GeoBone bone, float[] saved) {
+    static void restore(Bone bone, float[] saved) {
         bone.setRotX(saved[0]);
         bone.setRotY(saved[1]);
         bone.setRotZ(saved[2]);
@@ -199,7 +200,7 @@ final class FormRenderExtras {
     }
 
     /** Original dm: in her own first-person view (not in the inventory) her head and neck are not drawn. */
-    static boolean hidesHead(CompanionEntity form, GeoBone bone) {
+    static boolean hidesHead(CompanionEntity form, Bone bone) {
         if (!bone.getName().equals("head") && !bone.getName().equals("neck")) {
             return false;
         }
@@ -211,8 +212,8 @@ final class FormRenderExtras {
                 && !PlayerFormClient.drawingPickerPlayer;
     }
 
-    /** Original dm.a(BufferBuilder, GeoBone, boolean): the held item at the weapon / offhand bone, drawn third-person right hand. */
-    static boolean heldItem(CompanionEntity form, Pass pass, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    /** Original dm.a(BufferBuilder, Bone, boolean): the held item at the weapon / offhand bone, drawn third-person right hand. */
+    static boolean heldItem(CompanionEntity form, Pass pass, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int packedLight) {
         boolean offhand = bone.getName().equals("offhand");
         if (!offhand && !bone.getName().equals("weapon")) {
             return false;
@@ -223,7 +224,7 @@ final class FormRenderExtras {
             return false;
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
         ItemUseAnimation use = stack.getUseAnimation();
         int side = offhand ? 1 : 0;
         if (use == ItemUseAnimation.BOW) {
@@ -233,16 +234,15 @@ final class FormRenderExtras {
         }
         apply(poseStack, table.hold()[side * 3 + (use == ItemUseAnimation.BOW ? 1 : use == ItemUseAnimation.BLOCK ? 2 : 0)]);
         poseStack.scale(0.75F, 0.75F, 0.75F);
-        ItemRenderer items = Minecraft.getInstance().getItemRenderer();
         // the player draws the bow / raises the shield: drawn for her so the item shows the same state
-        items.renderStatic(pass.owner != null ? pass.owner : form, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                poseStack, buffers, form.level(), packedLight, OverlayTexture.NO_OVERLAY, form.getId());
+        com.fartypoopy.sexmod.client.geo.Draw.item(pass.owner != null ? pass.owner : form, stack,
+                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, buffers, packedLight);
         poseStack.popPose();
         return true;
     }
 
-    /** Original dm.a(BufferBuilder, GeoBone, Color) with bu and the form's c(): her player's elytra, hung from her head bone. */
-    static boolean elytra(CompanionEntity form, Pass pass, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    /** Original dm.a(BufferBuilder, Bone, Color) with bu and the form's c(): her player's elytra, hung from her head bone. */
+    static boolean elytra(CompanionEntity form, Pass pass, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int packedLight) {
         if (!bone.getName().equals("head") || !form.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
             return false;
         }
@@ -254,34 +254,30 @@ final class FormRenderExtras {
             elytraModel = new ElytraModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
         apply(poseStack, table.elytra());
         poseStack.translate(0.0F, 0.0F, 0.125F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
         Player animated = pass.owner;
-        if (animated != null) {
-            // 1.21.4: the wings are posed from the player's own render state (its elytra angles)
-            net.minecraft.client.renderer.entity.state.EntityRenderState state = Minecraft.getInstance().getEntityRenderDispatcher()
-                    .getRenderer(animated).createRenderState(animated, pass.partialTick);
-            if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState humanoid) {
-                elytraModel.setupAnim(humanoid);
-            }
+        // the wings are posed from the player's own render state (its elytra angles)
+        net.minecraft.client.renderer.entity.state.HumanoidRenderState wings = new net.minecraft.client.renderer.entity.state.HumanoidRenderState();
+        if (animated != null && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(animated)
+                .createRenderState(animated, pass.partialTick) instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState humanoid) {
+            wings = humanoid;
         }
-        ItemStack elytra = form.getItemBySlot(EquipmentSlot.CHEST);
-        var consumer = net.minecraft.client.renderer.entity.ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(ELYTRA),
-                elytra.hasFoil());
-        elytraModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+        buffers.submitModel(elytraModel, wings, poseStack, RenderTypes.armorCutoutNoCull(ELYTRA), packedLight,
+                OverlayTexture.NO_OVERLAY, 0, null);
         poseStack.popPose();
         return true;
     }
 
-    // ---------------------------------------------------------------- Slime (d5.a(String, GeoBone))
+    // ---------------------------------------------------------------- Slime (d5.a(String, Bone))
 
     private static final Map<Integer, float[][]> SLIME = new HashMap<>();
 
     /** Original d5: figure follows the slime bone, dress the upper body, hat the head, boobsSlime the boobs. */
-    private static void slimeBones(CompanionEntity form, GeoBone bone) {
+    private static void slimeBones(CompanionEntity form, Bone bone) {
         float[][] saved = SLIME.computeIfAbsent(form.getId(), id -> new float[5][]);
         switch (bone.getName()) {
             case "slime" -> saved[0] = new float[] {bone.getRotX(), bone.getRotY(), bone.getRotZ(), bone.getScaleX(), bone.getScaleY(),
@@ -311,7 +307,7 @@ final class FormRenderExtras {
         }
     }
 
-    private static void copyRotation(GeoBone bone, float[] rotation) {
+    private static void copyRotation(Bone bone, float[] rotation) {
         if (rotation != null) {
             bone.setRotX(rotation[0]);
             bone.setRotY(rotation[1]);
@@ -359,8 +355,8 @@ final class FormRenderExtras {
         }
     }
 
-    /** Original dv.a(String, GeoBone): tail and arms swing with her speed, her body floats 5 up while she hardly moves. */
-    private static void allieSway(CompanionEntity form, Pass pass, GeoBone bone) {
+    /** Original dv.a(String, Bone): tail and arms swing with her speed, her body floats 5 up while she hardly moves. */
+    private static void allieSway(CompanionEntity form, Pass pass, Bone bone) {
         if (form.isInScene() || form.formWait() != 0) {
             return; // original em.G
         }

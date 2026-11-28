@@ -32,7 +32,7 @@ public final class TribeCommands {
         TribeData data = TribeData.get(player.level().getServer());
         if (payload.op() == TribeCommandPayload.CLAIM) {
             try {
-                TribeManager.claim(player.level().getServer(), player.getUUID(), player.getGameProfile().getName(), player.position(),
+                TribeManager.claim(player.level().getServer(), player.getUUID(), player.getGameProfile().name(), player.position(),
                         UUID.fromString(payload.a()), payload.b());
             } catch (IllegalArgumentException ignored) {
                 // bad uuid

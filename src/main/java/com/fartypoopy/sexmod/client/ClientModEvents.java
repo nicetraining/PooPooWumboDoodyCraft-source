@@ -17,6 +17,15 @@ public final class ClientModEvents {
     private ClientModEvents() {
     }
 
+    /** The mod's key bindings (1.21.9 groups keys under registered categories, not free-form names). */
+    public static final net.minecraft.client.KeyMapping.Category KEYS =
+            new net.minecraft.client.KeyMapping.Category(net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fartypoopy.sexmod.FapCraft.MOD_ID, "keys"));
+
+    @SubscribeEvent
+    public static void registerKeyCategory(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+        event.registerCategory(KEYS);
+    }
+
     @SubscribeEvent
     public static void registerRenderStateModifiers(net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent event) {
         GuiEntities.registerModifiers(event);
@@ -73,16 +82,16 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "transition"),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "transition"),
                 (graphics, delta) -> { if (overlayShown()) TransitionOverlay.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "scene_hud"),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "scene_hud"),
                 (graphics, delta) -> { if (overlayShown()) SceneHud.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "flight_hud"),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "flight_hud"),
                 (graphics, delta) -> { if (overlayShown()) FlightHud.render(graphics, delta); });
         event.registerAboveAll(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "escape_hud"),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "escape_hud"),
                 (graphics, delta) -> { if (overlayShown()) EscapeHud.render(graphics, delta); });
     }
 }

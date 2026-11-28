@@ -46,10 +46,10 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     /** Original ap predicate: while the player rubs the lamp it plays animation.lamp.rub (and holds its last frame), else nothing. */
     @Override
     public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animatable.processing.AnimationController<>("controller", 0, state -> {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !rubbing()) {
-                state.controller().forceAnimationReset();
-                return software.bernie.geckolib.animation.PlayState.STOP;
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>("controller", 0, state -> {
+            if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || !rubbing()) {
+                state.controller().reset();
+                return software.bernie.geckolib.animation.object.PlayState.STOP;
             }
             return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
         }));
@@ -139,7 +139,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
         int ticks = data.getIntOr(TICKS_KEY, 0);
         data.putInt(TICKS_KEY, ticks + 1);
-        if (ticks > PARTICLES_FROM && ticks < RUB_TICKS && level.isClientSide) {
+        if (ticks > PARTICLES_FROM && ticks < RUB_TICKS && level.isClientSide()) {
             // original cj.a on the rubbing player's client: a widening ring of magic crits sinking from eye height
             double progress = (double) (ticks - PARTICLES_FROM) / (double) (RUB_TICKS - PARTICLES_FROM);
             double eased = -(Math.cos(Math.PI * progress) - 1.0D) / 2.0D;
@@ -149,7 +149,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
         if (ticks < RUB_TICKS) {
             return;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             ring(level, front(player), 150, 0.75D, 2.0D);
         }
 

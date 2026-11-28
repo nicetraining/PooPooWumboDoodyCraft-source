@@ -139,7 +139,7 @@ public final class GalathMorning {
         }
         // original: 500 ms later the player is placed on the bed and looks at them (pitch -10, yaw facing + 185)
         // (to the spot where he woke up, captured now, like the original's vec3d)
-        net.minecraft.server.MinecraftServer server = player.getServer();
+        net.minecraft.server.MinecraftServer server = player.level().getServer();
         Vec3 wakePos = player.position();
         server.schedule(new net.minecraft.server.TickTask(server.getTickCount() + 10, () -> player.teleportTo(level, wakePos.x,
                 wakePos.y, wakePos.z, java.util.Set.of(), yaw + 185.0F, -10.0F, true)));

@@ -42,10 +42,10 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     /** Original cc predicate: the summon animation plays once while a summon or a dismissal is running, else nothing. */
     @Override
     public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animatable.processing.AnimationController<>("controller", 0, state -> {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !running()) {
-                state.controller().forceAnimationReset();
-                return software.bernie.geckolib.animation.PlayState.STOP;
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>("controller", 0, state -> {
+            if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || !running()) {
+                state.controller().reset();
+                return software.bernie.geckolib.animation.object.PlayState.STOP;
             }
             return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
         }));
@@ -82,7 +82,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
         if (data.getLongOr(DEACTIVATION, 0L) != 0L || data.getLongOr(ACTIVATION, 0L) != 0L) {
             return InteractionResult.FAIL;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             // original cc.func_77659_a also runs on the client: the animation and the pentagram colour follow these timers
             if (!clientHasGalath(level, player)) {
                 data.putLong(ACTIVATION, Math.max(1L, level.getGameTime()));
@@ -108,7 +108,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 || !companion.isMaster(player)) {
             return InteractionResult.PASS;
         }
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             sound(player.level(), player, "misc.weoweo.weoweo0");
         }
         player.getPersistentData().putLong(DEACTIVATION, Math.max(1L, player.level().getGameTime()));
@@ -130,7 +130,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     }
 
     private void tickInInventory(ItemStack stack, Level level, Entity entity) {
-        if (level.isClientSide && entity instanceof Player clientPlayer) {
+        if (level.isClientSide() && entity instanceof Player clientPlayer) {
             // client mirror of the timers (the server clears its copy the same way): the animation and glow read them
             CompoundTag mirror = clientPlayer.getPersistentData();
             long clientNow = level.getGameTime();
@@ -159,12 +159,12 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 // the particle stream travels from beside the hand to two blocks in front of the eyes
                 Vec3 hand = eye.add(new Vec3(-0.1D, -0.01D + player.getXRot() * 0.0015D, 0.0D).yRot((float) Math.toRadians(-player.yBodyRot)));
                 Vec3 at = hand.lerp(front, (elapsed - 20) / 40.0D);
-                serverLevel.sendParticles(ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                serverLevel.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
             if (elapsed > 80) {
                 data.putLong(ACTIVATION, 0L);
                 for (int i = 0; i < 100; i++) {
-                    serverLevel.sendParticles(ParticleTypes.DRAGON_BREATH, front.x, front.y, front.z, 0,
+                    serverLevel.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), front.x, front.y, front.z, 0,
                             (2.0F * player.getRandom().nextFloat() - 1.0F) * 0.2D,
                             (2.0F * player.getRandom().nextFloat() - 1.0F) * 0.2D,
                             (2.0F * player.getRandom().nextFloat() - 1.0F) * 0.2D, 1.0D);
@@ -198,7 +198,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 Vec3 from = galath.position().add(0.0D, 1.5D, 0.0D);
                 Vec3 to = player.getEyePosition();
                 Vec3 at = from.lerp(to, (elapsed - 20) / 40.0D);
-                serverLevel.sendParticles(ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                serverLevel.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
             if (!data.getBooleanOr(DE_SUMMONING, false) && elapsed > 20) {
                 data.putBoolean(DE_SUMMONING, true);
@@ -211,7 +211,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                                 (player.getRandom().nextFloat() * 2.0F - 1.0F) * 1.5D);
                         Vec3 at = center.add(offset);
                         Vec3 pull = offset.scale(-0.03D);
-                        serverLevel.sendParticles(ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z, 0, pull.x, pull.y, pull.z, 1.0D);
+                        serverLevel.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 0, pull.x, pull.y, pull.z, 1.0D);
                     }
                 }
             }

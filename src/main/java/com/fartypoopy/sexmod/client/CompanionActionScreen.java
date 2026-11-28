@@ -1,6 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionActions;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
@@ -11,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -26,8 +27,8 @@ import java.util.List;
  * scene actions on the right, each with its item cost.
  */
 public final class CompanionActionScreen extends Screen {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
 
     private static final String[] FIXED_ACTIONS = {"followme", "stopfollowme", "gohome", "setnewhome", "equipment"};
     private static final int[] ICON_U = {64, 80, 47, 32, 96};

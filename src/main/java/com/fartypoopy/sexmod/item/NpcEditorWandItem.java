@@ -36,7 +36,7 @@ public final class NpcEditorWandItem extends LegacyPurposeItem {
             }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-            if (event.getLevel().isClientSide) {
+            if (event.getLevel().isClientSide()) {
                 com.fartypoopy.sexmod.client.WandClient.openWardrobe(girl);
             }
         }
@@ -48,7 +48,7 @@ public final class NpcEditorWandItem extends LegacyPurposeItem {
                 return;
             }
             event.setCanceled(true);
-            if (event.getEntity().level().isClientSide) {
+            if (event.getEntity().level().isClientSide()) {
                 com.fartypoopy.sexmod.client.WandClient.copyModelCode(girl);
             }
         }
@@ -58,7 +58,7 @@ public final class NpcEditorWandItem extends LegacyPurposeItem {
         public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
             if (holding(event.getEntity())) {
                 event.setCanceled(true);
-                if (event.getLevel().isClientSide && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
+                if (event.getLevel().isClientSide() && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
                     com.fartypoopy.sexmod.client.WandClient.noPlayerGirl();
                 }
             }

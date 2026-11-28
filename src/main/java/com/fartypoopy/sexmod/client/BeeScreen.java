@@ -1,6 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.CompanionActionPayload;
@@ -8,13 +9,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The tamed bee's own screen (original ch): follow / stop following, go home, set home, and her chest. */
 public final class BeeScreen extends Screen {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/girlinventory.png");
 
     private final CompanionEntity bee;
     private boolean following;
@@ -88,13 +89,16 @@ public final class BeeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.bee.hasBeeChest()
                 && mouseX >= this.width / 2.0D - 20 && mouseX <= this.width / 2.0D + 20
                 && mouseY >= 20 && mouseY <= 60) {
             // original ch.mouseClicked: the chest screen from the server replaces this one; the click still goes on
             net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_chest"));
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 }

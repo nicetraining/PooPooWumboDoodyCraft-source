@@ -1,12 +1,13 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.menu.CompanionInventoryMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -15,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
  * starts 52 pixels below the top of it.
  */
 public final class CompanionInventoryScreen extends AbstractContainerScreen<CompanionInventoryMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID,
             "textures/gui/girlinventory.png"
     );

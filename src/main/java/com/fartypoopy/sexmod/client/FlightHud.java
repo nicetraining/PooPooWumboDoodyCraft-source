@@ -1,18 +1,19 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The original's Galath flight HUD (class hf): three wing charges. A boost needs a charge and 3 s since the
  * last use; a missing charge returns 5 s after the last use or regeneration. It fades in while riding.
  */
 public final class FlightHud {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/gui/galath_flight_ui.png");
 
     private static boolean active;

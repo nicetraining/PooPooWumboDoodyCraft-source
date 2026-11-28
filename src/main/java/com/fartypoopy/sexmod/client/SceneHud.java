@@ -1,11 +1,12 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.google.gson.JsonObject;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -14,9 +15,9 @@ import net.minecraft.util.Mth;
  * Coordinates and texture rectangles are the original's (256x256 sheets).
  */
 public final class SceneHud {
-    private static final ResourceLocation BUTTONS = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier BUTTONS = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/gui/buttons.png");
-    private static final ResourceLocation METER = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier METER = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/gui/hornymeter.png");
 
     private static boolean shown;

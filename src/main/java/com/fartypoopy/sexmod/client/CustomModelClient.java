@@ -12,16 +12,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.loading.json.raw.Model;
-import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
 import software.bernie.geckolib.loading.object.BakedModelFactory;
 import software.bernie.geckolib.loading.object.GeometryTree;
 
@@ -44,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class CustomModelClient implements CustomModels.ClientSide {
     public static final CustomModelClient INSTANCE = new CustomModelClient();
-    private static final Map<String, ResourceLocation> TEXTURES = new ConcurrentHashMap<>();
+    private static final Map<String, Identifier> TEXTURES = new ConcurrentHashMap<>();
     private static final Map<String, BakedGeoModel> MODELS = new ConcurrentHashMap<>();
     private static int textureCounter;
     /** Original cu$a.a: files of the running download received so far. */
@@ -59,7 +58,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         CustomModels.client = INSTANCE;
     }
 
-    public static ResourceLocation texture(String name) {
+    public static Identifier texture(String name) {
         return TEXTURES.get(name);
     }
 
@@ -98,9 +97,9 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         File png = new File(folder, name + ".png");
         try (InputStream in = new FileInputStream(png)) {
             NativeImage image = NativeImage.read(in);
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "custom_model/" + (textureCounter++));
+            Identifier location = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "custom_model/" + (textureCounter++));
             Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "sexmod custom model " + location, image));
-            ResourceLocation old = TEXTURES.put(name, location);
+            Identifier old = TEXTURES.put(name, location);
             if (old != null) {
                 Minecraft.getInstance().getTextureManager().release(old);
             }
@@ -112,7 +111,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         File geo = new File(folder, name + ".geo.json");
         try {
             JsonObject json = GsonHelper.parse(Files.readString(geo.toPath(), StandardCharsets.UTF_8));
-            Model model = KeyFramesAdapter.GEO_GSON.fromJson(json, Model.class);
+            Model model = software.bernie.geckolib.cache.GeckoLibResources.GSON.fromJson(json, Model.class);
             MODELS.put(name, BakedModelFactory.getForNamespace(FapCraft.MOD_ID).constructGeoModel(GeometryTree.fromModel(model)));
         } catch (Exception exception) {
             return String.format("The geo model for the custom model '%s' at '%s' appears to be corrupted. Try replacing it.", name, geo.getPath());

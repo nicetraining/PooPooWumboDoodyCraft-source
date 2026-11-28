@@ -20,7 +20,7 @@ public final class ModBlocks {
             id -> new CampFireBlock(
             BlockBehaviour.Properties.of()
                     .setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, id))
-                    .noCollission()
+                    .noCollision()
                     .instabreak()
                     .lightLevel(state -> 15)
                     .sound(SoundType.WOOL)

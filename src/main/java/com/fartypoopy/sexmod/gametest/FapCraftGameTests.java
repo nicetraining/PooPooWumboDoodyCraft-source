@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
@@ -47,8 +47,8 @@ public final class FapCraftGameTests {
     private FapCraftGameTests() {
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, path);
     }
 
     private static void requireAll(GameTestHelper helper, String what, Registry<?> registry, List<String> paths) {
@@ -156,7 +156,7 @@ public final class FapCraftGameTests {
         var structures = access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         var sets = access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
         for (String name : new String[]{"jenny", "ellie", "bia", "luna", "goblin_lair"}) {
-            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", name);
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("sexmod", name);
             if (!structures.containsKey(id) || !sets.containsKey(id)) {
                 helper.fail(net.minecraft.network.chat.Component.literal("structure and structure set sexmod:" + name + " are loaded"));
                 return;
@@ -518,7 +518,7 @@ public final class FapCraftGameTests {
         var server = helper.getLevel().getServer();
         for (String table : List.of("simple_dungeon", "abandoned_mineshaft", "woodland_mansion", "desert_pyramid")) {
             var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/" + table));
+                    net.minecraft.resources.Identifier.withDefaultNamespace("chests/" + table));
             var loot = server.reloadableRegistries().getLootTable(key);
             boolean found = false;
             for (String name : List.of("main", "pool1", "pool2", "pool3")) {
@@ -2250,7 +2250,7 @@ public final class FapCraftGameTests {
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
-        net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        net.minecraft.world.entity.animal.cow.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
         cow.snapTo(helper.absoluteVec(new Vec3(4.5, 211.0, 2.5)));
         level.addFreshEntity(cow);

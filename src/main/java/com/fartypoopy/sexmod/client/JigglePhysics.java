@@ -16,16 +16,16 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animatable.processing.AnimationController;
-import software.bernie.geckolib.animatable.processing.AnimationProcessor;
-import software.bernie.geckolib.animation.keyframe.BoneAnimation;
-import software.bernie.geckolib.animation.keyframe.Keyframe;
-import software.bernie.geckolib.animation.keyframe.KeyframeStack;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.GeoCube;
-import software.bernie.geckolib.cache.object.GeoQuad;
-import software.bernie.geckolib.cache.object.GeoVertex;
+import software.bernie.geckolib.cache.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import com.fartypoopy.sexmod.client.geo.BonePass;
+import software.bernie.geckolib.cache.animation.BoneAnimation;
+import software.bernie.geckolib.cache.animation.Keyframe;
+import software.bernie.geckolib.cache.animation.KeyframeStack;
+import com.fartypoopy.sexmod.client.geo.Bone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
+import software.bernie.geckolib.cache.model.GeoQuad;
+import software.bernie.geckolib.cache.model.GeoVertex;
 import software.bernie.geckolib.loading.math.MathValue;
 
 /**
@@ -269,9 +269,9 @@ final class JigglePhysics {
         try {
             for (AnimationController<?> controller : entity.getAnimatableInstanceCache().getManagerForId(entity.getId())
                     .getAnimationControllers().values()) {
-                AnimationProcessor.QueuedAnimation playing = controller.getCurrentAnimation();
-                if (playing != null && playing.animation() != null) {
-                    parts.addAll(AUTHORED.computeIfAbsent(playing.animation(), JigglePhysics::moves));
+                Animation playing = com.fartypoopy.sexmod.client.geo.Anim.current(controller);
+                if (playing != null) {
+                    parts.addAll(AUTHORED.computeIfAbsent(playing, JigglePhysics::moves));
                 }
             }
         } catch (RuntimeException ignored) {
@@ -291,10 +291,10 @@ final class JigglePhysics {
         return parts;
     }
 
-    private static boolean changes(KeyframeStack<Keyframe<MathValue>> stack) {
-        for (List<Keyframe<MathValue>> axis : List.of(stack.xKeyframes(), stack.yKeyframes(), stack.zKeyframes())) {
+    private static boolean changes(KeyframeStack stack) {
+        for (Keyframe[] axis : List.of(stack.xKeyframes(), stack.yKeyframes(), stack.zKeyframes())) {
             Double first = null;
-            for (Keyframe<MathValue> frame : axis) {
+            for (Keyframe frame : axis) {
                 for (MathValue value : List.of(frame.startValue(), frame.endValue())) {
                     if (value.isMutable()) {
                         return true;
@@ -316,8 +316,8 @@ final class JigglePhysics {
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
-    private static final Map<GeoBone, Shape> SHAPES = new WeakHashMap<>();
-    private static final Map<GeoBone, Vector3f> LEVERS = new WeakHashMap<>();
+    private static final Map<software.bernie.geckolib.cache.model.GeoBone, Shape> SHAPES = new java.util.IdentityHashMap<>(); // GeckoLib 5.4 bones hash their whole tree
+    private static final Map<software.bernie.geckolib.cache.model.GeoBone, Vector3f> LEVERS = new java.util.IdentityHashMap<>();
     private static long captures;
 
     /** The soft part whose mesh is being written right now (render thread only), or null. */
@@ -327,13 +327,13 @@ final class JigglePhysics {
         final SoftState state;
         final Shape shape;
         final float strength;
-        final GeoBone root;
+        final Bone root;
         /** The root bone's posed matrix (rest model space to the render space) and its inverse, once it is drawn. */
         final Matrix4f pose = new Matrix4f();
         final Matrix4f unpose = new Matrix4f();
         boolean posed;
 
-        Active(SoftState state, Shape shape, float strength, GeoBone root) {
+        Active(SoftState state, Shape shape, float strength, Bone root) {
             this.state = state;
             this.shape = shape;
             this.strength = strength;
@@ -347,23 +347,23 @@ final class JigglePhysics {
     // ---------------------------------------------------------------- pose (chains) and mesh (soft parts)
 
     /** Marks the sampled bones for matrix tracking; called while the pose is built, before they are drawn. */
-    static void track(AnimationProcessor<?> processor) {
+    static void track(BonePass processor) {
         for (String name : SOFT.keySet()) {
-            mark(processor.getBone(name));
+            mark(processor.get(name));
         }
         for (String name : LINKS.keySet()) {
-            mark(processor.getBone(name));
+            mark(processor.get(name));
         }
     }
 
-    private static void mark(GeoBone bone) {
+    private static void mark(Bone bone) {
         if (bone != null) {
             bone.setTrackingMatrices(true);
         }
     }
 
     /** Turns each chain link by its spring's lag, on top of the pose the animation just set. */
-    static void apply(CompanionEntity entity, AnimationProcessor<?> processor) {
+    static void apply(CompanionEntity entity, BonePass processor) {
         State state = STATES.get(entity.getId());
         float strength = strength(state);
         if (strength <= 0.0F || Minecraft.getInstance().isPaused()) {
@@ -375,7 +375,7 @@ final class JigglePhysics {
         Vector3f euler = new Vector3f();
         for (Map.Entry<String, LinkState> entry : state.links.entrySet()) {
             LinkState link = entry.getValue();
-            GeoBone bone = processor.getBone(entry.getKey());
+            Bone bone = processor.get(entry.getKey());
             if (bone == null || bone.isHidden() || !link.placed) {
                 continue;
             }
@@ -409,7 +409,7 @@ final class JigglePhysics {
      * Called as the renderer enters a bone: when it is a soft part of this girl, its vertices (and its children's) are
      * displaced until {@link #leave}. Returns what to restore.
      */
-    static Object enter(CompanionEntity entity, GeoBone bone) {
+    static Object enter(CompanionEntity entity, Bone bone) {
         Active before = active;
         if (!SOFT.containsKey(bone.getName())) {
             return before;
@@ -427,14 +427,26 @@ final class JigglePhysics {
         active = (Active) before;
     }
 
+    /** The soft part being drawn now (to hand to the drawing, which since GeckoLib 5.4 happens after the walk). */
+    static Object current() {
+        return active;
+    }
+
+    /** Makes a part {@link #current()} gave the one being drawn; returns what to restore. */
+    static Object use(Object part) {
+        Active before = active;
+        active = (Active) part;
+        return before;
+    }
+
     static boolean displacing() {
         return active != null && active.posed;
     }
 
     /** Called as a bone's cubes are drawn: the soft part's own bone gives the frame every displacement is made in. */
-    static void posed(GeoBone bone, Matrix4f pose) {
+    static void posed(Bone bone, Matrix4f pose) {
         Active part = active;
-        if (part != null && part.root == bone) {
+        if (part != null && part.root.geo() == bone.geo()) {
             part.pose.set(pose);
             part.pose.invert(part.unpose);
             part.posed = true;
@@ -488,7 +500,7 @@ final class JigglePhysics {
     // ---------------------------------------------------------------- sampling and stepping
 
     /** Samples the parts after the girl was drawn and steps their springs to now. */
-    static void capture(CompanionEntity entity, AnimationProcessor<?> processor, float partialTick) {
+    static void capture(CompanionEntity entity, BonePass processor, float partialTick) {
         if (entity.level() == null) {
             return;
         }
@@ -517,8 +529,8 @@ final class JigglePhysics {
         Vector4f centre = new Vector4f();
 
         for (Map.Entry<String, Soft> entry : SOFT.entrySet()) {
-            GeoBone bone = processor.getBone(entry.getKey());
-            if (bone == null || !bone.isTrackingMatrices()) {
+            Bone bone = processor.get(entry.getKey());
+            if (bone == null || !bone.tracked()) {
                 continue;
             }
             SoftState soft = state.soft.computeIfAbsent(entry.getKey(), name -> new SoftState());
@@ -549,8 +561,8 @@ final class JigglePhysics {
         }
 
         for (Map.Entry<String, Link> entry : LINKS.entrySet()) {
-            GeoBone bone = processor.getBone(entry.getKey());
-            if (bone == null || !bone.isTrackingMatrices()) {
+            Bone bone = processor.get(entry.getKey());
+            if (bone == null || !bone.tracked()) {
                 continue;
             }
             LinkState link = state.links.computeIfAbsent(entry.getKey(), name -> new LinkState());
@@ -642,8 +654,9 @@ final class JigglePhysics {
     // ---------------------------------------------------------------- rest shapes
 
     /** Attachment, mass centre, length axis and length of a soft part, from its cubes and its children's. */
-    private static Shape shape(GeoBone bone, boolean twoSided) {
-        return SHAPES.computeIfAbsent(bone, b -> {
+    private static Shape shape(Bone bone, boolean twoSided) {
+        return SHAPES.computeIfAbsent(bone.geo(), g -> {
+            Bone b = bone;
             java.util.List<Vector3f> points = new java.util.ArrayList<>();
             addVertices(b, points);
             Vector3f pivot = new Vector3f(b.getPivotX() / 16.0F, b.getPivotY() / 16.0F, b.getPivotZ() / 16.0F);
@@ -671,25 +684,26 @@ final class JigglePhysics {
         });
     }
 
-    private static void addVertices(GeoBone bone, java.util.List<Vector3f> out) {
+    private static void addVertices(Bone bone, java.util.List<Vector3f> out) {
         for (GeoCube cube : bone.getCubes()) {
             for (GeoQuad quad : cube.quads()) {
                 if (quad == null) {
                     continue;
                 }
                 for (GeoVertex vertex : quad.vertices()) {
-                    out.add(new Vector3f(vertex.position()));
+                    out.add(new Vector3f(vertex.posX(), vertex.posY(), vertex.posZ()));
                 }
             }
         }
-        for (GeoBone child : bone.getChildBones()) {
+        for (Bone child : bone.getChildBones()) {
             addVertices(child, out);
         }
     }
 
     /** Centre of a chain link's cubes and its children's, relative to its pivot (blocks, rest frame). */
-    private static Vector3f lever(GeoBone bone) {
-        return LEVERS.computeIfAbsent(bone, b -> {
+    private static Vector3f lever(Bone bone) {
+        return LEVERS.computeIfAbsent(bone.geo(), g -> {
+            Bone b = bone;
             java.util.List<Vector3f> points = new java.util.ArrayList<>();
             addVertices(b, points);
             if (points.isEmpty()) {

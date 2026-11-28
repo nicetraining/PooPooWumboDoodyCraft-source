@@ -1,6 +1,6 @@
 package com.fartypoopy.sexmod.entity;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.Locale;
@@ -155,11 +155,11 @@ public enum CompanionKind {
         return this.displayName;
     }
 
-    public ResourceLocation modelResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.modelPath);
+    public Identifier modelResource() {
+        return Identifier.fromNamespaceAndPath("sexmod", this.modelPath);
     }
 
-    public ResourceLocation modelResource(OutfitMode outfit) {
+    public Identifier modelResource(OutfitMode outfit) {
         String selectedPath = switch (outfit) {
             case ALTERNATE -> switch (this) {
                 case JENNY -> "jenny/jennynude";
@@ -179,15 +179,15 @@ public enum CompanionKind {
             default -> this.modelPath;
         };
 
-        return ResourceLocation.fromNamespaceAndPath("sexmod", selectedPath);
+        return Identifier.fromNamespaceAndPath("sexmod", selectedPath);
     }
 
-    public ResourceLocation textureResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.texturePath);
+    public Identifier textureResource() {
+        return Identifier.fromNamespaceAndPath("sexmod", this.texturePath);
     }
 
-    public ResourceLocation animationResource() {
-        return ResourceLocation.fromNamespaceAndPath("sexmod", this.animationPath);
+    public Identifier animationResource() {
+        return Identifier.fromNamespaceAndPath("sexmod", this.animationPath);
     }
 
     public RawAnimation idleAnimation() {

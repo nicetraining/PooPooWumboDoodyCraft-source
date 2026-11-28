@@ -8,14 +8,15 @@ import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.entity.GalathBoss;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
@@ -24,8 +25,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * the two hair strands (12-corner prisms from the head), the bra strings (black lines) and the paralysis stars.
  */
 public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.base.GeoRenderState> extends GeoRenderLayer<CompanionEntity, Void, R> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/galath/galath.png");
-    private static final ResourceLocation STAR = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/star.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("sexmod", "textures/entity/galath/galath.png");
+    private static final Identifier STAR = Identifier.fromNamespaceAndPath("sexmod", "textures/star.png");
     private static final String[] BRA = {
             "braStringMidStartR", "braStringMidMid1R", "braStringMidMid2R", "braStringMidMid3R", "braStringMidEndR",
             "braStringBackR", "braStringRightEndR", "braStringRightStartR", null,
@@ -46,9 +47,27 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     @Override
-    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
-                       int packedOverlay, int renderColor) {
+    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+                                 net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        R renderState = info.renderState();
+        PoseStack poseStack = info.poseStack();
+        int packedLight = info.packedLight();
+        CompanionRenderer.Frame frame = renderState.getGeckolibData(CompanionRenderer.FRAME);
+        if (frame == null) {
+            return;
+        }
+        com.fartypoopy.sexmod.client.geo.BonePass bones = frame.bones();
+        com.fartypoopy.sexmod.client.geo.BonePass model = bones;
+        com.fartypoopy.sexmod.client.geo.Recorder bufferSource = new com.fartypoopy.sexmod.client.geo.Recorder();
+        try {
+            this.submit(renderState, poseStack, packedLight, model, bufferSource, collector);
+        } finally {
+            bufferSource.submit(collector);
+        }
+    }
+
+    private void submit(R renderState, PoseStack poseStack, int packedLight, com.fartypoopy.sexmod.client.geo.BonePass model,
+                        MultiBufferSource bufferSource, net.minecraft.client.renderer.SubmitNodeCollector collector) {
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
         float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.GALATH) {
@@ -60,7 +79,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
             if (local != null) {
                 var at = world(entity, partialTick, local);
                 for (int i = 0; i < 10; i++) { // original a_: ten dragon-breath puffs with a random +-0.025 drift
-                    entity.level().addParticle(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z,
+                    entity.level().addParticle(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z,
                             entity.getRandom().nextFloat() * 0.025F * (entity.getRandom().nextBoolean() ? 1 : -1),
                             entity.getRandom().nextFloat() * 0.025F * (entity.getRandom().nextBoolean() ? 1 : -1),
                             entity.getRandom().nextFloat() * 0.025F * (entity.getRandom().nextBoolean() ? 1 : -1));
@@ -82,7 +101,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
             entity.galathBlade = false;
         }
         if (entity.galathSword) {
-            sword(entity, model, bufferSource, poseStack, packedLight);
+            sword(entity, model, collector, poseStack, packedLight);
         }
         if (entity.galathBlade && entity.galathBladeTick != entity.level().getGameTime()) {
             entity.galathBladeTick = entity.level().getGameTime();
@@ -104,8 +123,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     static String playing(CompanionEntity entity) {
         var manager = entity.getAnimatableInstanceCache().getManagerForId(entity.getId());
         var controller = manager == null ? null : manager.getAnimationControllers().get("main");
-        var current = controller == null ? null : controller.getCurrentAnimation();
-        return current == null ? "" : current.animation().name();
+        return com.fartypoopy.sexmod.client.geo.Anim.currentName(controller);
     }
 
     private static final java.util.Map<Integer, Object[]> STARTS = new java.util.HashMap<>();
@@ -139,9 +157,9 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
      * Original ef.a: a tongue ribbon of 12 segments. Every segment turns the growth direction by the three wave
      * functions; the cross-section tapers in X. Drawn in the bone's own frame in (152,45,62).
      */
-    private static void ribbon(BakedGeoModel model, String boneName, MultiBufferSource bufferSource, PoseStack poseStack,
+    private static void ribbon(com.fartypoopy.sexmod.client.geo.BonePass model, String boneName, MultiBufferSource bufferSource, PoseStack poseStack,
                                float offset, float length, Wave rx, Wave ry, Wave rz) {
-        GeoBone bone = model.getBone(boneName).orElse(null);
+        Bone bone = (model == null ? null : model.get(boneName));
         if (bone == null || bone.isHidden()) {
             return;
         }
@@ -167,7 +185,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         poseStack.pushPose();
         poseStack.mulPose(bone.getModelSpaceMatrix());
         Matrix4f pose = poseStack.last().pose();
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.debugQuads());
+        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.debugQuads());
         link(consumer, pose, base, rings[0]);
         for (int k = 0; k < segments - 1; k++) {
             link(consumer, pose, rings[k], rings[k + 1]);
@@ -185,7 +203,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     /** Original da.e / c / f: Galath's tongue while licking or in the slow bed scene, and the daughter's tongue. */
-    private static void tongues(CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource,
+    private static void tongues(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource,
                                 PoseStack poseStack, String animation, float elapsed) {
         var phase = entity.currentSceneAnimation();
         float progress = 0.0F;
@@ -229,7 +247,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
      * Original cb.k(): while she masturbates the molang variables pitch / armpitch / armyaw / yaw of that animation are
      * fed with the direction to the viewer (her partner, else the local player).
      */
-    static void aimAtViewer(CompanionEntity entity, BakedGeoModel model, float partialTick) {
+    static void aimAtViewer(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, float partialTick) {
         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
         net.minecraft.world.entity.player.Player player = entity.scenePartnerId()
                 .map(id -> entity.level().getPlayerByUUID(id)).orElse(minecraft.player);
@@ -261,9 +279,9 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     /** Original da weapon bone: the iron sword in her hand while she attacks with it (scaled 1.5 x 1 x 2). */
-    private static void sword(CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource,
-                              PoseStack poseStack, int packedLight) {
-        GeoBone bone = model.getBone("weapon").orElse(null);
+    private static void sword(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model,
+                              net.minecraft.client.renderer.SubmitNodeCollector bufferSource, PoseStack poseStack, int packedLight) {
+        Bone bone = (model == null ? null : model.get("weapon"));
         if (bone == null) {
             return;
         }
@@ -272,10 +290,8 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         poseStack.scale(1.5F, 1.0F, 2.0F);
         poseStack.translate(0.0F, 0.0F, 0.05F);
         poseStack.mulPose(Axis.XP.rotationDegrees(110.0F));
-        net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(entity,
-                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
-                net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, bufferSource,
-                entity.level(), packedLight, OverlayTexture.NO_OVERLAY, entity.getId());
+        com.fartypoopy.sexmod.client.geo.Draw.item(entity, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
+                net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }
 
@@ -284,7 +300,7 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
     }
 
     /** Original f_.af(): dragon breath along the blade (10 points, 3 each) and around its tip. */
-    private static void blade(CompanionEntity entity, BakedGeoModel model, float partialTick) {
+    private static void blade(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, float partialTick) {
         Vector3f a = pos(model, "weaponStart");
         Vector3f b = pos(model, "weaponEnd");
         if (a == null || b == null) {
@@ -296,24 +312,24 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         for (int step = 0; step < 10; step++) {
             var at = start.lerp(end, step * 0.1D);
             for (int i = 0; i < 3; i++) {
-                entity.level().addParticle(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH,
+                entity.level().addParticle(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F),
                         at.x + spread(random), at.y + spread(random), at.z + spread(random), 0.0D, 0.0D, 0.0D);
             }
         }
         for (int i = 0; i < 3; i++) {
-            entity.level().addParticle(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH,
+            entity.level().addParticle(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F),
                     end.x + spread(random) * (random.nextBoolean() ? 1 : -1), end.y + spread(random),
                     end.z + spread(random), 0.0D, 0.0D, 0.0D);
         }
     }
 
     /** Original setNude keyframe: one dragon-breath puff at each of the slipR, slipL and turnable bones. */
-    private static void nudeBurst(CompanionEntity entity, BakedGeoModel model, float partialTick) {
+    private static void nudeBurst(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, float partialTick) {
         for (String name : new String[] {"slipR", "slipL", "turnable"}) {
             Vector3f local = pos(model, name);
             if (local != null) {
                 var at = world(entity, partialTick, local);
-                entity.level().addParticle(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z,
+                entity.level().addParticle(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z,
                         0.0D, 0.0D, 0.0D);
             }
         }
@@ -333,8 +349,8 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
                 || animation.equals("animation.galath.corrupt_cum") || animation.contains("masturbat");
     }
 
-    private static Vector3f pos(BakedGeoModel model, String name) {
-        GeoBone bone = model.getBone(name).orElse(null);
+    private static Vector3f pos(com.fartypoopy.sexmod.client.geo.BonePass model, String name) {
+        Bone bone = (model == null ? null : model.get(name));
         if (bone == null || bone.isHidden()) {
             return null;
         }
@@ -346,8 +362,8 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0.0F, 1.0F, 0.0F);
     }
 
-    private static void wings(BakedGeoModel model, MultiBufferSource bufferSource, Matrix4f pose) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
+    private static void wings(com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose) {
+        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.entityTranslucentEmissive(TEXTURE));
         for (String side : new String[] {"wingRV", "wingLV"}) {
             Vector3f[] p = new Vector3f[14];
             for (int i = 0; i < 14; i++) {
@@ -406,16 +422,16 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
             {0, 1, 5, 4}, {1, 2, 6, 5}, {3, 2, 6, 7}, {0, 4, 7, 3}, {0, 1, 2, 3},
             {4, 5, 9, 8}, {9, 10, 6, 5}, {10, 11, 7, 6}, {4, 7, 11, 8}, {8, 9, 10, 11}};
 
-    private static void hair(CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource, Matrix4f pose,
+    private static void hair(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose,
                              float partialTick) {
-        GeoBone head = model.getBone("head").orElse(null);
+        Bone head = (model == null ? null : model.get("head"));
         if (head == null) {
             return;
         }
         float yawDeg = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
         float headY = (float) Math.toDegrees(head.getRotY());
         float headZ = (float) Math.toDegrees(head.getRotZ());
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.debugQuads());
+        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.debugQuads());
         for (String side : new String[] {"R", "L"}) {
             Vector3f start = pos(model, "hairStrandStart" + side);
             Vector3f mid = pos(model, "hairStrandMid" + side);
@@ -449,8 +465,8 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         }
     }
 
-    private static void bra(BakedGeoModel model, MultiBufferSource bufferSource, Matrix4f pose) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.lines());
+    private static void bra(com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource, Matrix4f pose) {
+        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.lines());
         for (int i = 0; i + 1 < BRA.length; i++) {
             if (BRA[i] == null || BRA[i + 1] == null) {
                 continue;
@@ -464,12 +480,13 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
             if (d.lengthSquared() > 0.0F) {
                 d.normalize();
             }
-            consumer.addVertex(pose, a.x, a.y, a.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z);
-            consumer.addVertex(pose, b.x, b.y, b.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z);
+            float width = net.minecraft.client.Minecraft.getInstance().getWindow().getAppropriateLineWidth(); // lines carry a width since 1.21.9
+            consumer.addVertex(pose, a.x, a.y, a.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z).setLineWidth(width);
+            consumer.addVertex(pose, b.x, b.y, b.z).setColor(0, 0, 0, 255).setNormal(d.x, d.y, d.z).setLineWidth(width);
         }
     }
 
-    private static void stars(CompanionEntity entity, BakedGeoModel model, MultiBufferSource bufferSource,
+    private static void stars(CompanionEntity entity, com.fartypoopy.sexmod.client.geo.BonePass model, MultiBufferSource bufferSource,
                               PoseStack poseStack, float partialTick) {
         Vector3f origin = pos(model, "stars");
         if (origin == null) {
@@ -482,12 +499,21 @@ public final class GalathMeshLayer<R extends software.bernie.geckolib.renderer.b
         poseStack.mulPose(Axis.YP.rotationDegrees(time * 3.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.cos(time * 0.2D) * 5.0D)));
         Matrix4f pose = poseStack.last().pose();
-        VertexConsumer ring = bufferSource.getBuffer(RenderType.debugLineStrip(2.0D));
+        // a line strip before 1.21.9; drawn as its segments now (lines carry a normal and a width)
+        VertexConsumer ring = bufferSource.getBuffer(RenderTypes.lines());
+        java.util.List<Vector3f> points = new java.util.ArrayList<>();
         for (float a = 0.0F; a < Math.PI * 2.0D; a += (float) Math.toRadians(9.0D)) {
-            ring.addVertex(pose, (float) (Math.sin(a) * 0.3D), 0.0F, (float) (Math.cos(a) * 0.3D))
-                    .setColor(212, 175, 55, 255);
+            points.add(new Vector3f((float) (Math.sin(a) * 0.3D), 0.0F, (float) (Math.cos(a) * 0.3D)));
         }
-        VertexConsumer sprite = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(STAR));
+        PoseStack.Pose last = poseStack.last();
+        for (int i = 0; i + 1 < points.size(); i++) {
+            Vector3f from = points.get(i);
+            Vector3f to = points.get(i + 1);
+            Vector3f dir = new Vector3f(to).sub(from).normalize();
+            ring.addVertex(pose, from.x, from.y, from.z).setColor(212, 175, 55, 255).setNormal(last, dir.x, dir.y, dir.z).setLineWidth(2.0F);
+            ring.addVertex(pose, to.x, to.y, to.z).setColor(212, 175, 55, 255).setNormal(last, dir.x, dir.y, dir.z).setLineWidth(2.0F);
+        }
+        VertexConsumer sprite = bufferSource.getBuffer(RenderTypes.entityTranslucentEmissive(STAR));
         for (float a = 0.0F; a < Math.PI * 2.0D; a += (float) Math.toRadians(60.0D)) {
             float x = (float) (Math.sin(a) * 0.3D);
             float z = (float) (Math.cos(a) * 0.3D);

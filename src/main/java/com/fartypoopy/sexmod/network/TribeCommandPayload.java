@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -26,7 +26,7 @@ public record TribeCommandPayload(int op, BlockPos pos, String a, String b) impl
     public static final int REQUEST = 6;
 
     public static final Type<TribeCommandPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_command"));
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_command"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TribeCommandPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, TribeCommandPayload::op,
             BlockPos.STREAM_CODEC, TribeCommandPayload::pos,

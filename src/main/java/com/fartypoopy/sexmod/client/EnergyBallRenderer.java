@@ -5,11 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.EnergyBallEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Original c4 renderer: a 0.5 x 0.5 camera facing quad that pulses between cyan (0,255,251) and magenta (255,0,236). */
 public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, EntityState<EnergyBallEntity>> {
@@ -25,24 +26,25 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
         state.partialTick = partialTick;
     }
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/entity/galath/energy_ball.png");
     // original ag: alpha test without blending, so the ball is solid with a hard edge
-    private static final RenderType TYPE = RenderType.entityCutoutNoCull(TEXTURE);
+    private static final RenderType TYPE = RenderTypes.entityCutoutNoCull(TEXTURE);
 
     public EnergyBallRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
-    public ResourceLocation getTextureLocation(EnergyBallEntity entity) {
+    public Identifier getTextureLocation(EnergyBallEntity entity) {
         return TEXTURE;
     }
 
     @Override
-    public void render(EntityState<EnergyBallEntity> state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    public void submit(EntityState<EnergyBallEntity> state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
+                       net.minecraft.client.renderer.state.CameraRenderState camera) {
         EnergyBallEntity ball = state.entity;
         float partialTick = state.partialTick;
-        draw(net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher(), ball.level().getGameTime(), partialTick, 1.0D, poseStack, buffers);
+        draw(ball.level().getGameTime(), partialTick, 1.0D, poseStack, collector);
     }
 
     /**
@@ -50,8 +52,8 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
      * 0.075 up) on top. At full size the colours pulse between cyan and magenta (t = 0.5 sin((time + partial) * 0.5) + 0.5),
      * the second quad the other way round; smaller balls (Galath charging them) fade from clear white to cyan with size.
      */
-    static void draw(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher, long gameTime, float partialTick,
-                     double size, PoseStack poseStack, MultiBufferSource buffers) {
+    static void draw(long gameTime, float partialTick, double size, PoseStack poseStack,
+                     net.minecraft.client.renderer.SubmitNodeCollector collector) {
         int front;
         int back;
         if (size == 1.0D) {
@@ -63,13 +65,12 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
             back = front;
         }
         poseStack.pushPose();
-        poseStack.mulPose(dispatcher.cameraOrientation());
+        poseStack.mulPose(EntityDraw.cameraOrientation());
         poseStack.scale((float) size, (float) size, (float) size);
-        VertexConsumer consumer = buffers.getBuffer(TYPE);
-        quad(consumer, poseStack.last(), front, 0.0F);
+        collector.submitCustomGeometry(poseStack, TYPE, (pose, consumer) -> quad(consumer, pose, front, 0.0F));
         poseStack.scale(0.75F, 0.75F, 0.75F);
         poseStack.translate(0.0F, 0.075F, 0.0F);
-        quad(consumer, poseStack.last(), back, 0.001F);
+        collector.submitCustomGeometry(poseStack, TYPE, (pose, consumer) -> quad(consumer, pose, back, 0.001F));
         poseStack.popPose();
     }
 

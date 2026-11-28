@@ -8,9 +8,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -78,13 +78,13 @@ public final class EnergyBallEntity extends Entity {
         if (!this.isAlive()) {
             return;
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < 2; i++) {
                 double fraction = 0.5D * (i + 1);
                 double x = this.xo + (this.getX() - this.xo) * fraction;
                 double y = this.yo + (this.getY() - this.yo) * fraction;
                 double z = this.zo + (this.getZ() - this.zo) * fraction;
-                this.level().addParticle(ParticleTypes.DRAGON_BREATH, x + this.random.nextDouble() * 0.3D,
+                this.level().addParticle(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), x + this.random.nextDouble() * 0.3D,
                         y + 0.25D + this.random.nextDouble() * 0.3D, z + this.random.nextDouble() * 0.3D, 0.0D, 0.0D, 0.0D);
             }
             return;
@@ -163,7 +163,7 @@ public final class EnergyBallEntity extends Entity {
             this.discard();
             return true;
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return false;
         }
         if (source.is(DamageTypes.ARROW)) {

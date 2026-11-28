@@ -6,11 +6,12 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.entity.CompanionScene;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
@@ -28,9 +29,16 @@ public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.G
     }
 
     @Override
-    public void render(R renderState, PoseStack poseStack, BakedGeoModel model, RenderType renderType,
-                       MultiBufferSource bufferSource, VertexConsumer buffer, int packedLight,
-                       int packedOverlay, int renderColor) {
+    public void submitRenderTask(software.bernie.geckolib.renderer.base.RenderPassInfo<R> info,
+                                 net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        R renderState = info.renderState();
+        PoseStack poseStack = info.poseStack();
+        int packedLight = info.packedLight();
+        CompanionRenderer.Frame frame = renderState.getGeckolibData(CompanionRenderer.FRAME);
+        if (frame == null) {
+            return;
+        }
+        com.fartypoopy.sexmod.client.geo.BonePass bones = frame.bones();
         CompanionEntity entity = renderState.getGeckolibData(CompanionRenderer.COMPANION);
         float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
         if (entity.kind() != CompanionKind.MANGLELIE) {
@@ -43,21 +51,22 @@ public final class SkirtLayer<R extends software.bernie.geckolib.renderer.base.G
         Vector3f[][] points = new Vector3f[RINGS][3];
         for (int ring = 0; ring < RINGS; ring++) {
             for (int part = 0; part < 3; part++) {
-                GeoBone bone = model.getBone("skirt_" + ring + "_" + part).orElse(null);
+                Bone bone = bones.get("skirt_" + ring + "_" + part);
                 if (bone == null || bone.isHidden()) {
                     return;
                 }
                 points[ring][part] = bone.getModelSpaceMatrix().transformPosition(0.0F, 0.0F, 0.0F, new Vector3f());
             }
         }
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.debugQuads());
-        Matrix4f pose = poseStack.last().pose();
-        for (int i = 0; i < RINGS; i++) {
-            int j = (i + 1) % RINGS;
-            int[] colour = i % 2 == 0 ? EVEN : ODD;
-            quad(consumer, pose, colour, points[i][0], points[i][1], points[j][1], points[j][0]);
-            quad(consumer, pose, colour, points[i][1], points[j][1], points[j][2], points[i][2]);
-        }
+        collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (last, consumer) -> {
+            Matrix4f pose = last.pose();
+            for (int i = 0; i < RINGS; i++) {
+                int j = (i + 1) % RINGS;
+                int[] colour = i % 2 == 0 ? EVEN : ODD;
+                quad(consumer, pose, colour, points[i][0], points[i][1], points[j][1], points[j][0]);
+                quad(consumer, pose, colour, points[i][1], points[j][1], points[j][2], points[i][2]);
+            }
+        });
     }
 
     private static void quad(VertexConsumer consumer, Matrix4f pose, int[] colour, Vector3f a, Vector3f b, Vector3f c,

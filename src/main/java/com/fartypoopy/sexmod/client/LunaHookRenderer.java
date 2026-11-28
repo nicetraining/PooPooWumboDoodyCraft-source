@@ -5,11 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.LunaHookEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.HumanoidArm;
@@ -39,8 +40,8 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
         state.partialTick = partialTick;
     }
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
-    private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE);
+    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/fishing_hook.png");
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(TEXTURE);
 
     public LunaHookRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -51,7 +52,9 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
      * (0.875 above her feet) in about half a second, and are hidden once there; the line is only drawn without a catch.
      */
     @Override
-    public void render(EntityState<LunaHookEntity> state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    public void submit(EntityState<LunaHookEntity> state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector buffers,
+                       net.minecraft.client.renderer.state.CameraRenderState camera) {
+        int light = state.lightCoords;
         LunaHookEntity hook = state.entity;
         float partialTick = state.partialTick;
         if (!(hook.getOwner() instanceof CompanionEntity luna)) {
@@ -80,21 +83,20 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
         }
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        poseStack.mulPose(camera.orientation);
         if (!caught.isEmpty()) {
             poseStack.pushPose();
             poseStack.scale(2.0F, 2.0F, 2.0F);
             poseStack.translate(0.0F, -0.2F, 0.0F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(luna, caught, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                    poseStack, buffers, luna.level(), light, OverlayTexture.NO_OVERLAY, luna.getId());
+            com.fartypoopy.sexmod.client.geo.Draw.item(luna, caught, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, buffers, light);
             poseStack.popPose();
         }
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer sprite = buffers.getBuffer(RENDER_TYPE);
-        vertex(sprite, pose, light, 0.0F, 0, 0, 1);
-        vertex(sprite, pose, light, 1.0F, 0, 1, 1);
-        vertex(sprite, pose, light, 1.0F, 1, 1, 0);
-        vertex(sprite, pose, light, 0.0F, 1, 0, 0);
+        buffers.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, sprite) -> {
+            vertex(sprite, pose, light, 0.0F, 0, 0, 1);
+            vertex(sprite, pose, light, 1.0F, 0, 1, 1);
+            vertex(sprite, pose, light, 1.0F, 1, 1, 0);
+            vertex(sprite, pose, light, 0.0F, 1, 0, 0);
+        });
         poseStack.popPose();
 
         if (caught.isEmpty()) {
@@ -121,14 +123,16 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
             float dx = (float) (handX - endX);
             float dy = (float) ((float) (handY - endY) + (luna.isShiftKeyDown() ? -0.1875D : 0.0D));
             float dz = (float) (handZ - endZ);
-            VertexConsumer lines = buffers.getBuffer(RenderType.lineStrip());
-            PoseStack.Pose linePose = poseStack.last();
-            for (int i = 0; i <= 16; i++) {
-                stringVertex(dx, dy, dz, lines, linePose, fraction(i, 16), fraction(i + 1, 16));
-            }
+            float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+            buffers.submitCustomGeometry(poseStack, RenderTypes.lines(), (linePose, lines) -> {
+                for (int i = 0; i < 16; i++) {
+                    stringVertex(dx, dy, dz, lines, linePose, fraction(i, 16), fraction(i + 1, 16), width);
+                    stringVertex(dx, dy, dz, lines, linePose, fraction(i + 1, 16), fraction(i, 16), width);
+                }
+            });
         }
         poseStack.popPose();
-        super.render(state, poseStack, buffers, light);
+        super.submit(state, poseStack, buffers, camera);
     }
 
     private static float fraction(int value, int max) {
@@ -144,7 +148,8 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
                 .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float fraction, float next) {
+    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float fraction, float next,
+                                     float width) {
         float px = x * fraction;
         float py = y * (fraction * fraction + fraction) * 0.5F + 0.25F;
         float pz = z * fraction;
@@ -155,10 +160,10 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
         nx /= length;
         ny /= length;
         nz /= length;
-        consumer.addVertex(pose, px, py, pz).setColor(-16777216).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, px, py, pz).setColor(-16777216).setNormal(pose, nx, ny, nz).setLineWidth(width);
     }
 
-    public ResourceLocation getTextureLocation(LunaHookEntity hook) {
+    public Identifier getTextureLocation(LunaHookEntity hook) {
         return TEXTURE;
     }
 }

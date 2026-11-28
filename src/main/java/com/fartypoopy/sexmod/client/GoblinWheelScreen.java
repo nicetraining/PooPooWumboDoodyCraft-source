@@ -1,6 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.GoblinWheelPayload;
@@ -8,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -17,8 +18,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * top = paizuri ("use her"), bottom = nelson. The tile that is largest when the key is released fires.
  */
 public final class GoblinWheelScreen extends Screen {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
 
     private final CompanionEntity goblin;
     private float open;
@@ -84,12 +85,13 @@ public final class GoblinWheelScreen extends Screen {
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(net.minecraft.client.input.KeyEvent event) {
+        int keyCode = event.key();
         if (keyCode == GoblinWheelKey.KEY.getKey().getValue()) {
             this.onClose();
             return true;
         }
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(event);
     }
 
     @Override

@@ -27,7 +27,7 @@ public final class CompanionEvents {
     @SubscribeEvent
     public static void onDimensionChange(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
-            var server = player.getServer();
+            var server = player.level().getServer();
             carryGoblinAcross(event, player);
             var bindings = com.fartypoopy.sexmod.data.GalathBindingData.get(server);
             bindings.activeFor(player.getUUID()).ifPresent(id -> {
@@ -44,7 +44,7 @@ public final class CompanionEvents {
     /** Original e3$c: a goblin on the player's shoulder is re-created in the new dimension and the old one removed. */
     private static void carryGoblinAcross(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event,
                                           net.minecraft.server.level.ServerPlayer player) {
-        var server = player.getServer();
+        var server = player.level().getServer();
         var from = server.getLevel(event.getFrom());
         if (from == null || !(player.level() instanceof net.minecraft.server.level.ServerLevel to)) {
             return;
@@ -96,10 +96,10 @@ public final class CompanionEvents {
      */
     @SubscribeEvent
     public static void onAnimalTick(EntityTickEvent.Post event) {
-        if (event.getEntity().level().isClientSide) {
+        if (event.getEntity().level().isClientSide()) {
             return;
         }
-        if (event.getEntity() instanceof net.minecraft.world.entity.npc.Villager villager
+        if (event.getEntity() instanceof net.minecraft.world.entity.npc.villager.Villager villager
                 && villager.hasEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT)) {
             villager.goalSelector.addGoal(2, new VillagerBreedGoal(villager));
             villager.removeEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT);
@@ -117,11 +117,11 @@ public final class CompanionEvents {
 
     /** Original cw: walks to the nearest villager within 8x3x8 and, after 300 ticks, a baby is born. */
     private static final class VillagerBreedGoal extends net.minecraft.world.entity.ai.goal.Goal {
-        private final net.minecraft.world.entity.npc.Villager self;
-        private net.minecraft.world.entity.npc.Villager partner;
+        private final net.minecraft.world.entity.npc.villager.Villager self;
+        private net.minecraft.world.entity.npc.villager.Villager partner;
         private int timer;
 
-        private VillagerBreedGoal(net.minecraft.world.entity.npc.Villager self) {
+        private VillagerBreedGoal(net.minecraft.world.entity.npc.villager.Villager self) {
             this.self = self;
             this.setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
@@ -131,7 +131,7 @@ public final class CompanionEvents {
             if (this.timer != 0) {
                 return false;
             }
-            this.partner = this.self.level().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+            this.partner = this.self.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
                             this.self.getBoundingBox().inflate(8.0D, 3.0D, 8.0D), other -> other != this.self)
                     .stream().findFirst().orElse(null);
             return this.partner != null;
@@ -187,9 +187,9 @@ public final class CompanionEvents {
     /** Original ah.b: a player in a scene is immune to everything but the void while her partner is within one block. */
     @SubscribeEvent
     public static void onIncoming(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof Player player && !player.level().isClientSide
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide()
                 && !event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD) && !event.getSource().is(DamageTypes.GENERIC_KILL)
-                && !event.getSource().typeHolder().is(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", "succubus"))) {
+                && !event.getSource().typeHolder().is(net.minecraft.resources.Identifier.fromNamespaceAndPath("sexmod", "succubus"))) {
             // original ah.a: the succubus drain (a3) is the one thing that still hurts a player in a scene
             boolean partnered = !player.level().getEntitiesOfClass(CompanionEntity.class, player.getBoundingBox().inflate(2.0D),
                     c -> c.isInScene() && c.scenePartnerId().filter(player.getUUID()::equals).isPresent()
@@ -204,7 +204,7 @@ public final class CompanionEvents {
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity() instanceof CompanionEntity companion) {
-            if (GirlArmour.applies(companion) && !companion.level().isClientSide) {
+            if (GirlArmour.applies(companion) && !companion.level().isClientSide()) {
                 event.setNewDamage(GirlArmour.apply(companion, event.getSource(), event.getNewDamage())); // original gu
             }
             boolean voidOrKill = event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD) || event.getSource().is(DamageTypes.GENERIC_KILL);
@@ -223,7 +223,7 @@ public final class CompanionEvents {
     /** Original f8.b: arrows shot by Manglelie pass through every companion. */
     @SubscribeEvent
     public static void onArrowImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
-        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
                 && arrow.getOwner() instanceof CompanionEntity shooter && shooter.kind() == CompanionKind.MANGLELIE
                 && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
                 && (hit.getEntity() instanceof CompanionEntity || hit.getEntity() instanceof net.minecraft.world.entity.player.Player owner
@@ -232,7 +232,7 @@ public final class CompanionEvents {
             event.setCanceled(true); // and, not in the original, through her mother's owner standing in the line of fire
             return;
         }
-        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
                 && arrow.getPersistentData().getIntOr("sexmod:punch", 0) > 0
                 && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity victim) {
@@ -250,7 +250,7 @@ public final class CompanionEvents {
     @SubscribeEvent
     public static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
         var mob = event.getEntity();
-        if (!(mob instanceof net.minecraft.world.entity.monster.WitherSkeleton)
+        if (!(mob instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton)
                 && !(mob instanceof net.minecraft.world.entity.monster.Blaze)) {
             return;
         }

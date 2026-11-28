@@ -49,11 +49,11 @@ public final class ClientHooks {
     }
 
     /** A baked animation of this kind's animation file (null until GeckoLib has loaded it). */
-    public static software.bernie.geckolib.animation.Animation bakedAnimation(
+    public static software.bernie.geckolib.cache.animation.Animation bakedAnimation(
             com.fartypoopy.sexmod.entity.CompanionKind kind, String name) {
-        var baked = software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().get(kind.animationResource());
+        var baked = software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().get(kind.animationResource());
         if (baked == null || baked.getAnimation(name) == null) {
-            for (var file : software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().values()) {
+            for (var file : software.bernie.geckolib.cache.GeckoLibResources.getBakedAnimations().cache().values()) {
                 if (file.getAnimation(name) != null) {
                     return file.getAnimation(name); // shared.* and other kinds' animations used in a scene
                 }

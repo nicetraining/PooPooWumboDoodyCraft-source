@@ -19,9 +19,9 @@ import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animatable.processing.AnimationController;
-import software.bernie.geckolib.animatable.processing.AnimationTest;
-import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.state.AnimationTest;
+import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -102,7 +102,7 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide || this.hatching) {
+        if (this.level().isClientSide() || this.hatching) {
             return;
         }
 
@@ -158,11 +158,20 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
                         .append(Component.literal("new tribe member").withStyle(net.minecraft.ChatFormatting.RED))
                         .append(Component.literal("!").withStyle(net.minecraft.ChatFormatting.WHITE)), false);
                 // original i.a(ff): ENTITY_ARROW_HIT_PLAYER and ENTITY_FIREWORK_TWINKLE_FAR, only to the owner
-                owner.playNotifySound(SoundEvents.ARROW_HIT_PLAYER, SoundSource.NEUTRAL, 1.0F, 1.0F);
-                owner.playNotifySound(SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                notify(owner, SoundEvents.ARROW_HIT_PLAYER);
+                notify(owner, SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR);
             }
         }
         this.discard();
+    }
+
+    /** Player.playNotifySound before 1.21.11: a sound only that player hears. */
+    private static void notify(net.minecraft.world.entity.player.Player player, net.minecraft.sounds.SoundEvent sound) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.NEUTRAL,
+                    serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), 1.0F, 1.0F, serverPlayer.getRandom().nextLong()));
+        }
     }
 
     @Override

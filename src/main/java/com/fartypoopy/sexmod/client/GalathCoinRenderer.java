@@ -8,11 +8,12 @@ import com.fartypoopy.sexmod.item.GalathCoinItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
@@ -28,35 +29,39 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
     public GalathCoinRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_coin");
+            public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return Identifier.fromNamespaceAndPath("sexmod", "galath/galath_coin");
             }
 
             @Override
-            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/items/galath_coin/galath_coin.png");
+            public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return Identifier.fromNamespaceAndPath("sexmod", "textures/items/galath_coin/galath_coin.png");
             }
 
             @Override
-            public ResourceLocation getAnimationResource(GalathCoinItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_coin");
+            public Identifier getAnimationResource(GalathCoinItem animatable) {
+                return Identifier.fromNamespaceAndPath("sexmod", "galath/galath_coin");
             }
         });
     }
 
     @Override
-    public void addRenderData(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public void addRenderData(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
         renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override
-    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
-                                  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  int packedLight, int packedOverlay, int colour) {
-        GalathCoinItem animatable = (GalathCoinItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
-        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
-        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
-        if (bone.getName().equals("pentagram")) {
+    public void submitRenderTasks(software.bernie.geckolib.renderer.base.RenderPassInfo<software.bernie.geckolib.renderer.base.GeoRenderState> info,
+                                  net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, RenderType baseType) {
+        float partialTick = info.renderState().getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
+        ItemStack currentItemStack = info.renderState().getGeckolibData(ItemStackTicket.STACK);
+        com.fartypoopy.sexmod.client.geo.StyledWalk.submit(info, collector, baseType,
+                (bone, style, poseStack) -> style(bone, style, partialTick, currentItemStack));
+    }
+
+    private static com.fartypoopy.sexmod.client.geo.StyledWalk.Style style(software.bernie.geckolib.cache.model.GeoBone bone,
+            com.fartypoopy.sexmod.client.geo.StyledWalk.Style style, float partialTick, ItemStack currentItemStack) {
+        if (bone.name().equals("pentagram")) {
             Minecraft minecraft = Minecraft.getInstance();
             Player player = minecraft.player;
             float[] rgb = PINK;
@@ -80,12 +85,11 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
                     rgb = GREY;
                 }
             }
-            colour = 0xFF000000 | ((int) (rgb[0] * 255.0F) << 16) | ((int) (rgb[1] * 255.0F) << 8) | (int) (rgb[2] * 255.0F);
             int level = Mth.clamp((int) (light / 16.0F), 0, 15);
-            packedLight = LightTexture.pack(level, level);
+            return style.colour(0xFF000000 | ((int) (rgb[0] * 255.0F) << 16) | ((int) (rgb[1] * 255.0F) << 8) | (int) (rgb[2] * 255.0F))
+                    .light(LightTexture.pack(level, level));
         }
-        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
-                packedLight, packedOverlay, colour);
+        return style;
     }
 
     /** Original av.b(float): brightness 60 sin(t * 0.05) + 180. */

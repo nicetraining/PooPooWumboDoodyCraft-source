@@ -76,7 +76,7 @@ final class BeeBehavior {
         double y = this.bee.getY() + 0.3D;
         double z = this.bee.getZ();
         if (this.mood != 200 && this.mood < 250) {
-            level.sendParticles(ParticleTypes.EFFECT, x, y, z, 10, 0.2D, 0.3D, 0.2D, 0.25D); // original: extra burst while mood != 0
+            level.sendParticles(net.minecraft.core.particles.SpellParticleOption.create(ParticleTypes.EFFECT, -1, 1.0F), x, y, z, 10, 0.2D, 0.3D, 0.2D, 0.25D); // original: extra burst while mood != 0
         }
         if (this.bee.isBeeTamed()) {
             if (this.mood < 40) {
@@ -87,14 +87,14 @@ final class BeeBehavior {
             return;
         }
         if (this.mood < 200) {
-            level.sendParticles(ParticleTypes.EFFECT, x, y, z, 1, 0.2D, 0.3D, 0.2D, 0.25D);
+            level.sendParticles(net.minecraft.core.particles.SpellParticleOption.create(ParticleTypes.EFFECT, -1, 1.0F), x, y, z, 1, 0.2D, 0.3D, 0.2D, 0.25D);
         } else if (this.mood == 200) {
             this.bee.setBeeTamed(this.bee.getRandom().nextBoolean());
         } else if (this.mood < 250) {
             level.sendParticles(this.bee.isBeeTamed() ? ParticleTypes.HEART : ParticleTypes.ANGRY_VILLAGER,
                     x, y, z, 3, 0.2D, 0.3D, 0.2D, 0.25D);
         } else {
-            level.sendParticles(ParticleTypes.EFFECT, x, y, z, 10, 0.2D, 0.3D, 0.2D, 0.25D);
+            level.sendParticles(net.minecraft.core.particles.SpellParticleOption.create(ParticleTypes.EFFECT, -1, 1.0F), x, y, z, 10, 0.2D, 0.3D, 0.2D, 0.25D);
             this.mood = 0;
         }
     }

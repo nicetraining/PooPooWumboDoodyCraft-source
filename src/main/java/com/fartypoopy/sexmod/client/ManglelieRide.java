@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 
 import java.util.List;
 
@@ -134,7 +134,7 @@ final class ManglelieRide {
             followPitch(model, daughter, mother);
             reach(model, daughter, mother, partial);
         }
-        GeoBone body = model.bone("body");
+        Bone body = model.bone("body");
         if (body != null && mother.galathBodyScale > 0.0F) {
             body.setRotY(mother.galathBodyYaw + body.getRotY());
             body.setScaleX(mother.galathBodyScale);
@@ -144,9 +144,9 @@ final class ManglelieRide {
         String state = GalathMeshLayer.playing(mother);
         if (state.equals("animation.galath.corrupt_cum") || state.equals("animation.galath.corrupt_intro")
                 || state.equals("animation.galath.corrupt_slow")) {
-            GeoBone leg = model.bone("legR");
-            GeoBone lowerR = model.bone("lowerArmR");
-            GeoBone lowerL = model.bone("lowerArmL");
+            Bone leg = model.bone("legR");
+            Bone lowerR = model.bone("lowerArmR");
+            Bone lowerL = model.bone("lowerArmL");
             if (leg != null && lowerR != null && lowerL != null) {
                 leg.setRotY(leg.getRotY() + NEG_QUARTER);
                 lowerR.setRotX(lowerR.getRotX() + NEG_QUARTER);
@@ -158,10 +158,10 @@ final class ManglelieRide {
     /** Original ce.b: the torso follows her mother's head pitch, and her head follows the player with a 7/s ease. */
     private static void followPitch(CompanionModel model, CompanionEntity daughter, CompanionEntity mother) {
         float pitch = mother.galathHeadPitch;
-        GeoBone tool = model.bone("rotationTool");
-        GeoBone head = model.bone("head");
-        GeoBone upper = model.bone("upperBody");
-        GeoBone boobs = model.bone("boobs");
+        Bone tool = model.bone("rotationTool");
+        Bone head = model.bone("head");
+        Bone upper = model.bone("upperBody");
+        Bone boobs = model.bone("boobs");
         if (tool == null || head == null || upper == null || boobs == null) {
             return;
         }
@@ -230,18 +230,18 @@ final class ManglelieRide {
         }
     }
 
-    private static float[] rotation(GeoBone bone) {
+    private static float[] rotation(Bone bone) {
         return new float[] {bone.getRotX(), bone.getRotY(), bone.getRotZ()};
     }
 
     /** Original ce.d: arms hang from the head pitch, or reach for the arrow target. */
     private static void reach(CompanionModel model, CompanionEntity daughter, CompanionEntity mother, float partial) {
-        GeoBone armL = model.bone("armL");
-        GeoBone armR = model.bone("armR");
-        GeoBone lowerL = model.bone("lowerArmL");
-        GeoBone lowerR = model.bone("lowerArmR");
-        GeoBone elbowR = model.bone("elbowR");
-        GeoBone elbowL = model.bone("elbowL");
+        Bone armL = model.bone("armL");
+        Bone armR = model.bone("armR");
+        Bone lowerL = model.bone("lowerArmL");
+        Bone lowerR = model.bone("lowerArmR");
+        Bone elbowR = model.bone("elbowR");
+        Bone elbowL = model.bone("elbowL");
         if (armL == null || armR == null || lowerL == null || lowerR == null || elbowR == null || elbowL == null) {
             return;
         }
@@ -312,7 +312,7 @@ final class ManglelieRide {
     }
 
     /** Original ce.a(f_, bones): no target, the arms hang from her mother's head pitch. */
-    private static Arms hanging(CompanionEntity mother, GeoBone armR, GeoBone armL, GeoBone lowerL, GeoBone lowerR) {
+    private static Arms hanging(CompanionEntity mother, Bone armR, Bone armL, Bone lowerL, Bone lowerR) {
         float pitch = mother.galathHeadPitch;
         Arms arms = new Arms();
         if (pitch > 0.0F) {
@@ -336,12 +336,12 @@ final class ManglelieRide {
     }
 
     /** Original ce.a(f8, f_, ...): one arm points at the target and the other balances; the bow pull follows the shot timer. */
-    private static Arms aiming(CompanionEntity daughter, CompanionEntity mother, GeoBone lowerR, GeoBone lowerL,
+    private static Arms aiming(CompanionEntity daughter, CompanionEntity mother, Bone lowerR, Bone lowerL,
                                CompanionModel model, float partial) {
         Vec3 mangPos = CompanionRenderer.boneOffset(mother, "mangPos");
         Vec3 offsetR = CompanionRenderer.boneOffset(daughter, "armR");
         Vec3 offsetL = CompanionRenderer.boneOffset(daughter, "armL");
-        GeoBone upper = model.bone("upperBody");
+        Bone upper = model.bone("upperBody");
         if (mangPos == null || offsetR == null || offsetL == null || upper == null) {
             return null;
         }

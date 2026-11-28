@@ -5,9 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,8 +22,8 @@ import org.joml.Matrix4f;
 /** Original gm: a textured cross-hair on every marked block, seen through walls. Beds blue, chests green, tasks red. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class TribeMarkerRenderer {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/mark.png");
-    private static final RenderType TYPE = RenderType.textSeeThrough(TEXTURE);
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/mark.png");
+    private static final RenderType TYPE = RenderTypes.textSeeThrough(TEXTURE);
 
     private TribeMarkerRenderer() {
     }
@@ -41,8 +42,8 @@ public final class TribeMarkerRenderer {
                 && !minecraft.player.getOffhandItem().is(com.fartypoopy.sexmod.registry.ModItems.DRAGON_STAFF.get())) {
             return;
         }
-        Vec3 camera = event.getCamera().getPosition();
-        PoseStack pose = event.getPoseStack();
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        PoseStack pose = new PoseStack(); // 1.21.9: no pose stack at this stage; the view turn is in the model-view matrix
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         VertexConsumer buffer = buffers.getBuffer(TYPE);
         for (BlockPos pos : TribeClient.marked()) {

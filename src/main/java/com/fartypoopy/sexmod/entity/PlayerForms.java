@@ -312,7 +312,7 @@ public final class PlayerForms {
     @SubscribeEvent
     public static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
-        CompanionEntity form = player.level().isClientSide
+        CompanionEntity form = player.level().isClientSide()
                 ? com.fartypoopy.sexmod.client.ClientFormAccess.formOf(player.getUUID())
                 : player instanceof ServerPlayer serverPlayer ? formOf(serverPlayer) : null;
         if (form == null) {
@@ -326,7 +326,7 @@ public final class PlayerForms {
                 event.setCanceled(true);
                 return;
             }
-            if (!player.isShiftKeyDown() || level.isClientSide) {
+            if (!player.isShiftKeyDown() || level.isClientSide()) {
                 return; // the client still sends the click; the server decides
             }
             event.setCanceled(true);
@@ -345,7 +345,7 @@ public final class PlayerForms {
                 }
             }
             if (best == null) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     player.displayClientMessage(net.minecraft.network.chat.Component.literal("Bed is obscured"), false);
                 }
                 return;
@@ -359,7 +359,7 @@ public final class PlayerForms {
         if (form.kind() == CompanionKind.SLIME && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
                 && !busy && player.getXRot() >= 20.0F) {
             Vec3 hit = event.getHitVec().getLocation();
-            if (hit.distanceTo(player.position()) > 3.0D || level.isClientSide) {
+            if (hit.distanceTo(player.position()) > 3.0D || level.isClientSide()) {
                 return;
             }
             event.setCanceled(true);

@@ -9,20 +9,21 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.CustomModelNetwork;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import software.bernie.geckolib.cache.GeckoLibResources;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.GeoCube;
-import software.bernie.geckolib.cache.object.GeoQuad;
-import software.bernie.geckolib.cache.object.GeoVertex;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
+import software.bernie.geckolib.cache.model.GeoQuad;
+import software.bernie.geckolib.cache.model.GeoVertex;
 import software.bernie.geckolib.util.RenderUtil;
 
 import java.util.ArrayList;
@@ -36,8 +37,8 @@ import java.util.Set;
  * from its girl bone with that bone's pose (rotation point kept), shifted back by the custom model's own root pivot.
  */
 public final class CustomModelRender {
-    public static final ResourceLocation CROSS_MODEL = ResourceLocation.fromNamespaceAndPath("sexmod", "cross");
-    public static final ResourceLocation CROSS_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/cross.png");
+    public static final Identifier CROSS_MODEL = Identifier.fromNamespaceAndPath("sexmod", "cross");
+    public static final Identifier CROSS_TEXTURE = Identifier.fromNamespaceAndPath("sexmod", "textures/cross.png");
     /** Singleplayer clean-up already asked for, per entity, so the request is not repeated every frame. */
     private static final Map<Integer, String> STRIPPED = new HashMap<>();
 
@@ -86,43 +87,41 @@ public final class CustomModelRender {
         }
     }
 
-    /** Capture the pose a model on this bone hangs from (original em.a(String, false): parents, then the bone without moving back). */
-    public static void capture(PoseStack poseStack, GeoBone bone, List<String> models, List<Attachment> into) {
-        poseStack.pushPose();
-        RenderUtil.prepMatrixForBone(poseStack, bone);
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+    /**
+     * Capture the pose a model on this bone hangs from (original em.a(String, false): parents, then the bone without moving
+     * back): the walk over the girl's bones calls this with the bone's pivot as the current pose.
+     */
+    public static void capture(PoseStack poseStack, List<String> models, List<Attachment> into) {
         for (String model : models) {
             into.add(new Attachment(new Matrix4f(poseStack.last().pose()), new Matrix3f(poseStack.last().normal()), model));
         }
-        poseStack.popPose();
     }
 
     /** Original b.doRender for a worn model. */
-    public static void draw(Attachment attachment, MultiBufferSource buffers, int packedLight) {
-        draw(attachment, buffers, packedLight, null);
+    public static void draw(Attachment attachment, net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, int packedLight) {
+        draw(attachment, collector, packedLight, null);
     }
 
     /** As above; with which_lighting=SEXMOD the quads get the girl's light tint (original b with gx.a and cj.a). */
-    public static void draw(Attachment attachment, MultiBufferSource buffers, int packedLight, org.joml.Vector3f girlLight) {
+    public static void draw(Attachment attachment, net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, int packedLight,
+                            org.joml.Vector3f girlLight) {
         CustomModelConfig config = CustomModels.get(attachment.model());
         BakedGeoModel model = CustomModelClient.model(attachment.model());
-        ResourceLocation texture = CustomModelClient.texture(attachment.model());
+        Identifier texture = CustomModelClient.texture(attachment.model());
         if (config == null || model == null || texture == null) {
             return;
         }
         PoseStack poseStack = new PoseStack();
         poseStack.last().pose().set(attachment.pose());
         poseStack.last().normal().set(attachment.normal());
-        if (girlLight != null && config.lighting == Lighting.SEXMOD) {
-            tintToModel = new Matrix3f(attachment.normal()).invert();
-            tintLight = girlLight;
-        }
-        try {
-            drawModel(poseStack, model, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light(config, packedLight));
-        } finally {
-            tintToModel = null;
-            tintLight = null;
-        }
+        boolean tinted = girlLight != null && config.lighting == Lighting.SEXMOD;
+        int light = light(config, packedLight);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutNoCull(texture), (pose, buffer) -> {
+            PoseStack at = new PoseStack();
+            at.last().set(pose);
+            Matrix3f toModel = tinted ? new Matrix3f(pose.normal()).invert() : null;
+            drawModel(at, model, buffer, light, toModel, girlLight);
+        });
     }
 
     /**
@@ -136,53 +135,54 @@ public final class CustomModelRender {
         return LightTexture.pack(Math.max(10, LightTexture.block(packedLight)), Math.max(10, LightTexture.sky(packedLight)));
     }
 
-    private static Matrix3f tintToModel;
-    private static Vector3f tintLight;
-
     /** Every root bone is moved back by its own pivot, then drawn with its children. */
     public static void drawModel(PoseStack poseStack, BakedGeoModel model, VertexConsumer buffer, int packedLight) {
+        drawModel(poseStack, model, buffer, packedLight, null, null);
+    }
+
+    private static void drawModel(PoseStack poseStack, BakedGeoModel model, VertexConsumer buffer, int packedLight,
+                                  Matrix3f tintToModel, Vector3f tintLight) {
         for (GeoBone root : model.topLevelBones()) {
             poseStack.pushPose();
-            poseStack.translate(-root.getPivotX() / 16.0F, -root.getPivotY() / 16.0F, -root.getPivotZ() / 16.0F);
-            drawBone(poseStack, root, buffer, packedLight);
+            poseStack.translate(-root.pivotX() / 16.0F, -root.pivotY() / 16.0F, -root.pivotZ() / 16.0F);
+            drawBone(poseStack, root, buffer, packedLight, tintToModel, tintLight);
             poseStack.popPose();
         }
     }
 
-    private static void drawBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight) {
+    private static void drawBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
+                                 Matrix3f tintToModel, Vector3f tintLight) {
         poseStack.pushPose();
         RenderUtil.prepMatrixForBone(poseStack, bone);
-        if (!bone.isHidden()) {
-            for (GeoCube cube : bone.getCubes()) {
+        if (bone instanceof software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone cuboid) {
+            for (GeoCube cube : cuboid.cubes) {
                 poseStack.pushPose();
-                drawCube(poseStack, cube, buffer, packedLight);
+                drawCube(poseStack, cube, buffer, packedLight, tintToModel, tintLight);
                 poseStack.popPose();
             }
         }
-        if (!bone.isHidingChildren()) {
-            for (GeoBone child : bone.getChildBones()) {
-                drawBone(poseStack, child, buffer, packedLight);
-            }
+        for (GeoBone child : bone.children()) {
+            drawBone(poseStack, child, buffer, packedLight, tintToModel, tintLight);
         }
         poseStack.popPose();
     }
 
-    private static void drawCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight) {
-        RenderUtil.translateToPivotPoint(poseStack, cube);
-        RenderUtil.rotateMatrixAroundCube(poseStack, cube);
-        RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+    private static void drawCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
+                                 Matrix3f tintToModel, Vector3f tintLight) {
+        cube.translateToPivotPoint(poseStack);
+        cube.rotate(poseStack);
+        cube.translateAwayFromPivotPoint(poseStack);
         Matrix3f normalMatrix = poseStack.last().normal();
         Matrix4f poseMatrix = new Matrix4f(poseStack.last().pose());
         for (GeoQuad quad : cube.quads()) {
             if (quad == null) {
                 continue;
             }
-            Vector3f normal = normalMatrix.transform(new Vector3f(quad.normal()));
+            Vector3f normal = normalMatrix.transform(quad.normalVec());
             RenderUtil.fixInvertedFlatCube(cube, normal);
             int colour = tintToModel == null ? 0xFFFFFFFF : LightTint.tint(0xFFFFFFFF, normal, tintToModel, tintLight);
             for (GeoVertex vertex : quad.vertices()) {
-                Vector3f position = vertex.position();
-                Vector4f at = poseMatrix.transform(new Vector4f(position.x(), position.y(), position.z(), 1.0F));
+                Vector4f at = poseMatrix.transform(new Vector4f(vertex.posX(), vertex.posY(), vertex.posZ(), 1.0F));
                 buffer.addVertex(at.x(), at.y(), at.z(), colour, vertex.texU(), vertex.texV(),
                         OverlayTexture.NO_OVERLAY, packedLight, normal.x(), normal.y(), normal.z());
             }
@@ -191,6 +191,6 @@ public final class CustomModelRender {
 
     /** The cross shown for an empty wardrobe slot (original o with cy.f). */
     public static BakedGeoModel crossModel() {
-        return GeckoLibResources.getBakedModels().get(CROSS_MODEL);
+        return GeckoLibResources.getBakedModels().cache().get(CROSS_MODEL);
     }
 }

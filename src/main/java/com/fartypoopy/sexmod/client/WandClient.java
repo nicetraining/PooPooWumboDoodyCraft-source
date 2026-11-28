@@ -31,7 +31,7 @@ import java.util.List;
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class WandClient {
     /** Original ClientProxy.keyBindings[1] (LWJGL key 76, numpad 5). */
-    public static final KeyMapping CUSTOMISE = new KeyMapping("open character customisation menu", InputConstants.KEY_NUMPAD5, "Sex mod");
+    public static final KeyMapping CUSTOMISE = new KeyMapping("open character customisation menu", InputConstants.KEY_NUMPAD5, ClientModEvents.KEYS);
 
     private WandClient() {
     }

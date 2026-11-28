@@ -26,7 +26,7 @@ public final class ModCommands {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         // original aw: reload the server's custom models and offer them to every player
-        event.getDispatcher().register(Commands.literal("reloadcustommodels").requires(source -> source.hasPermission(2))
+        event.getDispatcher().register(Commands.literal("reloadcustommodels").requires(source -> net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
                 .executes(context -> {
                     com.fartypoopy.sexmod.custommodel.CustomModels.reload(false);
                     var versions = new com.fartypoopy.sexmod.network.CustomModelNetwork.Versions(
@@ -37,9 +37,9 @@ public final class ModCommands {
                     return 1;
                 }));
         // the houses and lairs are worldgen structures: /locate structure sexmod:jenny (ellie, bia, luna, goblin_lair)
-        event.getDispatcher().register(Commands.literal("locatenearestgoblinlair").requires(source -> source.hasPermission(4)).executes(ModCommands::locateLair));
+        event.getDispatcher().register(Commands.literal("locatenearestgoblinlair").requires(source -> net.minecraft.commands.Commands.LEVEL_OWNERS.check(source.permissions())).executes(ModCommands::locateLair));
         // not in the original: a test and debugging aid, so operators only
-        event.getDispatcher().register(Commands.literal("fapcraft").requires(source -> source.hasPermission(2))
+        event.getDispatcher().register(Commands.literal("fapcraft").requires(source -> net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
                 .then(Commands.literal("home")
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .executes(ModCommands::setHome)))
@@ -177,7 +177,7 @@ public final class ModCommands {
             return null;
         }
 
-        if (!context.getSource().hasPermission(2)) {
+        if (!net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check(context.getSource().permissions())) {
             context.getSource().sendFailure(Component.translatable(
                     "message.sexmod.editor_denied",
                     companion.getDisplayName()

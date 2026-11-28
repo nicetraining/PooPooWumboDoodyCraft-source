@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -47,8 +47,8 @@ final class LightTint {
         };
     }
 
-    /** Original c3.a(HashSet, GeoBone): neither the bone nor a parent (the root aside) is excluded or armour. */
-    static boolean shaded(CompanionEntity entity, GeoBone bone) {
+    /** Original c3.a(HashSet, Bone): neither the bone nor a parent (the root aside) is excluded or armour. */
+    static boolean shaded(CompanionEntity entity, Bone bone) {
         String key = entity.kind().name() + (entity.isPlayerForm() ? "#form#" : "#") + bone.getName();
         Boolean known = SHADED.get(key);
         if (known != null) {
@@ -56,7 +56,7 @@ final class LightTint {
         }
         Set<String> excluded = excluded(entity);
         boolean result = true;
-        for (GeoBone at = bone; at.getParent() != null; at = at.getParent()) {
+        for (Bone at = bone; at.getParent() != null; at = at.getParent()) {
             if (excluded.contains(at.getName()) || at.getName().startsWith("armor")) {
                 result = false;
                 break;

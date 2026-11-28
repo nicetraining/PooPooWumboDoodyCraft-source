@@ -16,11 +16,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.renderer.base.GeoRenderer;
 
 import java.util.HashMap;
@@ -112,11 +113,11 @@ public final class PlayerFormClient {
             return -1.0F;
         }
         var baked = model.getBakedModel(model.getModelResource(form));
-        GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
+        software.bernie.geckolib.cache.model.GeoBone cam = baked == null ? null : baked.getBone("girlCam").orElse(null);
         if (cam == null) {
             return -1.0F;
         }
-        float eye = cam.getPivotY() / 16.0F;
+        float eye = cam.pivotY() / 16.0F;
         return form.kind() == CompanionKind.KOBOLD ? eye * (0.75F + form.koboldSize()) : eye;
     }
 
@@ -192,11 +193,11 @@ public final class PlayerFormClient {
         poseStack.pushPose();
         if (player.isPassenger() && form.kind() != CompanionKind.GOBLIN && !form.isInScene() && form.formWait() == 0) {
             // original e_.a(ei, player): while riding she is drawn 0.2 higher, 0.4 in a boat (y + f12, both positive)
-            poseStack.translate(0.0D, player.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat ? 0.4D : 0.2D, 0.0D);
+            poseStack.translate(0.0D, player.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat ? 0.4D : 0.2D, 0.0D);
         }
         drawingForm = true;
         try {
-            EntityDraw.draw(renderer, form, event.getPartialTick(), poseStack, event.getMultiBufferSource(), event.getPackedLight());
+            EntityDraw.draw(renderer, form, event.getPartialTick(), poseStack, event.getSubmitNodeCollector(), event.getRenderState().lightCoords);
         } finally {
             drawingForm = false;
             poseStack.popPose();
@@ -240,14 +241,14 @@ public final class PlayerFormClient {
     }
 
     /** Original c(int): the arm texture of each form (Jenny and Ellie have a nude variant). */
-    private static ResourceLocation armTexture(CompanionEntity form) {
+    private static Identifier armTexture(CompanionEntity form) {
         String folder = switch (form.kind()) {
             case LUNA -> "cat";
             case GOBLIN -> "kobold";
             default -> form.kind().registryPath();
         };
         boolean nude = form.isNude() && (form.kind() == CompanionKind.JENNY || form.kind() == CompanionKind.ELLIE);
-        return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/" + folder + "/hand" + (nude ? "_nude" : "") + ".png");
+        return Identifier.fromNamespaceAndPath("sexmod", "textures/entity/" + folder + "/hand" + (nude ? "_nude" : "") + ".png");
     }
 
     /** Original b(int): Kobolds and Goblins tint the arm with their body colour. */
@@ -282,8 +283,8 @@ public final class PlayerFormClient {
         }
         poseStack.translate(0.44F, 1.3F, 1.0F);
         poseStack.scale(2.8F, 2.8F, 2.8F); // original render scale 0.175 instead of 1/16
-        arm(form.kind()).render(poseStack, event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(armTexture(form))),
-                event.getPackedLight(), OverlayTexture.NO_OVERLAY, armColour(form));
+        event.getSubmitNodeCollector().submitModelPart(arm(form.kind()), poseStack, RenderTypes.entityCutoutNoCull(armTexture(form)),
+                event.getPackedLight(), OverlayTexture.NO_OVERLAY, null, false, false, armColour(form), null, 0);
         poseStack.popPose();
     }
 
@@ -294,7 +295,7 @@ public final class PlayerFormClient {
     @SubscribeEvent
     public static void onInteractPlayer(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!event.getLevel().isClientSide || event.getEntity() != minecraft.player
+        if (!event.getLevel().isClientSide() || event.getEntity() != minecraft.player
                 || !(event.getTarget() instanceof Player target)) {
             return;
         }
@@ -424,7 +425,7 @@ public final class PlayerFormClient {
         if (!carried) {
             clampView(form, player); // original eq.a(fp, player) replaces the clamp while she is carried
         }
-        GeoBone bone = CompanionRenderer.girlCam(form.getId());
+        Bone bone = CompanionRenderer.girlCam(form.getId());
         if (bone == null) {
             return;
         }
@@ -563,13 +564,14 @@ public final class PlayerFormClient {
                 || com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(form)) {
             return; // a carried goblin is drawn on her carrier by the entity renderer
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        var camera = event.getCamera().getPosition();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var camera = event.getLevelRenderState().cameraRenderState.pos;
         var at = form.getPosition(partial);
         PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-        var buffers = minecraft.renderBuffers().bufferSource();
+        // submitted after the level's own entities were drawn: drawn at once (1.21.9 draws submissions in batches)
+        var buffers = minecraft.gameRenderer.getSubmitNodeStorage();
         drawingForm = true;
         drawingOwnFirstPerson = true;
         try {
@@ -580,7 +582,7 @@ public final class PlayerFormClient {
             drawingOwnFirstPerson = false;
             poseStack.popPose();
         }
-        buffers.endBatch();
+        event.getLevelRenderer().featureRenderDispatcher.renderAllFeatures();
     }
 
     /** Original fu (InitGuiEvent): a strip / dress-up button under the inventory of a player with a form. */

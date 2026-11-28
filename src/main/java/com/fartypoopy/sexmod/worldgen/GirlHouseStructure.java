@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -128,8 +128,8 @@ public final class GirlHouseStructure extends Structure {
         return ModStructures.GIRL_HOUSE.get();
     }
 
-    static ResourceLocation id(String template) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, template);
+    static Identifier id(String template) {
+        return Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, template);
     }
 
     /** The house template, placed chunk by chunk inside each chunk's box (its girl and animals come with it). */

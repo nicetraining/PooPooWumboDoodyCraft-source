@@ -6,7 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record GalathEscapePayload(int entityId) implements CustomPacketPayload {
     public static final Type<GalathEscapePayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "galath_escape"));
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "galath_escape"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GalathEscapePayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, GalathEscapePayload::entityId, GalathEscapePayload::new);
 
@@ -41,7 +41,7 @@ public record GalathEscapePayload(int entityId) implements CustomPacketPayload {
     }
 
     public static final Type<Up> ESCAPE_TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "galath_escape_done"));
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "galath_escape_done"));
     public static final StreamCodec<RegistryFriendlyByteBuf, Up> CODEC_UP = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, Up::entityId, Up::new);
 

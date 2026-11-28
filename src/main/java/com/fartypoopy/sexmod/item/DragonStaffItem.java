@@ -30,7 +30,7 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             com.fartypoopy.sexmod.client.ClientHooks.openStaffMenu();
         }
         return InteractionResult.FAIL;

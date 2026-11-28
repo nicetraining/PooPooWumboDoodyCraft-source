@@ -6,11 +6,12 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.PyrocinicalEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -29,29 +30,30 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
         state.partialTick = partialTick;
     }
 
-    private static final ResourceLocation STANDING = tex("standing");
-    private static final ResourceLocation PRAISING = tex("praising");
-    private static final ResourceLocation WALKING_1 = tex("walking1");
-    private static final ResourceLocation WALKING_2 = tex("walking2");
+    private static final Identifier STANDING = tex("standing");
+    private static final Identifier PRAISING = tex("praising");
+    private static final Identifier WALKING_1 = tex("walking1");
+    private static final Identifier WALKING_2 = tex("walking2");
     private static final int FAT_FRAMES = 30;
 
-    private ResourceLocation lastTexture;
+    private Identifier lastTexture;
     private long lastPraise;
 
     public PyrocinicalRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
-    private static ResourceLocation tex(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/" + path + ".png");
+    private static Identifier tex(String path) {
+        return Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/" + path + ".png");
     }
 
-    public ResourceLocation getTextureLocation(PyrocinicalEntity entity) {
+    public Identifier getTextureLocation(PyrocinicalEntity entity) {
         return STANDING;
     }
 
     @Override
-    public void render(EntityState<PyrocinicalEntity> state, PoseStack pose, MultiBufferSource buffers, int light) {
+    public void submit(EntityState<PyrocinicalEntity> state, PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector buffers,
+                       net.minecraft.client.renderer.state.CameraRenderState camera) {
         PyrocinicalEntity entity = state.entity;
         float partial = state.partialTick;
         Minecraft mc = Minecraft.getInstance();
@@ -67,9 +69,9 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
 
         int hit = entity.localHitTick;
         int fatAge = hit == -1 ? 0 : (int) Mth.clamp((float) (mc.player.tickCount - hit), 1.0F, (float) FAT_FRAMES);
-        ResourceLocation texture;
+        Identifier texture;
         if (hit != -1) {
-            texture = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/fat/" + fatAge + ".png");
+            texture = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/fat/" + fatAge + ".png");
         } else if (near < 3.0D) {
             texture = PRAISING;
         } else if (Math.abs(entity.xo - entity.getX()) + Math.abs(entity.yo - entity.getY())
@@ -98,16 +100,17 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
 
         pose.pushPose();
         pose.translate(0.0D, bob, 0.0D);
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.getMainCamera().getYRot()));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.getMainCamera().yRot()));
         pose.scale(scale, scale, scale);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(texture));
-        PoseStack.Pose last = pose.last();
-        Matrix4f matrix = last.pose();
         int full = 15728880;
-        vertex(consumer, last, matrix, -1.0F, 0.0F, 0.0F, 1.0F, alpha, full);
-        vertex(consumer, last, matrix, 1.0F, 0.0F, 1.0F, 1.0F, alpha, full);
-        vertex(consumer, last, matrix, 1.0F, 2.0F, 1.0F, 0.0F, alpha, full);
-        vertex(consumer, last, matrix, -1.0F, 2.0F, 0.0F, 0.0F, alpha, full);
+        float shown = alpha;
+        buffers.submitCustomGeometry(pose, RenderTypes.entityTranslucent(texture), (last, consumer) -> {
+            Matrix4f matrix = last.pose();
+            vertex(consumer, last, matrix, -1.0F, 0.0F, 0.0F, 1.0F, shown, full);
+            vertex(consumer, last, matrix, 1.0F, 0.0F, 1.0F, 1.0F, shown, full);
+            vertex(consumer, last, matrix, 1.0F, 2.0F, 1.0F, 0.0F, shown, full);
+            vertex(consumer, last, matrix, -1.0F, 2.0F, 0.0F, 0.0F, shown, full);
+        });
         pose.popPose();
     }
 

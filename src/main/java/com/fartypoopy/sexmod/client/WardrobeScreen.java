@@ -11,23 +11,24 @@ import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.network.CustomModelNetwork;
 import com.fartypoopy.sexmod.registry.ModEntities;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ import java.util.UUID;
  * the original tutorial video.
  */
 public final class WardrobeScreen extends Screen {
-    public static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/clothing_icons.png");
+    public static final Identifier ICONS = Identifier.fromNamespaceAndPath("sexmod", "textures/gui/clothing_icons.png");
     private static final int ROW = 30;
     private static final int LEFT = 5;
     private static final int TEXT = 0x3A224F;
@@ -397,7 +398,7 @@ public final class WardrobeScreen extends Screen {
     /** Original gq$a.a: the slot's model (or the cross) turning with the preview. */
     private void renderModelIcon(GuiGraphics graphics, String name, int x, int y, float scale) {
         BakedGeoModel model = name == null ? CustomModelRender.crossModel() : CustomModelClient.model(name);
-        ResourceLocation texture = name == null ? CustomModelRender.CROSS_TEXTURE : CustomModelClient.texture(name);
+        Identifier texture = name == null ? CustomModelRender.CROSS_TEXTURE : CustomModelClient.texture(name);
         if (model == null || texture == null) {
             return;
         }
@@ -405,9 +406,12 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button != 0) {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(event, doubleClick);
         }
         int girlX = this.pctX(76.0F);
         int girlY = this.pctY(89.0F);
@@ -516,7 +520,10 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.sliding != null) {
             this.slideTo(this.sliding, mouseX);
             return true;
@@ -526,18 +533,21 @@ public final class WardrobeScreen extends Screen {
             this.lastDragX = mouseX;
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.dragging) {
             this.momentum = this.dragThisFrame * Math.max(1.0F, Minecraft.getInstance().getFps());
             this.dragThisFrame = 0.0F;
         }
         this.dragging = false;
         this.sliding = null;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override

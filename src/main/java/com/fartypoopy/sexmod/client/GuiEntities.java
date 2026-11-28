@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,9 +21,9 @@ import javax.annotation.Nullable;
  */
 public final class GuiEntities {
     /** The state was captured for a screen (her body yaw is the one the screen set, not the world's). */
-    public static final ContextKey<Boolean> IN_GUI = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "in_gui"));
+    public static final ContextKey<Boolean> IN_GUI = new ContextKey<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "in_gui"));
     /** The state was captured for the form picker (a player is drawn as himself, not as his form). */
-    public static final ContextKey<Boolean> PICKER = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "picker"));
+    public static final ContextKey<Boolean> PICKER = new ContextKey<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "picker"));
 
     private static boolean capturing;
     private static boolean capturingPicker;
@@ -57,7 +57,6 @@ public final class GuiEntities {
             capturing = false;
             capturingPicker = false;
         }
-        state.hitboxesRenderState = null;
         if (state instanceof software.bernie.geckolib.renderer.base.GeoRenderState geoState) {
             // GeckoLib 5.2 draws with the light it captured in the world, not the full brightness a screen hands it
             geoState.addGeckolibData(software.bernie.geckolib.constant.DataTickets.PACKED_LIGHT,

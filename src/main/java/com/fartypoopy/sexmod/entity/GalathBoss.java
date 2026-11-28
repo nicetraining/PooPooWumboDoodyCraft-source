@@ -7,7 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -1043,7 +1043,7 @@ public final class GalathBoss {
         for (UUID id : this.skeletons) {
             Entity entity = level.getEntity(id);
             if (entity != null && entity.isAlive() && entity.tickCount % 10 == 0) {
-                level.sendParticles(ParticleTypes.DRAGON_BREATH, entity.getX(), entity.getY() + entity.getEyeHeight() / 2.0D,
+                level.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), entity.getX(), entity.getY() + entity.getEyeHeight() / 2.0D,
                         entity.getZ(), 5, 0.2D, 0.0D, 0.2D, 0.0D);
             }
         }
@@ -1082,7 +1082,7 @@ public final class GalathBoss {
     }
 
     private static DamageSource source(Entity context, String path, Entity attacker) {
-        ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("sexmod", path));
+        ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("sexmod", path));
         return new DamageSource(context.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(key), attacker);
     }
 
@@ -1101,7 +1101,7 @@ public final class GalathBoss {
     public static void burst(ServerLevel level, Vec3 at) {
         for (int i = 0; i < 100; i++) {
             // each particle's velocity is random(0..0.15) on every axis, as in the original
-            level.sendParticles(ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z, 0, level.random.nextDouble() * 0.15D,
+            level.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0F), at.x, at.y, at.z, 0, level.random.nextDouble() * 0.15D,
                     level.random.nextDouble() * 0.15D, level.random.nextDouble() * 0.15D, 1.0D);
         }
         ModSounds.find("misc.shatter.shatter0").ifPresent(sound -> level.playSound(null, at.x, at.y, at.z, sound.get(),

@@ -10,7 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -61,7 +61,7 @@ public final class CustomModelNetwork {
 
     /** Original fw (client to server): set a girl's model code and, for Kobolds and Goblins, her per-girl values. */
     public record SetModelCode(String code, UUID girl, List<Integer> values) implements CustomPacketPayload {
-        public static final Type<SetModelCode> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "set_model_code"));
+        public static final Type<SetModelCode> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "set_model_code"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SetModelCode> CODEC = StreamCodec.composite(
                 ByteBufCodecs.stringUtf8(4096), SetModelCode::code,
                 UUIDUtil.STREAM_CODEC, SetModelCode::girl,
@@ -76,7 +76,7 @@ public final class CustomModelNetwork {
 
     /** Original g6: empty from a client = "what do you have?"; from the server = every model with its version. */
     public record Versions(Map<String, Float> versions) implements CustomPacketPayload {
-        public static final Type<Versions> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "model_versions"));
+        public static final Type<Versions> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "model_versions"));
         public static final StreamCodec<ByteBuf, Versions> CODEC = ByteBufCodecs.<ByteBuf, String, Float, Map<String, Float>>map(
                 HashMap::new, ByteBufCodecs.stringUtf8(64), ByteBufCodecs.FLOAT, MAX_NAMES).map(Versions::new, Versions::versions);
 
@@ -88,7 +88,7 @@ public final class CustomModelNetwork {
 
     /** Original cu (client to server): the models the client is missing or has in an older version. */
     public record RequestModels(List<String> names) implements CustomPacketPayload {
-        public static final Type<RequestModels> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "request_models"));
+        public static final Type<RequestModels> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "request_models"));
         public static final StreamCodec<ByteBuf, RequestModels> CODEC = ByteBufCodecs.stringUtf8(64)
                 .apply(ByteBufCodecs.list(MAX_NAMES)).map(RequestModels::new, RequestModels::names);
 
@@ -100,7 +100,7 @@ public final class CustomModelNetwork {
 
     /** Original cu (server to client): one file of one model; {@code total} is the number of files of the whole download. */
     public record ModelFile(String name, int fileType, int total, byte[] data) implements CustomPacketPayload {
-        public static final Type<ModelFile> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "model_file"));
+        public static final Type<ModelFile> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "model_file"));
         public static final StreamCodec<ByteBuf, ModelFile> CODEC = StreamCodec.composite(
                 ByteBufCodecs.stringUtf8(64), ModelFile::name,
                 ByteBufCodecs.VAR_INT, ModelFile::fileType,

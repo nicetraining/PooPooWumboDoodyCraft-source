@@ -1,7 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.SlimeModel;
+import net.minecraft.client.model.monster.slime.SlimeModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Slime;
 
@@ -22,8 +22,8 @@ import net.minecraft.world.entity.monster.Slime;
  */
 public class FriendlySlimeRenderer extends MobRenderer<Slime, net.minecraft.client.renderer.entity.state.SlimeRenderState, SlimeModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath("sexmod", "friendly_slime"), "main");
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/slime/slime.png");
+            Identifier.fromNamespaceAndPath("sexmod", "friendly_slime"), "main");
+    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/slime/slime.png");
 
     public FriendlySlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel(context.bakeLayer(LAYER)), 0.25F);
@@ -69,7 +69,7 @@ public class FriendlySlimeRenderer extends MobRenderer<Slime, net.minecraft.clie
     }
 
     @Override
-    public ResourceLocation getTextureLocation(net.minecraft.client.renderer.entity.state.SlimeRenderState state) {
+    public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.SlimeRenderState state) {
         return TEXTURE;
     }
 

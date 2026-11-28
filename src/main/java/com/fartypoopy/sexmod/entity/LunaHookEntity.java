@@ -122,7 +122,7 @@ public final class LunaHookEntity extends Projectile {
     public void tick() {
         super.tick();
         CompanionEntity luna = this.luna();
-        boolean server = !this.level().isClientSide;
+        boolean server = !this.level().isClientSide();
         if (server && (luna == null || luna.isRemoved() || !luna.isAlive())) {
             this.discard();
             return;

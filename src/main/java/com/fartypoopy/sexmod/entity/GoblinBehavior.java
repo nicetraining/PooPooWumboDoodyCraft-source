@@ -388,7 +388,7 @@ public final class GoblinBehavior {
                     carrier.getZ() - 0.4D * Math.sin(headYaw));
             this.k.setDeltaMovement(look.scale(1.5D));
             this.k.setYRot(carrier.getYRot());
-            this.k.hasImpulse = true;
+            this.k.needsSync = true;
         }
         if (this.stateTicks >= THROW_END) {
             this.k.setGoblinCarrier(null);
@@ -762,7 +762,7 @@ public final class GoblinBehavior {
     /** Drops the stolen item where the goblin dies / is removed (original func_70106_y). */
     public void dropItem() {
         ItemStack stolen = this.k.goblinItem();
-        if (!stolen.isEmpty() && !this.k.level().isClientSide) {
+        if (!stolen.isEmpty() && !this.k.level().isClientSide()) {
             this.k.level().addFreshEntity(new ItemEntity(this.k.level(), this.k.getX(), this.k.getY(), this.k.getZ(), stolen.copy()));
             this.k.setGoblinItem(ItemStack.EMPTY);
         }

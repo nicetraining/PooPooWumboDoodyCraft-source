@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -49,7 +49,7 @@ public final class ModSounds {
             definitions.keySet().forEach(path -> REGISTERED.put(path, SOUNDS.register(
                     path,
                     () -> SoundEvent.createVariableRangeEvent(
-                            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path)
+                            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, path)
                     )
             )));
             FapCraft.LOGGER.info("Prepared {} original sound event registrations", definitions.size());

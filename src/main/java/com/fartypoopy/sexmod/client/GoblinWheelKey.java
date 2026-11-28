@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 /** Original key 34 (G): opens the wheel of the goblin on your shoulder. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
 public final class GoblinWheelKey {
-    public static final KeyMapping KEY = new KeyMapping("key.sexmod.goblin_wheel", InputConstants.KEY_G, "key.categories.sexmod");
+    public static final KeyMapping KEY = new KeyMapping("key.sexmod.goblin_wheel", InputConstants.KEY_G, ClientModEvents.KEYS);
 
     private GoblinWheelKey() {
     }

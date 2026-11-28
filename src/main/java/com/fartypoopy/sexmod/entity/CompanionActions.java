@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.registry.ModPotions;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -122,7 +122,7 @@ public final class CompanionActions {
                     continue;
                 }
                 JsonObject cost = entry.getValue().getAsJsonObject();
-                Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(cost.get("item").getAsString()));
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(cost.get("item").getAsString()));
                 costs.put(scene, new ItemStack(item, Math.max(1, cost.get("count").getAsInt())));
             }
         } catch (Exception exception) {

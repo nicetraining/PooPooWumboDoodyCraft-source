@@ -9,7 +9,7 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
@@ -47,7 +47,7 @@ public final class KeyframeEvents {
     }
 
     public static void handle(CompanionEntity girl, String eventId) {
-        if (eventId == null || eventId.isEmpty() || girl.level() == null || !girl.level().isClientSide) {
+        if (eventId == null || eventId.isEmpty() || girl.level() == null || !girl.level().isClientSide()) {
             return;
         }
         if (girl.kind() == com.fartypoopy.sexmod.entity.CompanionKind.LUNA && !girl.isPlayerForm()) {
@@ -245,7 +245,7 @@ public final class KeyframeEvents {
         if (entry.has("vanilla_sound")) {
             // original attackSound: em.a(ENTITY_PLAYER_ATTACK_STRONG) at her block corner (integer coordinates)
             net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
-                    .getOptional(net.minecraft.resources.ResourceLocation.parse(entry.get("vanilla_sound").getAsString()))
+                    .getOptional(net.minecraft.resources.Identifier.parse(entry.get("vanilla_sound").getAsString()))
                     .ifPresent(sound -> girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), sound,
                             net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F, false));
         }
@@ -340,12 +340,12 @@ public final class KeyframeEvents {
         }
         if (path.contains(":")) {
             // A vanilla sound (the slime girl's squishes): "minecraft:entity.slime.squish".
-            SoundEvent event = SoundEvent.createVariableRangeEvent(ResourceLocation.parse(path));
+            SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.parse(path));
             girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), event,
                     SoundSource.NEUTRAL, volume, pitch, false);
         } else if (ModSounds.find(path).isPresent()) {
             SoundEvent event = SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path));
+                    Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, path));
             girl.level().playLocalSound(girl.blockPosition().getX(), girl.blockPosition().getY(), girl.blockPosition().getZ(), event,
                     SoundSource.NEUTRAL, volume, pitch, false);
         } else if (REPORTED.add(path)) {

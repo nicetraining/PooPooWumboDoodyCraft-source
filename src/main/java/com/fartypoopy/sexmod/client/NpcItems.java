@@ -10,7 +10,7 @@ import com.fartypoopy.sexmod.entity.LunaFishing;
 import com.fartypoopy.sexmod.registry.ModItems;
 import com.fartypoopy.sexmod.tribe.KoboldBehavior;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
@@ -18,12 +18,12 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.util.RenderUtil;
 
 /**
  * The items the original NPC renderers draw at a bone, at the parent's matrix moved to the bone's pivot (p.a) and before
- * the bone's own transform: d_.a(BufferBuilder, GeoBone) on "weapon" (with dp.a(ItemStack) for Luna's rod and d6 / dj / dy
+ * the bone's own transform: d_.a(BufferBuilder, Bone) on "weapon" (with dp.a(ItemStack) for Luna's rod and d6 / dj / dy
  * for Kobolds and goblins), d_.b on "itemRenderer" (payment) and dp's "offhand" case (Luna's catch).
  */
 final class NpcItems {
@@ -31,7 +31,7 @@ final class NpcItems {
     }
 
     /** True when something was drawn (the caller then takes the shared buffer afresh). */
-    static boolean draw(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light, float partialTick) {
+    static boolean draw(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light, float partialTick) {
         if (girl.kind() == CompanionKind.MANGLELIE) {
             return manglelieBow(girl, bone, poseStack, buffers, light, partialTick);
         }
@@ -43,7 +43,7 @@ final class NpcItems {
         };
     }
 
-    private static boolean weapon(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    private static boolean weapon(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light) {
         return switch (girl.kind()) {
             case JENNY, BIA -> e2Weapon(girl, bone, poseStack, buffers, light, 140, 50, 140, 0.0F, -0.03F, -0.2F);
             case ELLIE -> e2Weapon(girl, bone, poseStack, buffers, light, -85, -175, -85, -0.1F, 0.05F, 0.0F);
@@ -66,7 +66,7 @@ final class NpcItems {
      * Original d_.a with e2.P / O / K / V: weapon mode 1 shows slot 0, 2 the bow (slot 1). A bow is turned by K; the first
      * attack animation (S == 0) moves the weapon by V and turns it by O; otherwise P.
      */
-    private static boolean e2Weapon(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light,
+    private static boolean e2Weapon(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light,
                                     int rest, int strike, int bowAngle, float vx, float vy, float vz) {
         CompanionAction action = girl.action();
         if (action != CompanionAction.BOW) {
@@ -94,7 +94,7 @@ final class NpcItems {
         }
         poseStack.pushPose();
         try {
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
             if (stack.getItem() instanceof BowItem) {
                 poseStack.mulPose(Axis.XP.rotationDegrees(bowAngle));
             } else if (action == CompanionAction.ATTACK && girl.attackCycle == 0) {
@@ -125,11 +125,11 @@ final class NpcItems {
     }
 
     /**
-     * Original dh.a(BufferBuilder, String, GeoBone): while Manglelie shoots, a bow in her "weapon" hand when the target is
+     * Original dh.a(BufferBuilder, String, Bone): while Manglelie shoots, a bow in her "weapon" hand when the target is
      * more than 0.35 to the side in her mother's head frame, else on "offhand"; drawn over 28 ticks (easeOutQuart), then
      * held undrawn.
      */
-    private static boolean manglelieBow(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers,
+    private static boolean manglelieBow(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers,
                                         int light, float partialTick) {
         boolean weaponBone = bone.getName().equals("weapon");
         if (!weaponBone && !bone.getName().equals("offhand")) {
@@ -159,7 +159,7 @@ final class NpcItems {
         }
         poseStack.pushPose();
         try {
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
             if (weaponBone) {
                 poseStack.translate(-0.01F, 0.0F, 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(120.0F));
@@ -177,7 +177,7 @@ final class NpcItems {
     }
 
     /** Original d6.a: scaled, then turned -90 about X (dy: 180 for stackable non-block items). */
-    private static boolean tribeWeapon(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light,
+    private static boolean tribeWeapon(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light,
                                        ItemStack stack, float scale) {
         if (stack.isEmpty()) {
             return false;
@@ -185,7 +185,7 @@ final class NpcItems {
         float angle = girl.kind() == CompanionKind.GOBLIN && !(stack.getItem() instanceof BlockItem) && stack.getMaxStackSize() != 1
                 ? 180.0F : -90.0F;
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
         poseStack.scale(scale, scale, scale);
         poseStack.mulPose(Axis.XP.rotationDegrees(angle));
         render(girl, stack, poseStack, buffers, light);
@@ -197,7 +197,7 @@ final class NpcItems {
      * Original d_.b: during her payment one item per count, turned by the bone's rotation values taken as degrees (+2.5 about
      * Z), the 2nd and 3rd fanned out by -15 / +15 degrees, all scaled by em.n.
      */
-    private static boolean payment(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    private static boolean payment(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light) {
         if (girl.currentScene() == null || !girl.currentScene().isPayment()) {
             return false;
         }
@@ -208,7 +208,7 @@ final class NpcItems {
         ItemStack single = stack.copyWithCount(1);
         for (int index = 0; index < stack.getCount(); index++) {
             poseStack.pushPose();
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
             poseStack.mulPose(Axis.ZP.rotationDegrees(bone.getRotX() + 2.5F));
             poseStack.mulPose(Axis.YP.rotationDegrees(bone.getRotY()));
             poseStack.mulPose(Axis.XP.rotationDegrees(bone.getRotZ()));
@@ -227,7 +227,7 @@ final class NpcItems {
     }
 
     /** Original dp "offhand": Luna's catch once renderItem showed it, turned 90 about X and shrunk per bite (eb.aa). */
-    private static boolean lunaCatch(CompanionEntity girl, GeoBone bone, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    private static boolean lunaCatch(CompanionEntity girl, Bone bone, PoseStack poseStack, SubmitNodeCollector buffers, int light) {
         if (girl.kind() != CompanionKind.LUNA || !girl.lunaItemShown) {
             return false;
         }
@@ -236,7 +236,7 @@ final class NpcItems {
             return false;
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        com.fartypoopy.sexmod.client.geo.Draw.toPivot(poseStack, bone);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.scale(girl.lunaItemScale, girl.lunaItemScale, girl.lunaItemScale);
         render(girl, caught, poseStack, buffers, light);
@@ -244,8 +244,7 @@ final class NpcItems {
         return true;
     }
 
-    private static void render(CompanionEntity girl, ItemStack stack, PoseStack poseStack, MultiBufferSource buffers, int light) {
-        Minecraft.getInstance().getItemRenderer().renderStatic(girl, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                poseStack, buffers, girl.level(), light, OverlayTexture.NO_OVERLAY, girl.getId());
+    private static void render(CompanionEntity girl, ItemStack stack, PoseStack poseStack, SubmitNodeCollector buffers, int light) {
+        com.fartypoopy.sexmod.client.geo.Draw.item(girl, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, buffers, light);
     }
 }

@@ -73,8 +73,8 @@ public final class ModItems {
             SPAWN_EGGS.put(kind, ITEMS.register(
                     kind.spawnEggPath(),
                     id -> new SpawnEggItem(
-                            ModEntities.get(kind),
                             new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id))
+                                    .spawnEgg(ModEntities.get(kind))
                     )
             ));
         }

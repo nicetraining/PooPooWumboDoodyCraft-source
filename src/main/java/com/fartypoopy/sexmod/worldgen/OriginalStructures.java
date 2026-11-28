@@ -6,7 +6,7 @@ import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -33,7 +33,7 @@ public final class OriginalStructures {
 
     /** Places a template at {@code pos}; with a clip box only the part inside it (one chunk during world generation). */
     public static boolean place(ServerLevelAccessor level, String name, BlockPos pos, Rotation rotation, BoundingBox clip) {
-        var template = level.getLevel().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, name));
+        var template = level.getLevel().getStructureManager().get(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, name));
         if (template.isEmpty()) {
             return false;
         }
@@ -99,7 +99,7 @@ public final class OriginalStructures {
 
     private static List<SavedDoor> readDoors(ServerLevel level, String name) {
         List<SavedDoor> doors = new ArrayList<>();
-        var file = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "structure/" + name + ".nbt");
+        var file = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "structure/" + name + ".nbt");
         try (var in = level.getServer().getResourceManager().getResourceOrThrow(file).open()) {
             var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             var palette = tag.getListOrEmpty("palette");

@@ -56,11 +56,7 @@ public class FriendlySlimeEntity extends Slime {
         return false;
     }
 
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
-    }
-
+    // 1.21.11: an entity type is kept in peaceful unless it is built notInPeaceful(); the friendly slime never was
     public int ageInTicks() {
         return this.entityData.get(DATA_AGE);
     }

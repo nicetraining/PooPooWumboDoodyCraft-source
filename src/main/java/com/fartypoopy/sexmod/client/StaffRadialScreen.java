@@ -1,6 +1,7 @@
 package com.fartypoopy.sexmod.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.network.TribeCommandPayload;
 import com.fartypoopy.sexmod.tribe.TribeCommands;
@@ -10,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.BedBlock;
@@ -26,8 +27,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * register the bed/chest under the crosshair; top right: mark the tree to fell or the tunnel to dig.
  */
 public final class StaffRadialScreen extends Screen {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/gui/command.png");
 
     private float open;     // m: 0..1 pop-in over 5 ticks
     private float follow;   // k: top left
@@ -113,7 +114,10 @@ public final class StaffRadialScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         this.onClose();
         return true;
     }

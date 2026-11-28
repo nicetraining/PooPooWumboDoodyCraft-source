@@ -262,9 +262,9 @@ public final class FluidStreams {
         if (minecraft.level == null) {
             return;
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 camera = event.getCamera().getPosition();
-        Matrix4f pose = event.getPoseStack().last().pose();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        Matrix4f pose = new Matrix4f(); // 1.21.9: no pose stack at this stage; the view turn is in the model-view matrix
         net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         for (Stream stream : STREAMS) {
             CompanionEntity girl = stream.girl();
@@ -300,7 +300,7 @@ public final class FluidStreams {
             return;
         }
         // a triangle fan per polygon, so each one is drawn on its own (one shared fan would join them)
-        net.minecraft.client.renderer.RenderType type = net.minecraft.client.renderer.RenderType.debugTriangleFan();
+        net.minecraft.client.renderer.rendertype.RenderType type = net.minecraft.client.renderer.rendertype.RenderTypes.debugTriangleFan();
         com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(type);
         for (Vec3 at : polygon) {
             buffer.addVertex(pose, (float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z))

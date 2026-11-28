@@ -4,7 +4,7 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +46,7 @@ final class ItemConditions {
     }
 
     static void register(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "wand_active"), WandActive.CODEC);
-        event.register(ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "luna_cast"), LunaCast.CODEC);
+        event.register(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "wand_active"), WandActive.CODEC);
+        event.register(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "luna_cast"), LunaCast.CODEC);
     }
 }

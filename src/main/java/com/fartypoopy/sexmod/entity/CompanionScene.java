@@ -1,6 +1,6 @@
 package com.fartypoopy.sexmod.entity;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.ArrayList;
@@ -469,11 +469,11 @@ public enum CompanionScene {
     }
 
     /** Model used instead of the companion's own one, or {@code null}. */
-    public ResourceLocation modelOverride() {
+    public Identifier modelOverride() {
         // original ce.a(em): THREESOME_SLOW / FAST / CUM draw the daughter with the combined model (c[2]) too; her own
         // model has none of the double_holding bones (body2, head3, ...), so she stood still in her idle pose
         return this == GALATH_MORNING || this == MANGLELIE_THREESOME
-                ? ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath_con_mang")
+                ? Identifier.fromNamespaceAndPath("sexmod", "galath/galath_con_mang")
                 : null;
     }
 

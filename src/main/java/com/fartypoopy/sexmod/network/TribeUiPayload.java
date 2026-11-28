@@ -4,7 +4,7 @@ import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -13,7 +13,7 @@ import java.util.List;
 /** Original b3 reply: the tribe follow flag and one (x, y, z, wool colour) entry per member; empty = no tribe. */
 public record TribeUiPayload(boolean follow, List<int[]> members) implements CustomPacketPayload {
     public static final Type<TribeUiPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_ui"));
+            Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "tribe_ui"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TribeUiPayload> CODEC = StreamCodec.of(
             (buf, payload) -> {
                 buf.writeBoolean(payload.follow());

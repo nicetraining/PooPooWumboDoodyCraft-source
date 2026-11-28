@@ -7,9 +7,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.fartypoopy.sexmod.item.AlliesLampItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.GeoBone;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import com.fartypoopy.sexmod.client.geo.Bone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
@@ -21,47 +22,46 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     public AlliesLampRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "allie/lamp");
+            public Identifier getModelResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return Identifier.fromNamespaceAndPath("sexmod", "allie/lamp");
             }
 
             @Override
-            public ResourceLocation getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
+            public Identifier getTextureResource(software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+                return Identifier.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
             }
 
             @Override
-            public ResourceLocation getAnimationResource(AlliesLampItem animatable) {
-                return ResourceLocation.fromNamespaceAndPath("sexmod", "allie/lamp");
+            public Identifier getAnimationResource(AlliesLampItem animatable) {
+                return Identifier.fromNamespaceAndPath("sexmod", "allie/lamp");
             }
         });
     }
 
     @Override
-    public void addRenderData(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+    public void addRenderData(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState, float partialTick) {
         renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override
-    public void renderRecursively(software.bernie.geckolib.renderer.base.GeoRenderState renderState, PoseStack poseStack, GeoBone bone, RenderType renderType,
-                                  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  int packedLight, int packedOverlay, int colour) {
-        AlliesLampItem animatable = (AlliesLampItem) renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.ITEM);
-        float partialTick = renderState.getGeckolibData(software.bernie.geckolib.constant.DataTickets.PARTIAL_TICK);
-        ItemStack currentItemStack = renderState.getGeckolibData(ItemStackTicket.STACK);
-        String name = bone.getName();
+    public void submitRenderTasks(software.bernie.geckolib.renderer.base.RenderPassInfo<software.bernie.geckolib.renderer.base.GeoRenderState> info,
+                                  net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, RenderType baseType) {
+        com.fartypoopy.sexmod.client.geo.StyledWalk.submit(info, collector, baseType, (bone, style, poseStack) -> this.style(bone, style));
+    }
+
+    private com.fartypoopy.sexmod.client.geo.StyledWalk.Style style(software.bernie.geckolib.cache.model.GeoBone bone,
+                                                                    com.fartypoopy.sexmod.client.geo.StyledWalk.Style style) {
+        String name = bone.name();
         if (name.equals("leftArm") || name.equals("rightArm")) {
             Minecraft minecraft = Minecraft.getInstance();
             boolean show = minecraft.player != null
                     && minecraft.player.getPersistentData().getBooleanOr(AlliesLampItem.IN_USE_KEY, false)
                     && minecraft.options.getCameraType().isFirstPerson();
             if (!show) {
-                return;
+                return null;
             }
-            renderType = RenderType.entityCutoutNoCull(minecraft.player.getSkin().texture());
-            buffer = bufferSource.getBuffer(renderType);
+            return style.with(RenderTypes.entityCutoutNoCull(minecraft.player.getSkin().body().texturePath()));
         }
-        super.renderRecursively(renderState, poseStack, bone, renderType, bufferSource, buffer, isReRender,
-                packedLight, packedOverlay, colour);
+        return style;
     }
 }
