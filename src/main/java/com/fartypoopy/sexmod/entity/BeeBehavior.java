@@ -111,7 +111,7 @@ final class BeeBehavior {
         }
         if (motion.y > 0.0D) {
             Vec3 from = this.bee.position();
-            Vec3 to = new Vec3(from.x, Math.max(level.getMinBuildHeight(), from.y - 16.0D), from.z);
+            Vec3 to = new Vec3(from.x, Math.max(level.getMinY(), from.y - 16.0D), from.z);
             var hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.bee));
             double height = hit.getType() == HitResult.Type.MISS ? 16.0D : from.y - hit.getBlockPos().getY();
             if (height > 3.0D) {

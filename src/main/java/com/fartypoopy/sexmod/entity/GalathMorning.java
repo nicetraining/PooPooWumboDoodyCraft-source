@@ -91,11 +91,11 @@ public final class GalathMorning {
         }
         Direction facing = state.getValue(BedBlock.FACING);
         if (!hasSpace(level, bed, facing)) {
-            player.sendSystemMessage(Component.translatable("message.sexmod.morning_space",
+            player.displayClientMessage(Component.translatable("message.sexmod.morning_space",
                     Component.translatable("message.sexmod.morning_space.wake").withStyle(ChatFormatting.DARK_RED),
                     Component.translatable("message.sexmod.morning_space.side").withStyle(ChatFormatting.DARK_RED),
                     Component.translatable("message.sexmod.morning_space.halves").withStyle(ChatFormatting.DARK_RED))
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(ChatFormatting.GRAY), false);
             return;
         }
         float yaw = yawFor(facing);
@@ -120,7 +120,7 @@ public final class GalathMorning {
             ManglelieBehavior.removeDaughter(level, old);
             old.discard();
         }
-        CompanionEntity galath = ModEntities.get(CompanionKind.GALATH).create(level);
+        CompanionEntity galath = ModEntities.get(CompanionKind.GALATH).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (galath == null) {
             return;
         }
@@ -141,7 +141,7 @@ public final class GalathMorning {
         // (to the spot where he woke up, captured now, like the original's vec3d)
         net.minecraft.server.MinecraftServer server = player.getServer();
         Vec3 wakePos = player.position();
-        server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 10, () -> player.teleportTo(level, wakePos.x,
-                wakePos.y, wakePos.z, yaw + 185.0F, -10.0F)));
+        server.schedule(new net.minecraft.server.TickTask(server.getTickCount() + 10, () -> player.teleportTo(level, wakePos.x,
+                wakePos.y, wakePos.z, java.util.Set.of(), yaw + 185.0F, -10.0F, true)));
     }
 }

@@ -53,7 +53,7 @@ public final class GoblinLairStructure extends Structure {
         int z = chunk.getMinBlockZ() + 3;
         int surface = generator.getBaseHeight(x + 6, z + 6, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(),
                 context.randomState());
-        int minY = Math.max(MIN_Y, context.heightAccessor().getMinBuildHeight() + 2);
+        int minY = Math.max(MIN_Y, context.heightAccessor().getMinY() + 2);
         int maxY = surface - 16;
         if (maxY <= minY) {
             return Optional.empty();

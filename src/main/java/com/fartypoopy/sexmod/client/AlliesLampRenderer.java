@@ -19,12 +19,12 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     public AlliesLampRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(AlliesLampItem animatable) {
+            public ResourceLocation getModelResource(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoRenderer<AlliesLampItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/allie/lamp.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(AlliesLampItem animatable) {
+            public ResourceLocation getTextureResource(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoRenderer<AlliesLampItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/allie/lamp.png");
             }
 

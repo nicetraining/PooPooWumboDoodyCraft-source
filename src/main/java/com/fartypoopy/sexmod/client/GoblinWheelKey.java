@@ -20,7 +20,6 @@ public final class GoblinWheelKey {
     private GoblinWheelKey() {
     }
 
-    @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(KEY);
     }
@@ -43,6 +42,18 @@ public final class GoblinWheelKey {
                     break;
                 }
             }
+        }
+    }
+
+    /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        private ModBus() {
+        }
+
+        @SubscribeEvent
+        public static void register(RegisterKeyMappingsEvent event) {
+            GoblinWheelKey.register(event);
         }
     }
 }

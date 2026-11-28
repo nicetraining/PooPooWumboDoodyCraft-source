@@ -413,7 +413,7 @@ public final class ManglelieBehavior {
 
     /** Original v(): Galath's daughter is created riding on her head (coin summon and the failsafe). */
     public static CompanionEntity spawnDaughter(ServerLevel level, CompanionEntity galath) {
-        CompanionEntity mang = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.MANGLELIE).create(level);
+        CompanionEntity mang = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.MANGLELIE).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (mang == null) {
             return null;
         }

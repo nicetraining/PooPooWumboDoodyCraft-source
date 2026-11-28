@@ -90,7 +90,7 @@ public final class WardrobeScreen extends Screen {
     private WardrobeScreen(CompanionEntity girl) {
         super(Component.empty());
         this.girlId = girl.getUUID();
-        CompanionEntity copy = ModEntities.get(girl.kind()).create(girl.level());
+        CompanionEntity copy = ModEntities.get(girl.kind()).create(girl.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         this.preview = copy == null ? girl : copy;
         if (copy != null) {
             copy.applyGirlSpecific(girl.girlSpecificValues());
@@ -251,11 +251,11 @@ public final class WardrobeScreen extends Screen {
         int girlX = this.pctX(76.0F);
         int girlY = this.pctY(89.0F);
         int buttonX = girlX - this.pctX(15.0F);
-        graphics.blit(ICONS, buttonX, girlY - 20, 100, inside(mouseX, mouseY, buttonX, girlY - 20, 20, 20) ? 40 : 20, 20, 20);
+        graphics.blit(RenderType::guiTextured, ICONS, buttonX, girlY - 20, 100, inside(mouseX, mouseY, buttonX, girlY - 20, 20, 20) ? 40 : 20, 20, 20, 256, 256);
         if (CustomModelClient.serverHost() == null) {
-            graphics.blit(ICONS, buttonX, girlY - 40, 120, inside(mouseX, mouseY, buttonX, girlY - 40, 20, 20) ? 40 : 20, 20, 20);
-            graphics.blit(ICONS, buttonX, girlY - 60, 20, inside(mouseX, mouseY, buttonX, girlY - 60, 20, 20) ? 170 : 150, 20, 20);
-            graphics.blit(ICONS, buttonX, girlY - 80, 0, inside(mouseX, mouseY, buttonX, girlY - 80, 20, 20) ? 170 : 150, 20, 20);
+            graphics.blit(RenderType::guiTextured, ICONS, buttonX, girlY - 40, 120, inside(mouseX, mouseY, buttonX, girlY - 40, 20, 20) ? 40 : 20, 20, 20, 256, 256);
+            graphics.blit(RenderType::guiTextured, ICONS, buttonX, girlY - 60, 20, inside(mouseX, mouseY, buttonX, girlY - 60, 20, 20) ? 170 : 150, 20, 20, 256, 256);
+            graphics.blit(RenderType::guiTextured, ICONS, buttonX, girlY - 80, 0, inside(mouseX, mouseY, buttonX, girlY - 80, 20, 20) ? 170 : 150, 20, 20, 256, 256);
         }
         this.renderGirl(graphics, girlX, girlY);
         this.renderList(graphics, mouseX, mouseY);
@@ -319,8 +319,8 @@ public final class WardrobeScreen extends Screen {
         if (y > -ROW && y < this.height) {
             // original gq$a(boolean): add a custom-bone slot, or remove the last one when there is more than one
             boolean removable = this.customBoneRows() > 1;
-            graphics.blit(ICONS, 30, y + 5, 40, inside(mouseX, mouseY, 30, y + 5, 20, 20) ? 40 : 20, 20, 20);
-            graphics.blit(ICONS, 70, y + 5, removable ? 60 : 80, removable && inside(mouseX, mouseY, 70, y + 5, 20, 20) ? 40 : 20, 20, 20);
+            graphics.blit(RenderType::guiTextured, ICONS, 30, y + 5, 40, inside(mouseX, mouseY, 30, y + 5, 20, 20) ? 40 : 20, 20, 20, 256, 256);
+            graphics.blit(RenderType::guiTextured, ICONS, 70, y + 5, removable ? 60 : 80, removable && inside(mouseX, mouseY, 70, y + 5, 20, 20) ? 40 : 20, 20, 20, 256, 256);
         }
     }
 
@@ -329,12 +329,12 @@ public final class WardrobeScreen extends Screen {
         if (row.type == WearType.GIRL_SPECIFIC) {
             boolean slider = row.options.size() == 101;
             if (slider) {
-                graphics.blit(ICONS, LEFT, y, 0, 60, 119, 30);
+                graphics.blit(RenderType::guiTextured, ICONS, LEFT, y, 0, 60, 119, 30, 256, 256);
             } else {
-                graphics.blit(ICONS, LEFT, y, 0, 90, 95, 30);
+                graphics.blit(RenderType::guiTextured, ICONS, LEFT, y, 0, 90, 95, 30, 256, 256);
             }
             int[] icon = girlSpecificIcon(this.preview.kind(), row.girlSpecificIndex);
-            graphics.blit(ICONS, LEFT + 10, y + 5, icon[0], icon[1], 20, 20);
+            graphics.blit(RenderType::guiTextured, ICONS, LEFT + 10, y + 5, icon[0], icon[1], 20, 20, 256, 256);
             if (slider) {
                 this.renderSlider(graphics, row, LEFT + 35, y + 5, mouseX, mouseY);
             } else {
@@ -342,8 +342,8 @@ public final class WardrobeScreen extends Screen {
             }
             return;
         }
-        graphics.blit(ICONS, LEFT, y, 0, 60, row.index == 0 ? 119 : 256, 30);
-        graphics.blit(ICONS, LEFT + 10, y + 5, row.type.iconX, 0, 20, 20);
+        graphics.blit(RenderType::guiTextured, ICONS, LEFT, y, 0, 60, row.index == 0 ? 119 : 256, 30, 256, 256);
+        graphics.blit(RenderType::guiTextured, ICONS, LEFT + 10, y + 5, row.type.iconX, 0, 20, 20, 256, 256);
         this.renderArrows(graphics, LEFT + 35, y + 5, mouseX, mouseY);
         int x = LEFT + 35 + 60; // original gq$a.c returns the arrow x + 60
         String name = row.chosen();
@@ -372,18 +372,18 @@ public final class WardrobeScreen extends Screen {
 
     /** Original gq$a.c: the left and right arrows. */
     private void renderArrows(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        graphics.blit(ICONS, x, y, 0, inside(mouseX, mouseY, x, y, 20, 20) ? 40 : 20, 20, 20);
-        graphics.blit(ICONS, x + 20, y, 20, inside(mouseX, mouseY, x + 20, y, 20, 20) ? 40 : 20, 20, 20);
+        graphics.blit(RenderType::guiTextured, ICONS, x, y, 0, inside(mouseX, mouseY, x, y, 20, 20) ? 40 : 20, 20, 20, 256, 256);
+        graphics.blit(RenderType::guiTextured, ICONS, x + 20, y, 20, inside(mouseX, mouseY, x + 20, y, 20, 20) ? 40 : 20, 20, 20, 256, 256);
     }
 
     /** Original gq$a.a(int, int, int, int, int): track (140,20,79,20) and a 4 px handle. */
     private void renderSlider(GuiGraphics graphics, Row row, int x, int y, int mouseX, int mouseY) {
-        graphics.blit(ICONS, x, y, 140, 20, 79, 20);
+        graphics.blit(RenderType::guiTextured, ICONS, x, y, 140, 20, 79, 20, 256, 256);
         int from = x + 4;
         int to = x + 71 - 4;
         int handle = (int) Mth.lerp(row.index / 100.0F, from, to);
         boolean hover = this.sliding == row || inside(mouseX, mouseY, handle, y, 4, 20);
-        graphics.blit(ICONS, handle, y, hover ? 223 : 219, 20, 4, 20);
+        graphics.blit(RenderType::guiTextured, ICONS, handle, y, hover ? 223 : 219, 20, 4, 20, 256, 256);
     }
 
     /** Original ff.g / e3.g: the icon of each per-girl option. */
@@ -407,7 +407,7 @@ public final class WardrobeScreen extends Screen {
         poseStack.scale(scale, -scale, scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - angle));
         Lighting.setupForEntityInInventory();
-        CustomModelRender.drawModel(poseStack, model, graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(texture)),
+        CustomModelRender.drawModel(poseStack, model, Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderType.entityCutoutNoCull(texture)),
                 LightTexture.FULL_BRIGHT);
         graphics.flush();
         Lighting.setupFor3DItems();

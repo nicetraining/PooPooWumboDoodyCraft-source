@@ -13,7 +13,7 @@ import com.fartypoopy.sexmod.item.TribeEggItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,41 +28,41 @@ public final class ModItems {
 
     public static final DeferredItem<AlliesLampItem> ALLIES_LAMP = ITEMS.register(
             "allies_lamp",
-            () -> new AlliesLampItem(new Item.Properties().stacksTo(1))
+            id -> new AlliesLampItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<DragonStaffItem> DRAGON_STAFF = ITEMS.register(
             "dragon_staff",
-            () -> new DragonStaffItem(new Item.Properties().stacksTo(1))
+            id -> new DragonStaffItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<TribeEggItem> TRIBE_EGG = ITEMS.register(
             "tribe_egg",
-            () -> new TribeEggItem(new Item.Properties().stacksTo(1))
+            id -> new TribeEggItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<GalathCoinItem> GALATH_COIN = ITEMS.register(
             "galath_coin",
-            () -> new GalathCoinItem(new Item.Properties().stacksTo(1))
+            id -> new GalathCoinItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<NpcEditorWandItem> NPC_EDITOR_WAND = ITEMS.register(
             "npc_editor_wand",
-            () -> new NpcEditorWandItem(new Item.Properties().stacksTo(1))
+            id -> new NpcEditorWandItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<KoboldEggItem> KOBOLD_EGG_ITEM = ITEMS.register(
             "kobold_egg_item",
-            () -> new KoboldEggItem(new Item.Properties().stacksTo(1))
+            id -> new KoboldEggItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).stacksTo(1))
     );
     public static final DeferredItem<LegacyPurposeItem> WINCHESTER = ITEMS.register(
             "winchester",
-            () -> new LegacyPurposeItem(
-                    new Item.Properties(),
+            id -> new LegacyPurposeItem(
+                    new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)),
                     "winchester",
                     0
             )
     );
     public static final DeferredItem<LunaRodItem> LUNA_ROD = ITEMS.register(
             "luna_rod",
-            () -> new LunaRodItem(new Item.Properties().durability(64))
+            id -> new LunaRodItem(new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id)).durability(64))
     );
-    private static final Map<CompanionKind, DeferredItem<DeferredSpawnEggItem>> SPAWN_EGGS =
+    private static final Map<CompanionKind, DeferredItem<SpawnEggItem>> SPAWN_EGGS =
             new EnumMap<>(CompanionKind.class);
 
     static {
@@ -72,11 +72,9 @@ public final class ModItems {
             }
             SPAWN_EGGS.put(kind, ITEMS.register(
                     kind.spawnEggPath(),
-                    () -> new DeferredSpawnEggItem(
-                            () -> ModEntities.get(kind),
-                            kind.primaryEggColor(),
-                            kind.secondaryEggColor(),
-                            new Item.Properties()
+                    id -> new SpawnEggItem(
+                            ModEntities.get(kind),
+                            new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id))
                     )
             ));
         }
@@ -120,7 +118,7 @@ public final class ModItems {
     private ModItems() {
     }
 
-    public static DeferredItem<DeferredSpawnEggItem> spawnEgg(CompanionKind kind) {
+    public static DeferredItem<SpawnEggItem> spawnEgg(CompanionKind kind) {
         return SPAWN_EGGS.get(kind);
     }
 

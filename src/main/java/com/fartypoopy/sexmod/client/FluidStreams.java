@@ -272,7 +272,7 @@ public final class FluidStreams {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getCamera().getPosition();
         Matrix4f pose = event.getPoseStack().last().pose();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_COLOR);
         RenderSystem.disableCull();
         RenderSystem.enableDepthTest();
         for (Stream stream : STREAMS) {

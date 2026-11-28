@@ -20,14 +20,14 @@ import net.minecraft.world.entity.monster.Slime;
  * Original bp + c_: the slime girl's baby is drawn with a 64x32 model that is the vanilla slime core plus four tail
  * boxes behind the body, inside the vanilla outer gel layer (a4).
  */
-public class FriendlySlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>> {
+public class FriendlySlimeRenderer extends MobRenderer<Slime, net.minecraft.client.renderer.entity.state.SlimeRenderState, SlimeModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath("sexmod", "friendly_slime"), "main");
     private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/slime/slime.png");
 
     public FriendlySlimeRenderer(EntityRendererProvider.Context context) {
-        super(context, new SlimeModel<>(context.bakeLayer(LAYER)), 0.25F);
-        this.addLayer(new SlimeOuterLayer<>(this, context.getModelSet()));
+        super(context, new SlimeModel(context.bakeLayer(LAYER)), 0.25F);
+        this.addLayer(new SlimeOuterLayer(this, context.getModelSet()));
     }
 
     /** Original c_ constructor, box for box. */
@@ -55,23 +55,33 @@ public class FriendlySlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>>
     }
 
     @Override
-    public void render(Slime entity, float entityYaw, float partialTicks, PoseStack poseStack,
-                       MultiBufferSource buffer, int packedLight) {
-        this.shadowRadius = 0.25F * entity.getSize();
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    protected float getShadowRadius(net.minecraft.client.renderer.entity.state.SlimeRenderState state) {
+        return 0.25F * state.size;
     }
 
     @Override
-    protected void scale(Slime entity, PoseStack poseStack, float partialTick) {
+    protected void scale(net.minecraft.client.renderer.entity.state.SlimeRenderState state, PoseStack poseStack) {
         poseStack.scale(0.999F, 0.999F, 0.999F);
-        float size = entity.getSize();
-        float squish = Mth.lerp(partialTick, entity.oSquish, entity.squish) / (size * 0.5F + 1.0F);
+        float size = state.size;
+        float squish = state.squish / (size * 0.5F + 1.0F);
         float inverse = 1.0F / (squish + 1.0F);
         poseStack.scale(inverse * size, 1.0F / inverse * size, inverse * size);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Slime entity) {
+    public ResourceLocation getTextureLocation(net.minecraft.client.renderer.entity.state.SlimeRenderState state) {
         return TEXTURE;
+    }
+
+    @Override
+    public net.minecraft.client.renderer.entity.state.SlimeRenderState createRenderState() {
+        return new net.minecraft.client.renderer.entity.state.SlimeRenderState();
+    }
+
+    @Override
+    public void extractRenderState(Slime entity, net.minecraft.client.renderer.entity.state.SlimeRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.squish = Mth.lerp(partialTick, entity.oSquish, entity.squish);
+        state.size = entity.getSize();
     }
 }

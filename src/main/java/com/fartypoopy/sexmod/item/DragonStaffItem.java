@@ -1,7 +1,7 @@
 package com.fartypoopy.sexmod.item;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -29,10 +29,26 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide) {
             com.fartypoopy.sexmod.client.ClientHooks.openStaffMenu();
         }
-        return InteractionResultHolder.fail(player.getItemInHand(hand));
+        return InteractionResult.FAIL;
+    }
+
+    /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+            private com.fartypoopy.sexmod.client.DragonStaffRenderer renderer;
+
+            @Override
+            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new com.fartypoopy.sexmod.client.DragonStaffRenderer();
+                }
+                return this.renderer;
+            }
+        });
     }
 }

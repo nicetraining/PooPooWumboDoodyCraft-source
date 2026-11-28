@@ -7,12 +7,8 @@
     "I  "
   ],
   "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "I": {
-      "item": "minecraft:stick"
-    }
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:stick"
   },
   "result": {
     "count": 1,

@@ -477,7 +477,7 @@ public final class GoblinBehavior {
         }
         int slot = slots.get(this.k.getRandom().nextInt(slots.size()));
         ItemStack stolen = best.getInventory().getItem(slot).copy();
-        CompanionEntity robber = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level);
+        CompanionEntity robber = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (robber == null || robber.goblin() == null) {
             return;
         }
@@ -489,8 +489,8 @@ public final class GoblinBehavior {
         level.addFreshEntity(robber);
         robber.goblin().setState(RUN);
         best.getInventory().setItem(slot, ItemStack.EMPTY);
-        best.sendSystemMessage(Component.literal("<").append(robber.getDisplayName()).append("> I got your ")
-                .append(stolen.getHoverName()).append(" hehe~"));
+        best.displayClientMessage(Component.literal("<").append(robber.getDisplayName()).append("> I got your ")
+                .append(stolen.getHoverName()).append(" hehe~"), false);
         this.robTicks = 0;
     }
 
@@ -551,7 +551,7 @@ public final class GoblinBehavior {
             this.guards.clear();
             int colour = GoblinModel.bodyColorIndex(this.k.goblinModel());
             for (int i = 0; i < 2; i++) {
-                CompanionEntity guard = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level);
+                CompanionEntity guard = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (guard == null || guard.goblin() == null) {
                     return;
                 }

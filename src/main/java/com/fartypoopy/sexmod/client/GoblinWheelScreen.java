@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.GoblinWheelPayload;
@@ -39,7 +40,7 @@ public final class GoblinWheelScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        float delta = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float delta = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float scale = (float) easeOutBack(this.open);
         float offset = (1.0F - scale) * 100.0F;
@@ -72,8 +73,8 @@ public final class GoblinWheelScreen extends Screen {
         pose.pushPose();
         pose.scale(scale, scale, 1.0F);
         pose.translate(x, y, 0.0F);
-        graphics.blit(TEXTURE, 0, 0, 0, 0, 64, 64, 256, 256);
-        graphics.blit(TEXTURE, 0, 0, iconU, iconV, 64, 64, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, 0, 0, 0, 0, 64, 64, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, 0, 0, iconU, iconV, 64, 64, 256, 256);
         pose.popPose();
     }
 

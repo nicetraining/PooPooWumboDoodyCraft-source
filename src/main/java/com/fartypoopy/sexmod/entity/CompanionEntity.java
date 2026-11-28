@@ -28,7 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.PathfinderMob;
@@ -368,6 +368,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, kind.maxHealth())
                 .add(Attributes.MOVEMENT_SPEED, kind.movementSpeed())
+                .add(Attributes.TEMPT_RANGE, 10.0D) // 1.21.4: TemptGoal reads its range from this attribute (10, as before)
                 .add(Attributes.FOLLOW_RANGE, switch (kind) {
                     case BEE -> 16.0D;
                     case GALATH -> 50.0D;
@@ -386,7 +387,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     public static boolean checkNaturalSpawnRules(
             EntityType<CompanionEntity> type,
             ServerLevelAccessor level,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             BlockPos position,
             RandomSource random
     ) {
@@ -394,7 +395,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             return false;
         }
         if (type.getDescriptionId().endsWith("manglelie")
-                && (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION)) {
+                && (spawnType == EntitySpawnReason.NATURAL || spawnType == EntitySpawnReason.CHUNK_GENERATION)) {
             // original f8.getCanSpawnHere: no Galath or Manglelie spawn point within 700 blocks, then this one is recorded
             var data = GalathBindingData.get(level.getLevel().getServer());
             if (data.spawnNear(position, 700.0D, true, true)) {
@@ -1404,21 +1405,21 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     /** Original f8.attackEntityFrom: while she has a mother, all damage (except the void and /kill) goes to the mother. */
     @Override
-    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (this.kind == CompanionKind.MANGLELIE && this.level() instanceof ServerLevel serverLevel
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
             CompanionEntity mother = ManglelieBehavior.find(serverLevel, this.familyId());
             if (mother != null) {
-                mother.hurt(source, amount);
+                mother.hurtServer(serverLevel, source, amount);
                 return false;
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
-    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+    public boolean isInvulnerableTo(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source) {
         // 1.12's /kill dealt void damage, so the original's "all but the void" rules let /kill through as well
         boolean voidOrKill = source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL);
@@ -1443,7 +1444,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (this.approachScene != null && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
             return true; // original dc: she glides to the player with noClip, through walls, without suffocating
         }
-        return super.isInvulnerableTo(source);
+        return super.isInvulnerableTo(level, source);
     }
 
     /** Original gu: the e2 girls' armour is not vanilla equipment, so vanilla armour never reduces their damage. */
@@ -1693,7 +1694,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 this.setKoboldName(held.getHoverName().getString());
                 held.shrink(1);
             }
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (this.koboldUnderAttack() || this.koboldState() == com.fartypoopy.sexmod.tribe.KoboldBehavior.ST_SLEEP) {
             return InteractionResult.PASS;
@@ -1703,7 +1704,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 if (client && this.tribeId().isPresent() && !com.fartypoopy.sexmod.client.TribeClient.hasTribe()) {
                     com.fartypoopy.sexmod.client.ClientHooks.openNameTribe(this.tribeId().get());
                 }
-                return InteractionResult.sidedSuccess(client);
+                return InteractionResult.SUCCESS;
             }
             if (this.isMaster(player)) {
                 if (!client && player instanceof ServerPlayer serverPlayer) {
@@ -1715,7 +1716,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                                     this.storageTitle()),
                             buffer -> buffer.writeVarInt(this.getId()));
                 }
-                return InteractionResult.sidedSuccess(client);
+                return InteractionResult.SUCCESS;
             }
         }
         if (!client) {
@@ -2037,7 +2038,6 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 new net.minecraft.world.entity.ai.navigation.FlyingPathNavigation(this, this.level());
         flying.setCanOpenDoors(false);
         flying.setCanFloat(true);
-        flying.setCanPassDoors(true);
         this.navigation = flying;
         this.moveControl = new net.minecraft.world.entity.ai.control.FlyingMoveControl(this, 20, false);
         this.goalSelector.addGoal(0, new BeeFollowGoal());
@@ -2144,7 +2144,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             }
         }
         Vec3 pos = player.position().add(Vec3.directionFromRotation(0.0F, player.getYHeadRot()).scale(2.0D));
-        CompanionEntity allie = ModEntities.get(CompanionKind.ALLIE).create(level);
+        CompanionEntity allie = ModEntities.get(CompanionKind.ALLIE).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (allie == null) {
             return false;
         }
@@ -2326,8 +2326,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (!old.isEmpty() && !player.getInventory().add(old)) {
             player.drop(old, false);
         }
-        player.sendSystemMessage(Component.translatable("message.sexmod.galath_coin_lore")
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        player.displayClientMessage(Component.translatable("message.sexmod.galath_coin_lore")
+                .withStyle(net.minecraft.ChatFormatting.GRAY), false);
     }
 
     private boolean tryWildCorrupt(Player player) {
@@ -2364,7 +2364,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                     // original h8 RAPE: a look packet turns the player to her yaw + 180 (as a byte angle), pitch byte -14
                     float yaw = Mth.floor((this.getYRot() + 180.0F) * 256.0F / 360.0F) * 360.0F / 256.0F;
                     player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(),
-                            Mth.wrapDegrees(yaw), -14.0F * 360.0F / 256.0F);
+                            Mth.wrapDegrees(yaw), -14.0F * 360.0F / 256.0F, true);
                 }
             }
             return started;
@@ -2578,7 +2578,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             } else if (scene == CompanionScene.GOBLIN_NELSON) {
                 at = at.add(0.0D, 0.0D, -1.0D);
             }
-            formPartner.teleportTo(formLevel, at.x, at.y, at.z, java.util.Set.of(), 180.0F, formPartner.getXRot());
+            formPartner.teleportTo(formLevel, at.x, at.y, at.z, java.util.Set.of(), 180.0F, formPartner.getXRot(), true);
             this.partnerMoved = at;
             keepPartner = true;
         }
@@ -2679,7 +2679,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         Vec3 from = this.position().add(0.0D, Math.min(1.0D, this.getBbHeight() * 0.5D), 0.0D);
         Vec3 to = new Vec3(
                 from.x,
-                Math.max(serverLevel.getMinBuildHeight(), from.y - 16.0D),
+                Math.max(serverLevel.getMinY(), from.y - 16.0D),
                 from.z
         );
         BlockHitResult hit = serverLevel.clip(new ClipContext(
@@ -2797,7 +2797,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         Vec3 at = this.partnerMoveBase.add(-Math.sin(side) * x - Math.sin(ahead) * z, y, Math.cos(side) * x + Math.cos(ahead) * z);
         this.partnerMoved = at;
         this.partnerView = null;
-        partner.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), Mth.wrapDegrees(r + yaw), pitch);
+        partner.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), Mth.wrapDegrees(r + yaw), pitch, true);
         partner.setDeltaMovement(Vec3.ZERO);
     }
 
@@ -2967,7 +2967,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (partner instanceof ServerPlayer serverPlayer && serverPlayer.level() instanceof ServerLevel level) {
             serverPlayer.teleportTo(level, target.x, target.y, target.z, java.util.Set.of(),
                     view.keepsRotation() ? serverPlayer.getYRot() : Mth.wrapDegrees(this.sceneAnchorYaw + view.yawAdd()),
-                    view.keepsRotation() || Float.isNaN(view.pitch()) ? serverPlayer.getXRot() : view.pitch());
+                    view.keepsRotation() || Float.isNaN(view.pitch()) ? serverPlayer.getXRot() : view.pitch(), true);
         }
     }
 
@@ -3186,8 +3186,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public boolean isAlliedTo(Entity other) {
-        if (super.isAlliedTo(other)) {
+    public boolean considersEntityAsAlly(Entity other) {
+        if (super.considersEntityAsAlly(other)) {
             return true;
         }
 
@@ -3965,7 +3965,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 Component line = Component.literal("<" + this.originalName() + "> Heh.. there is no bed nearby.. but I already ate the fish so nya~ hehe");
                 for (ServerPlayer player : serverLevel.players()) {
                     if (player.distanceToSqr(this) <= 50.0D * 50.0D) {
-                        player.sendSystemMessage(line);
+                        player.displayClientMessage(line, false);
                     }
                 }
             }
@@ -4093,7 +4093,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         Component message = Component.literal("<").append(this.getDisplayName()).append("> ").append(line);
         for (ServerPlayer player : serverLevel.players()) {
             if (player.distanceToSqr(this) <= 40.0D * 40.0D) {
-                player.sendSystemMessage(message);
+                player.displayClientMessage(message, false);
             }
         }
     }
@@ -4290,7 +4290,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             double gap = this.kind == CompanionKind.JENNY ? 1.0D : 0.65D;
             Vec3 front = this.approachTarget.add(-Math.sin(herYaw) * gap, 0.0D, Math.cos(herYaw) * gap);
             player.teleportTo(player.serverLevel(), front.x, front.y, front.z, java.util.Set.of(),
-                    Mth.wrapDegrees(this.approachYaw + 180.0F), player.getXRot());
+                    Mth.wrapDegrees(this.approachYaw + 180.0F), player.getXRot(), true);
             player.setDeltaMovement(Vec3.ZERO);
             this.approachDone = true;
             try {
@@ -4373,7 +4373,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
         while ((!level.getBlockState(BlockPos.containing(at)).isAir()
                 || (!(entity instanceof Player) && level.getBlockState(BlockPos.containing(at).above()).isSuffocating(level,
-                BlockPos.containing(at).above()))) && at.y < level.getMaxBuildHeight()) {
+                BlockPos.containing(at).above()))) && at.y < level.getMaxY() + 1) {
             // girls also need their head clear (the original checked the feet only, and she suffocated in walls)
             at = at.add(0.0D, 1.0D, 0.0D);
         }
@@ -4701,7 +4701,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             for (int slot = 0; slot < 6; slot++) {
                 ItemStack stack = this.equipment.removeItemNoUpdate(slot);
                 if (!stack.isEmpty()) {
-                    this.spawnAtLocation(new ItemStack(stack.getItem(), 1));
+                    this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(stack.getItem(), 1));
                 }
             }
             this.syncEquipmentSlots();
@@ -4710,7 +4710,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             // Original e0 death: 0..3 brown wool on top of the loot table.
             int wool = this.random.nextInt(4);
             if (wool > 0) {
-                this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.BROWN_WOOL, wool));
+                this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(net.minecraft.world.item.Items.BROWN_WOOL, wool));
             }
         }
     }
@@ -4754,7 +4754,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (!this.level().isClientSide && hand == InteractionHand.MAIN_HAND) {
                 this.tryWildCorrupt(player);
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (this.kind == CompanionKind.GALATH && this.hasMaster()) {
             // original f_.a(player, hand): only her master, and not while she hugs / runs to Manglelie, (de)summons or masturbates
@@ -4792,9 +4792,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                         heldItem.shrink(1);
                     }
                 }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
                 if (this.beeBehavior != null) {
             if (this.isBeeTamed() && !this.hasBeeChest() && heldItem.is(Items.CHEST)) {
@@ -4802,13 +4802,13 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                     this.entityData.set(DATA_BEE_CHEST, true);
                     heldItem.shrink(1); // original: no creative check
                 }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
             if (this.isBeeTamed()) {
                 if (this.level().isClientSide) {
                     com.fartypoopy.sexmod.client.ClientHooks.openBeeScreen(this);
                 }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS; // untamed: nothing (no gifts in the original)
         }
@@ -4823,7 +4823,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (!this.level().isClientSide && !this.isInScene()) {
                 this.goblinBehavior.interact(player);
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (this.koboldBehavior != null) {
             InteractionResult result = this.koboldInteract(player, heldItem);
@@ -4845,14 +4845,14 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                     com.fartypoopy.sexmod.client.ClientHooks.koboldMasterSound(this);
                 }
             } else if (this.kind.busyDialogue() != null) {
-                player.sendSystemMessage(Component.literal("<")
+                player.displayClientMessage(Component.literal("<")
                         .append(this.getDisplayName())
                         .append("> ")
-                        .append(Component.translatable(this.kind.busyDialogue())));
+                        .append(Component.translatable(this.kind.busyDialogue())), false);
             }
         }
 
-        return InteractionResult.sidedSuccess(this.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -6042,7 +6042,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 self.setAction(CompanionAction.ATTACK);
                 self.attackAnimTicks = 10;
                 self.swing(InteractionHand.MAIN_HAND);
-                self.doHurtTarget(target);
+                self.doHurtTarget((net.minecraft.server.level.ServerLevel) self.level(), target);
                 self.sweep(target);
                 self.swingCooldown = self.weaponSwingDelay();
             }

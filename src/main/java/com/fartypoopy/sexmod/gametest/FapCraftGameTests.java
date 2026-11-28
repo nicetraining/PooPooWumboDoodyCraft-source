@@ -158,8 +158,8 @@ public final class FapCraftGameTests {
     @GameTest(template = "empty")
     public static void structuresAreRegistered(GameTestHelper helper) {
         var access = helper.getLevel().registryAccess();
-        var structures = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-        var sets = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+        var structures = access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var sets = access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
         for (String name : new String[]{"jenny", "ellie", "bia", "luna", "goblin_lair"}) {
             var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sexmod", name);
             if (!structures.containsKey(id) || !sets.containsKey(id)) {
@@ -251,8 +251,8 @@ public final class FapCraftGameTests {
         Vec3 spawnAt = helper.absoluteVec(new Vec3(0.5, 1.0, 0.5));
         List<Entity> spawned = new ArrayList<>();
         for (CompanionKind kind : CompanionKind.values()) {
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id(kind.registryPath()));
-            Entity entity = type.create(helper.getLevel());
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id(kind.registryPath()));
+            Entity entity = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             if (!(entity instanceof CompanionEntity)) {
                 helper.fail(kind + " did not create a CompanionEntity, got " + entity);
                 return;
@@ -273,8 +273,8 @@ public final class FapCraftGameTests {
     }
 
     private static CompanionEntity spawnKind(GameTestHelper helper, CompanionKind kind) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id(kind.registryPath()));
-        Entity entity = type.create(helper.getLevel());
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id(kind.registryPath()));
+        Entity entity = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         entity.moveTo(helper.absoluteVec(new Vec3(0.5, 1.0, 0.5)));
         helper.getLevel().addFreshEntity(entity);
         return (CompanionEntity) entity;
@@ -566,7 +566,7 @@ public final class FapCraftGameTests {
         jenny.setHealth(jenny.getMaxHealth());
         float before = jenny.getHealth();
         jenny.invulnerableTime = 0;
-        boolean hit = jenny.hurt(jenny.damageSources().cactus(), 5.0F); // generic bypasses armour, as in 1.12
+        boolean hit = jenny.hurtServer((net.minecraft.server.level.ServerLevel) jenny.level(), jenny.damageSources().cactus(), 5.0F); // generic bypasses armour, as in 1.12
         // gu: armour 8, toughness 3 -> 5 * (1 - max(8 / 5, 8 - 20 / 11) / 25)
         float expected = 5.0F * (1.0F - Math.max(8.0F / 5.0F, 8.0F - 20.0F / 11.0F) / 25.0F);
         if (Math.abs(before - jenny.getHealth() - expected) > 0.01F) {
@@ -625,6 +625,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void goHomeThrowsAPearlAndTeleports(GameTestHelper helper) {
+        floor(helper, 8); // home (y 1) needs ground under it: 1.21.4 places a test's origin above the world's surface
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         net.minecraft.core.BlockPos home = helper.absolutePos(new net.minecraft.core.BlockPos(5, 1, 5));
         jenny.setHome(home);
@@ -827,7 +828,7 @@ public final class FapCraftGameTests {
             helper.fail("the slime's horny level and birth timer are saved");
         }
         com.fartypoopy.sexmod.entity.FriendlySlimeEntity baby =
-                com.fartypoopy.sexmod.registry.ModEntities.FRIENDLY_SLIME.get().create(helper.getLevel());
+                com.fartypoopy.sexmod.registry.ModEntities.FRIENDLY_SLIME.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (baby == null) {
             helper.fail("the friendly slime entity can be created");
             return;
@@ -1077,7 +1078,7 @@ public final class FapCraftGameTests {
         galath.moveTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
         galath.setMaster(player.getUUID());
         var daughter = com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, galath);
-        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         zombie.moveTo(helper.absoluteVec(new Vec3(12.5, 262.0, 4.5)));
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
@@ -1226,7 +1227,7 @@ public final class FapCraftGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200, batch = "b_mang2")
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "b_mang2")
     public static void wildManglelieStopsBesideAGalathInsteadOfRunningOnTheSpot(GameTestHelper helper) {
         forceArena(helper);
         skyFloor(helper, 20, 246); // a height of its own: another test's player within her 20 blocks would make her take off
@@ -1234,7 +1235,13 @@ public final class FapCraftGameTests {
         galath.moveTo(helper.absoluteVec(new Vec3(3.5, 247.0, 3.5)));
         CompanionEntity mang = spawnKind(helper, CompanionKind.MANGLELIE);
         mang.moveTo(helper.absoluteVec(new Vec3(14.5, 247.0, 3.5)));
-        helper.runAfterDelay(160, () -> {
+        boolean[] checked = {false};
+        // counted from her own ticks: a freshly forced chunk can take a while before its entities tick (1.21.4)
+        helper.onEachTick(() -> {
+            if (checked[0] || galath.tickCount < 160 || mang.tickCount < 160) {
+                return;
+            }
+            checked[0] = true;
             if (mang.distanceTo(galath) > 3.2F) {
                 helper.fail("the wild Manglelie ran up to the grounded Galath (distance " + mang.distanceTo(galath) + ", action " + mang.action() + "; Galath on the ground " + galath.onGround() + ", her target " + galath.boss().target() + ")");
                 return;
@@ -1323,7 +1330,7 @@ public final class FapCraftGameTests {
         var player = serverPlayer(helper);
         player.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 11.5)), 180.0F, 0.0F);
         player.setGameMode(GameType.CREATIVE);
-        var ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level);
+        var ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         ball.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 8.5)).add(0.0D, player.getEyeHeight(), 0.0D));
         level.addFreshEntity(ball);
         helper.runAfterDelay(2, () -> {
@@ -1532,7 +1539,7 @@ public final class FapCraftGameTests {
         jenny.setModelCode("hat#");
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         jenny.saveWithoutId(tag);
-        CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.JENNY).create(level);
+        CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.JENNY).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         loaded.load(tag);
         if (!"hat#".equals(loaded.modelCode())) {
             helper.fail("a girl's model code is saved with her");
@@ -1780,7 +1787,7 @@ public final class FapCraftGameTests {
             helper.fail("picking the Kobold makes a Kobold form owned by the player");
             return;
         }
-        if (form.isPickable() || !form.isInvulnerableTo(level(helper).damageSources().generic()) || form.getBbWidth() > 0.02F
+        if (form.isPickable() || !form.isInvulnerableTo(level(helper), level(helper).damageSources().generic()) || form.getBbWidth() > 0.02F
                 || !"hat#".equals(form.modelCode()) || form.girlSpecificValues().get(0) != 40) {
             helper.fail("the form is untouchable, tiny and wears the stored look");
             return;
@@ -1822,7 +1829,7 @@ public final class FapCraftGameTests {
         data.setGalathName(owner, "Lilith");
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         galath.saveWithoutId(tag);
-        CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GALATH).create(level);
+        CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GALATH).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         loaded.load(tag);
         galath.discard();
         data.clear(owner);
@@ -1939,7 +1946,7 @@ public final class FapCraftGameTests {
             galath.yBodyRot = face;
             galath.yHeadRot = face;
             // a hostile mob in front of Galath within 15 blocks is shot
-            var zombie = EntityType.ZOMBIE.create(level);
+            var zombie = EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             double yaw = Math.toRadians(galath.getYRot());
             zombie.moveTo(galath.getX() - Math.sin(yaw) * 8.0D, galath.getY(), galath.getZ() + Math.cos(yaw) * 8.0D);
             zombie.setNoAi(true);
@@ -1990,7 +1997,7 @@ public final class FapCraftGameTests {
             }
             CompoundTag saved = new CompoundTag();
             kobold.saveWithoutId(saved);
-            CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.KOBOLD).create(level);
+            CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.KOBOLD).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             loaded.load(saved);
             loaded.moveTo(kobold.position());
             kobold.discard();
@@ -2248,7 +2255,7 @@ public final class FapCraftGameTests {
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
-        net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level);
+        net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
         cow.moveTo(helper.absoluteVec(new Vec3(4.5, 1.0, 2.5)));
         level.addFreshEntity(cow);
@@ -2277,7 +2284,7 @@ public final class FapCraftGameTests {
         var tribe = data.getOrCreate(UUID.randomUUID(), com.fartypoopy.sexmod.tribe.KoboldColor.SILVER);
         UUID owner = UUID.randomUUID();
         tribe.master = owner;
-        var egg = com.fartypoopy.sexmod.registry.ModEntities.KOBOLD_EGG.get().create(level);
+        var egg = com.fartypoopy.sexmod.registry.ModEntities.KOBOLD_EGG.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         egg.setTribeId(tribe.id);
         egg.setEggColor("SILVER");
         egg.setPos(helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
@@ -2304,7 +2311,7 @@ public final class FapCraftGameTests {
         floor(helper, 14);
         var player = serverPlayer(helper);
         player.moveTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
-        var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level);
+        var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         goblin.moveTo(helper.absoluteVec(new Vec3(8.5, 1.0, 8.5)));
         goblin.goblin().queenId = UUID.randomUUID();
         goblin.setGoblinItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3));
@@ -2357,7 +2364,7 @@ public final class FapCraftGameTests {
         floor(helper, 14);
         var player = serverPlayer(helper);
         player.moveTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
-        var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level);
+        var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         goblin.moveTo(helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)));
         level.addFreshEntity(goblin);
         helper.runAfterDelay(5, () -> goblin.goblin().interact(player));
@@ -2366,7 +2373,7 @@ public final class FapCraftGameTests {
                 helper.fail("picked up goblin sits on the shoulder and is tamed, state " + goblin.goblinState());
                 return;
             }
-            var other = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level);
+            var other = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             other.moveTo(player.getX() + 1.0D, player.getY(), player.getZ());
             level.addFreshEntity(other);
             other.goblin().interact(player);

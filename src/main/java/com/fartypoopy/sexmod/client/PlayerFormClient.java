@@ -106,7 +106,7 @@ public final class PlayerFormClient {
         if (form == null || form.isInScene()) {
             return -1.0F;
         }
-        EntityRenderer<? super CompanionEntity> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(form);
+        EntityRenderer<? super CompanionEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(form);
         if (!(renderer instanceof GeoRenderer<?> geo)) {
             return -1.0F;
         }
@@ -142,14 +142,14 @@ public final class PlayerFormClient {
         if (leaveCooldown > 0) {
             leaveCooldown--;
         }
-        if (busy && event.getInput().jumping && leaveCooldown == 0) {
+        if (busy && event.getInput().keyPresses.jump() && leaveCooldown == 0) {
             leaveCooldown = 20;
             PacketDistributor.sendToServer(new PlayerFormNetwork.Leave()); // original ei.i(): ResetGirl
         }
         CompanionEntity own = localForm();
         if (wasStripping || busy || own != null && com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(own)) {
             var input = event.getInput();
-            input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
+            input.keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
             input.forwardImpulse = 0.0F;
             input.leftImpulse = 0.0F;
         }
@@ -166,7 +166,10 @@ public final class PlayerFormClient {
     /** Original e_.a(RenderPlayerEvent.Pre): the player is drawn as the form, with the player's pose. */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        Player player = event.getEntity();
+        Player player = EntityDraw.player(event.getRenderState());
+        if (player == null) {
+            return;
+        }
         CompanionEntity form = formOf(player.getUUID());
         if (form == null || drawingPickerPlayer) {
             return;
@@ -186,7 +189,7 @@ public final class PlayerFormClient {
             form.yBodyRot = form.yHeadRot;
             form.yBodyRotO = form.yHeadRotO;
         }
-        EntityRenderer<? super CompanionEntity> renderer = minecraft.getEntityRenderDispatcher().getRenderer(form);
+        EntityRenderer<? super CompanionEntity, ?> renderer = minecraft.getEntityRenderDispatcher().getRenderer(form);
         PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
         if (player.isPassenger() && form.kind() != CompanionKind.GOBLIN && !form.isInScene() && form.formWait() == 0) {
@@ -195,7 +198,7 @@ public final class PlayerFormClient {
         }
         drawingForm = true;
         try {
-            renderer.render(form, player.getYRot(), event.getPartialTick(), poseStack, event.getMultiBufferSource(), event.getPackedLight());
+            EntityDraw.draw(renderer, form, event.getPartialTick(), poseStack, event.getMultiBufferSource(), event.getPackedLight());
         } finally {
             drawingForm = false;
             poseStack.popPose();
@@ -575,7 +578,7 @@ public final class PlayerFormClient {
         drawingForm = true;
         drawingOwnFirstPerson = true;
         try {
-            minecraft.getEntityRenderDispatcher().getRenderer(form).render(form, form.getYRot(), partial, poseStack, buffers,
+            EntityDraw.draw(minecraft.getEntityRenderDispatcher().getRenderer(form), form, partial, poseStack, buffers,
                     minecraft.getEntityRenderDispatcher().getPackedLightCoords(form, partial));
         } finally {
             drawingForm = false;

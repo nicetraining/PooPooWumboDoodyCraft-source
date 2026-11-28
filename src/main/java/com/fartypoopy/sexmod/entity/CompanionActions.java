@@ -122,7 +122,7 @@ public final class CompanionActions {
                     continue;
                 }
                 JsonObject cost = entry.getValue().getAsJsonObject();
-                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(cost.get("item").getAsString()));
+                Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(cost.get("item").getAsString()));
                 costs.put(scene, new ItemStack(item, Math.max(1, cost.get("count").getAsInt())));
             }
         } catch (Exception exception) {

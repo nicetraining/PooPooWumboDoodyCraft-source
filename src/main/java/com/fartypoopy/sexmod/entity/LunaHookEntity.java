@@ -50,7 +50,6 @@ public final class LunaHookEntity extends Projectile {
 
     public LunaHookEntity(EntityType<? extends LunaHookEntity> type, Level level) {
         super(type, level);
-        this.noCulling = true;
     }
 
     public void setRod(ItemStack rod) {

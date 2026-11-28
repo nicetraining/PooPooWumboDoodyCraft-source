@@ -48,7 +48,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
     @Override
     public void render(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, RenderType renderType,
                        MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
-                       int packedOverlay) {
+                       int packedOverlay, int renderColor) {
         if (entity.kind() != CompanionKind.GALATH) {
             return;
         }
@@ -145,7 +145,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         }
         float time = net.minecraft.client.Minecraft.getInstance().player == null ? 0.0F
                 : net.minecraft.client.Minecraft.getInstance().player.tickCount
-                + net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         final float halfX = 0.03F;
         final float halfY = 0.005F;
         final int segments = 12;

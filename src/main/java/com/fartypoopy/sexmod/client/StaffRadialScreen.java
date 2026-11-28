@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.network.TribeCommandPayload;
 import com.fartypoopy.sexmod.tribe.TribeCommands;
@@ -62,7 +63,7 @@ public final class StaffRadialScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        float delta = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float delta = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         this.open = Math.min(1.0F, this.open + delta / 5.0F);
         float offset = (float) (100.0D * (1.0D - easeOutBack(this.open)));
         int cx = this.width / 2;
@@ -98,10 +99,10 @@ public final class StaffRadialScreen extends Screen {
         pose.pushPose();
         pose.translate(cx, cy, 0.0F);
         pose.scale(1.0F + growth * 0.5F, 1.0F + growth * 0.5F, 1.0F);
-        graphics.blit(TEXTURE, (int) x, (int) y, 0, 0, 64, 64, 256, 256);
-        graphics.blit(TEXTURE, (int) x, (int) y, iconU, iconV, 64, 64, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, 0, 0, 64, 64, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, iconU, iconV, 64, 64, 256, 256);
         if (overlayU >= 0) {
-            graphics.blit(TEXTURE, (int) x, (int) y, overlayU, overlayV, 64, 64, 256, 256);
+            graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, overlayU, overlayV, 64, 64, 256, 256);
         }
         pose.popPose();
     }

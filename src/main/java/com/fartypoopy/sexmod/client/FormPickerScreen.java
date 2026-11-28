@@ -38,7 +38,7 @@ public final class FormPickerScreen extends Screen {
             if (!PlayerForms.hasForm(kind) || minecraft.level == null) {
                 continue;
             }
-            CompanionEntity preview = ModEntities.get(kind).create(minecraft.level);
+            CompanionEntity preview = ModEntities.get(kind).create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             if (preview == null) {
                 continue;
             }

@@ -26,12 +26,12 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
     public GalathCoinRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(GalathCoinItem animatable) {
+            public ResourceLocation getModelResource(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoRenderer<GalathCoinItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/galath/galath_coin.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(GalathCoinItem animatable) {
+            public ResourceLocation getTextureResource(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoRenderer<GalathCoinItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/items/galath_coin/galath_coin.png");
             }
 

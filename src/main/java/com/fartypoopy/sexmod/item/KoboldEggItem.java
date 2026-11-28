@@ -41,7 +41,7 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
         if (!(event.getLevel() instanceof ServerLevel serverLevel) || !(event.getItemStack().getItem() instanceof KoboldEggItem)) {
             return;
         }
-        KoboldEggEntity egg = ModEntities.KOBOLD_EGG.get().create(serverLevel);
+        KoboldEggEntity egg = ModEntities.KOBOLD_EGG.get().create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (egg == null) {
             return;
         }
@@ -60,5 +60,21 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
         egg.setPos(at.x, at.y, at.z);
         serverLevel.addFreshEntity(egg);
         stack.shrink(1);
+    }
+
+    /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+            private com.fartypoopy.sexmod.client.KoboldEggItemRenderer renderer;
+
+            @Override
+            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new com.fartypoopy.sexmod.client.KoboldEggItemRenderer();
+                }
+                return this.renderer;
+            }
+        });
     }
 }

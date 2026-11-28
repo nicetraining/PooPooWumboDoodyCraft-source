@@ -155,10 +155,10 @@ public final class GalathBoss {
         if (this.self.level() instanceof ServerLevel level) {
             for (ServerPlayer player : level.players()) {
                 if (player.distanceToSqr(this.self) <= 40.0D * 40.0D) {
-                    player.sendSystemMessage(Component.translatable("message.sexmod.galath_paralyzed")
-                            .withStyle(net.minecraft.ChatFormatting.YELLOW));
-                    player.sendSystemMessage(Component.translatable("message.sexmod.galath_paralyzed_hint")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY));
+                    player.displayClientMessage(Component.translatable("message.sexmod.galath_paralyzed")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW), false);
+                    player.displayClientMessage(Component.translatable("message.sexmod.galath_paralyzed_hint")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY), false);
                 }
             }
             smokeRing(level, this.self.position());
@@ -596,7 +596,7 @@ public final class GalathBoss {
                         continue;
                     }
                     int y = cell.getY();
-                    while (--y >= level.getMinBuildHeight() && level.getBlockState(new BlockPos(cell.getX(), y, cell.getZ())).isAir()) {
+                    while (--y >= level.getMinY() && level.getBlockState(new BlockPos(cell.getX(), y, cell.getZ())).isAir()) {
                         // scan down to the ground below the cell
                     }
                     if (level.getBlockState(new BlockPos(cell.getX(), y, cell.getZ())).getBlock() instanceof LiquidBlock) {
@@ -740,7 +740,7 @@ public final class GalathBoss {
         var random = this.self.getRandom();
         Vec3 dir = to.subtract(from).normalize();
         dir = new Vec3(dir.x + random.nextDouble() * 0.3D, dir.y + random.nextDouble() * 0.3D, dir.z + random.nextDouble() * 0.3D).normalize();
-        EnergyBallEntity ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level);
+        EnergyBallEntity ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (ball == null) {
             return;
         }
@@ -1083,7 +1083,7 @@ public final class GalathBoss {
 
     private static DamageSource source(Entity context, String path, Entity attacker) {
         ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("sexmod", path));
-        return new DamageSource(context.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key), attacker);
+        return new DamageSource(context.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(key), attacker);
     }
 
     /** Original bv(pos, true) -> c4.a: a ring of 200 smoke particles (1.8 degree steps), radius 0.5, no sound. */

@@ -773,16 +773,16 @@ public final class KoboldBehavior {
         }
         if (TribeManager.loadedMembers(level.getServer(), tribe).stream().noneMatch(m -> m != this.k && m.isAlive())
                 && this.k.isOwnedKobold() && tribe.members.isEmpty()) {
-            owner.sendSystemMessage(Component.literal("ur ").append(Component.literal("tribe ").withStyle(ChatFormatting.RED))
+            owner.displayClientMessage(Component.literal("ur ").append(Component.literal("tribe ").withStyle(ChatFormatting.RED))
                     .append(Component.literal("has been ").withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("eradicated ").withStyle(ChatFormatting.RED))
-                    .append(Component.literal("uwu").withStyle(ChatFormatting.WHITE)));
+                    .append(Component.literal("uwu").withStyle(ChatFormatting.WHITE)), false);
             TribeManager.markers(level, tribe, TribeManager.allMarked(tribe), false);
         }
         if (this.k.isOwnedKobold()) {
-            owner.sendSystemMessage(Component.literal(this.k.koboldName()).withStyle(ChatFormatting.RED)
+            owner.displayClientMessage(Component.literal(this.k.koboldName()).withStyle(ChatFormatting.RED)
                     .append(Component.literal(" has perished ").withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal("uwu").withStyle(ChatFormatting.RED)));
+                    .append(Component.literal("uwu").withStyle(ChatFormatting.RED)), false);
         }
     }
 

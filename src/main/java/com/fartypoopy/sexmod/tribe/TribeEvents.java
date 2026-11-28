@@ -132,7 +132,7 @@ public final class TribeEvents {
             return;
         }
         monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, CompanionEntity.class, spider ? 10 : 0, true, false,
-                target -> target instanceof CompanionEntity kobold && kobold.kind() == CompanionKind.KOBOLD && kobold.isOwnedKobold()
+                (target, targetLevel) -> target instanceof CompanionEntity kobold && kobold.kind() == CompanionKind.KOBOLD && kobold.isOwnedKobold()
                         && (!spider || monster.getLightLevelDependentMagicValue() < 0.5F)));
     }
 

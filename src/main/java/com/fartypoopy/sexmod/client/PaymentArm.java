@@ -74,20 +74,20 @@ public final class PaymentArm {
 
     @SubscribeEvent
     public static void hideRealArm(RenderPlayerEvent.Pre event) {
-        boolean raised = amount(event.getEntity().getUUID(), event.getPartialTick()) > 0.0F;
-        PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
+        var player = EntityDraw.player(event.getRenderState());
+        boolean raised = player != null && amount(player.getUUID(), event.getPartialTick()) > 0.0F;
+        PlayerModel model = event.getRenderer().getModel();
         model.rightArm.skipDraw = raised;
         model.rightSleeve.skipDraw = raised;
     }
 
     @SubscribeEvent
     public static void restore(RenderPlayerEvent.Post event) {
-        PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
+        PlayerModel model = event.getRenderer().getModel();
         model.rightArm.skipDraw = false;
         model.rightSleeve.skipDraw = false;
     }
 
-    @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
@@ -96,20 +96,23 @@ public final class PaymentArm {
         }
     }
 
-    private static final class Layer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-        Layer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+    private static final class Layer extends RenderLayer<net.minecraft.client.renderer.entity.state.PlayerRenderState, PlayerModel> {
+        Layer(RenderLayerParent<net.minecraft.client.renderer.entity.state.PlayerRenderState, PlayerModel> parent) {
             super(parent);
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, AbstractClientPlayer player,
-                           float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
-                           float netHeadYaw, float headPitch) {
-            float amount = amount(player.getUUID(), partialTick);
-            if (amount <= 0.0F || player.isInvisible()) {
+        public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
+                           net.minecraft.client.renderer.entity.state.PlayerRenderState state, float yRot, float xRot) {
+            var player = EntityDraw.player(state);
+            if (player == null || state.isInvisible) {
                 return;
             }
-            PlayerModel<AbstractClientPlayer> model = this.getParentModel();
+            float amount = amount(player.getUUID(), state.partialTick);
+            if (amount <= 0.0F) {
+                return;
+            }
+            PlayerModel model = this.getParentModel();
             var arm = model.rightArm;
             float x = arm.xRot;
             float y = arm.yRot;
@@ -119,7 +122,7 @@ public final class PaymentArm {
             arm.yRot = Mth.lerp(amount, y, -0.12F);
             arm.zRot = Mth.lerp(amount, z, 0.0F);
             model.rightSleeve.copyFrom(arm);
-            var consumer = buffer.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
+            var consumer = buffer.getBuffer(RenderType.entityTranslucent(state.skin.texture()));
             arm.skipDraw = false;
             model.rightSleeve.skipDraw = false;
             arm.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
@@ -129,6 +132,18 @@ public final class PaymentArm {
             arm.xRot = x;
             arm.yRot = y;
             arm.zRot = z;
+        }
+    }
+
+    /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        private ModBus() {
+        }
+
+        @SubscribeEvent
+        public static void addLayers(EntityRenderersEvent.AddLayers event) {
+            PaymentArm.addLayers(event);
         }
     }
 }

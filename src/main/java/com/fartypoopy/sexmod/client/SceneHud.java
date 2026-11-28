@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.google.gson.JsonObject;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
@@ -103,31 +104,31 @@ public final class SceneHud {
                 full = true;
             }
             int n = full ? 54 : 0;
-            graphics.blit(BUTTONS, 240, 160, 0, 108 + n, 256, 52);
+            graphics.blit(RenderType::guiTextured, BUTTONS, 240, 160, 0, 108 + n, 256, 52, 256, 256);
         }
         if (showShiftHint && !full) {
             int n = shiftHeld ? 54 : 0;
-            graphics.blit(BUTTONS, (int) Mth.lerp(appear, -200.0F, 98.0F), 405, 0, n, 158, 54);
+            graphics.blit(RenderType::guiTextured, BUTTONS, (int) Mth.lerp(appear, -200.0F, 98.0F), 405, 0, n, 158, 54, 256, 256);
         }
         graphics.pose().scale(2.857143F, 2.857143F, 2.857143F);
         graphics.pose().scale(0.75F, 0.75F, 0.75F);
-        graphics.blit(METER, 10, (int) Mth.lerp(appear, -200.0F, 10.0F), 0, 0, 146, 175);
+        graphics.blit(RenderType::guiTextured, METER, 10, (int) Mth.lerp(appear, -200.0F, 10.0F), 0, 0, 146, 175, 256, 256);
 
         displayed = displayed + (meter - displayed) * Math.min(1.0D, frame);
         int height = (int) Mth.lerp(displayed, 0.0D, 160.0D);
         int v = (int) Mth.lerp(displayed, 167.0D, 8.0D);
         double fillY = Mth.lerp(displayed, 178.0D, 18.0D);
         if (!full) {
-            graphics.blit(METER, 67, (int) Mth.lerp(appear, -45.0D, fillY), 159, v, 32, height);
+            graphics.blit(RenderType::guiTextured, METER, 67, (int) Mth.lerp(appear, -45.0D, fillY), 159, v, 32, height, 256, 256);
             double inv = 1.0D - displayed;
             int capY = (int) Mth.lerp(appear, -58.0D, Mth.lerp(inv, 178.0D, 149.0D));
             int capV = (int) Mth.lerp(inv, 169.0D, 141.0D);
             int capH = (int) Mth.lerp(inv, 1.0D, 29.0D);
-            graphics.blit(METER, 120, capY, 212, capV, 28, capH);
-            graphics.blit(METER, 18, capY, 212, capV, 28, capH);
+            graphics.blit(RenderType::guiTextured, METER, 120, capY, 212, capV, 28, capH, 256, 256);
+            graphics.blit(RenderType::guiTextured, METER, 18, capY, 212, capV, 28, capH, 256, 256);
         } else {
             slideOut += frame / 15.0F;
-            graphics.blit(METER, 67, (int) Mth.lerp(slideOut, 18.0F, -300.0F), 159, 8, 32, 160);
+            graphics.blit(RenderType::guiTextured, METER, 67, (int) Mth.lerp(slideOut, 18.0F, -300.0F), 159, 8, 32, 160, 256, 256);
         }
         graphics.pose().popPose();
     }

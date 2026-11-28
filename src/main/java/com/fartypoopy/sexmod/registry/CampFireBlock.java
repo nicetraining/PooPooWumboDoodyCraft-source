@@ -33,8 +33,9 @@ public final class CampFireBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
-                                     BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+                                     net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                                     BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
         return this.canSurvive(state, level, pos) ? state : Blocks.AIR.defaultBlockState();
     }
 }

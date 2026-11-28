@@ -72,7 +72,7 @@ public class FriendlySlimeEntity extends Slime {
         if (this.level() instanceof ServerLevel serverLevel) {
             this.entityData.set(DATA_AGE, age);
             if (age > GROW_AGE) {
-                CompanionEntity adult = ModEntities.get(CompanionKind.SLIME).create(serverLevel);
+                CompanionEntity adult = ModEntities.get(CompanionKind.SLIME).create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (adult != null) {
                     adult.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                     serverLevel.addFreshEntity(adult);

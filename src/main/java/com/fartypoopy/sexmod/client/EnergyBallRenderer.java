@@ -12,7 +12,19 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /** Original c4 renderer: a 0.5 x 0.5 camera facing quad that pulses between cyan (0,255,251) and magenta (255,0,236). */
-public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity> {
+public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, EntityState<EnergyBallEntity>> {
+    @Override
+    public EntityState<EnergyBallEntity> createRenderState() {
+        return new EntityState<>();
+    }
+
+    @Override
+    public void extractRenderState(EnergyBallEntity entity, EntityState<EnergyBallEntity> state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.entity = entity;
+        state.partialTick = partialTick;
+    }
+
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             FapCraft.MOD_ID, "textures/entity/galath/energy_ball.png");
     // original ag: alpha test without blending, so the ball is solid with a hard edge
@@ -22,14 +34,15 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity> {
         super(context);
     }
 
-    @Override
     public ResourceLocation getTextureLocation(EnergyBallEntity entity) {
         return TEXTURE;
     }
 
     @Override
-    public void render(EnergyBallEntity ball, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
-        draw(this.entityRenderDispatcher, ball.level().getGameTime(), partialTick, 1.0D, poseStack, buffers);
+    public void render(EntityState<EnergyBallEntity> state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        EnergyBallEntity ball = state.entity;
+        float partialTick = state.partialTick;
+        draw(net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher(), ball.level().getGameTime(), partialTick, 1.0D, poseStack, buffers);
     }
 
     /**

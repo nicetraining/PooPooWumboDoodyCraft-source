@@ -44,6 +44,10 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
+    public ResourceLocation getModelResource(CompanionEntity entity, software.bernie.geckolib.renderer.GeoRenderer<CompanionEntity> renderer) {
+        return this.getModelResource(entity);
+    }
+
     public ResourceLocation getModelResource(CompanionEntity entity) {
         var scene = entity.currentScene();
         if (scene != null && scene.modelOverride() != null) {
@@ -56,6 +60,10 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     @Override
+    public ResourceLocation getTextureResource(CompanionEntity entity, software.bernie.geckolib.renderer.GeoRenderer<CompanionEntity> renderer) {
+        return this.getTextureResource(entity);
+    }
+
     public ResourceLocation getTextureResource(CompanionEntity entity) {
         return entity.kind().textureResource();
     }
@@ -608,7 +616,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             GeoBone left = this.bone("LeftLeg");
             GeoBone right = this.bone("RightLeg");
             if (carrier != null && left != null && right != null) {
-                float partial = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+                float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float speed = net.minecraft.util.Mth.lerp(partial, carrier.walkAnimation.speed(-1.0F), carrier.walkAnimation.speed());
                 float swing = (float) Math.toRadians(60.0D * Math.sin(carrier.walkAnimation.position()) * speed);
                 left.setRotX(swing);
@@ -707,7 +715,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     private static boolean wearing(CompanionEntity entity, net.minecraft.world.entity.EquipmentSlot slot) {
         net.minecraft.world.item.ItemStack stack = entity.getItemBySlot(slot);
         return slot == net.minecraft.world.entity.EquipmentSlot.CHEST
-                ? stack.getItem() instanceof net.minecraft.world.item.ArmorItem
+                ? com.fartypoopy.sexmod.entity.ArmourKinds.of(stack) != null
                 : !stack.isEmpty();
     }
 
@@ -832,7 +840,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             // original cb.e(): while the bra state (f_.bb) is set the bra boxes go and the nipples show; the slip also
             // goes in the licking / sitting states
             boolean braOff = GalathMeshLayer.braHidden(entity, animation, GalathMeshLayer.elapsed(entity, animation,
-                    Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
             if (normalized.equals("braboobl") || normalized.equals("braboobr")) {
                 return braOff;
             }

@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.util.RenderUtil;
 
@@ -40,7 +40,7 @@ final class FormRenderExtras {
 
     private static final Map<CompanionKind, Table> TABLES = new EnumMap<>(CompanionKind.class);
     private static final ResourceLocation ELYTRA = ResourceLocation.withDefaultNamespace("textures/entity/elytra.png");
-    private static ElytraModel<Player> elytraModel;
+    private static ElytraModel elytraModel;
 
     private static float[] r(float angle, float x, float y, float z) {
         return new float[] {0, angle, x, y, z};
@@ -224,14 +224,14 @@ final class FormRenderExtras {
         }
         poseStack.pushPose();
         RenderUtil.translateToPivotPoint(poseStack, bone);
-        UseAnim use = stack.getUseAnimation();
+        ItemUseAnimation use = stack.getUseAnimation();
         int side = offhand ? 1 : 0;
-        if (use == UseAnim.BOW) {
+        if (use == ItemUseAnimation.BOW) {
             apply(poseStack, table.bow()[side]);
-        } else if (use == UseAnim.BLOCK) {
+        } else if (use == ItemUseAnimation.BLOCK) {
             apply(poseStack, table.block()[side * 2 + (pass.using ? 1 : 0)]);
         }
-        apply(poseStack, table.hold()[side * 3 + (use == UseAnim.BOW ? 1 : use == UseAnim.BLOCK ? 2 : 0)]);
+        apply(poseStack, table.hold()[side * 3 + (use == ItemUseAnimation.BOW ? 1 : use == ItemUseAnimation.BLOCK ? 2 : 0)]);
         poseStack.scale(0.75F, 0.75F, 0.75F);
         ItemRenderer items = Minecraft.getInstance().getItemRenderer();
         // the player draws the bow / raises the shield: drawn for her so the item shows the same state
@@ -251,7 +251,7 @@ final class FormRenderExtras {
             return false;
         }
         if (elytraModel == null) {
-            elytraModel = new ElytraModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
+            elytraModel = new ElytraModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
         }
         poseStack.pushPose();
         RenderUtil.translateToPivotPoint(poseStack, bone);
@@ -261,8 +261,12 @@ final class FormRenderExtras {
         poseStack.translate(0.0F, -1.501F, 0.0F);
         Player animated = pass.owner;
         if (animated != null) {
-            elytraModel.setupAnim(animated, animated.walkAnimation.position(pass.partialTick), animated.walkAnimation.speed(pass.partialTick),
-                    animated.tickCount + pass.partialTick, 0.0F, 0.0F);
+            // 1.21.4: the wings are posed from the player's own render state (its elytra angles)
+            net.minecraft.client.renderer.entity.state.EntityRenderState state = Minecraft.getInstance().getEntityRenderDispatcher()
+                    .getRenderer(animated).createRenderState(animated, pass.partialTick);
+            if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState humanoid) {
+                elytraModel.setupAnim(humanoid);
+            }
         }
         ItemStack elytra = form.getItemBySlot(EquipmentSlot.CHEST);
         var consumer = net.minecraft.client.renderer.entity.ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(ELYTRA),

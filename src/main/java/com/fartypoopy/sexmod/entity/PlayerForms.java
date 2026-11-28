@@ -12,11 +12,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -94,7 +92,7 @@ public final class PlayerForms {
             allowFlight(player, true); // original e9.B() / e5.B() / er.B()
         }
         ServerLevel level = player.serverLevel();
-        CompanionEntity form = ModEntities.get(kind).create(level);
+        CompanionEntity form = ModEntities.get(kind).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (form == null) {
             return;
         }
@@ -198,13 +196,13 @@ public final class PlayerForms {
         FORMS.put(ownerId, form);
         ServerPlayer owner = CompanionEntity.scenePlayer(level, ownerId);
         if (owner == null) {
-            form.teleportTo(form.getX(), level.getMinBuildHeight(), form.getZ()); // original: parked at y 0 while offline
+            form.teleportTo(form.getX(), level.getMinY(), form.getZ()); // original: parked at y 0 while offline
             return;
         }
         if (owner.level() != level) {
             // original fu (respawn) / dimension change: the form goes where her player is
-            form.changeDimension(new DimensionTransition(owner.serverLevel(), owner.position(), Vec3.ZERO, owner.getYRot(), 0.0F,
-                    DimensionTransition.DO_NOTHING));
+            form.teleport(new TeleportTransition(owner.serverLevel(), owner.position(), Vec3.ZERO, owner.getYRot(), 0.0F,
+                    TeleportTransition.DO_NOTHING));
             return;
         }
         if (form.kind() == CompanionKind.ALLIE && !form.formOwnerSeen) {
@@ -248,10 +246,10 @@ public final class PlayerForms {
             wanted.put(slot, ItemStack.EMPTY);
         }
         for (ItemStack stack : owner.getArmorSlots()) {
-            if (stack.getItem() instanceof ElytraItem) {
+            if (stack.has(net.minecraft.core.component.DataComponents.GLIDER)) {
                 wanted.put(EquipmentSlot.CHEST, stack);
-            } else if (stack.getItem() instanceof ArmorItem armour) {
-                wanted.put(armour.getEquipmentSlot(), stack);
+            } else if (ArmourKinds.of(stack) != null && ArmourKinds.slot(stack) != null) {
+                wanted.put(ArmourKinds.slot(stack), stack);
             }
         }
         wanted.forEach((slot, stack) -> {
@@ -347,7 +345,7 @@ public final class PlayerForms {
             }
             if (best == null) {
                 if (!level.isClientSide) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Bed is obscured"));
+                    player.displayClientMessage(net.minecraft.network.chat.Component.literal("Bed is obscured"), false);
                 }
                 return;
             }
@@ -777,7 +775,7 @@ public final class PlayerForms {
         form.formOwner().map(id -> CompanionEntity.scenePlayer(level, id)).ifPresent(owner -> {
             owner.setNoGravity(false);
             Vec3 at = owner.position();
-            while (!level.getBlockState(net.minecraft.core.BlockPos.containing(at)).isAir() && at.y < level.getMaxBuildHeight()) {
+            while (!level.getBlockState(net.minecraft.core.BlockPos.containing(at)).isAir() && at.y < level.getMaxY() + 1) {
                 at = at.add(0.0D, 1.0D, 0.0D);
             }
             owner.teleportTo(at.x, at.y, at.z);

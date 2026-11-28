@@ -58,7 +58,7 @@ public final class CompanionEvents {
             }
         }
         for (CompanionEntity old : carried) {
-            CompanionEntity copy = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(to);
+            CompanionEntity copy = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(to, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             if (copy == null) {
                 continue;
             }
@@ -255,9 +255,9 @@ public final class CompanionEvents {
             return;
         }
         var type = event.getSpawnType();
-        if (type == net.minecraft.world.entity.MobSpawnType.SPAWNER || type == net.minecraft.world.entity.MobSpawnType.SPAWN_EGG
-                || type == net.minecraft.world.entity.MobSpawnType.COMMAND || type == net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED
-                || type == net.minecraft.world.entity.MobSpawnType.TRIGGERED || type == net.minecraft.world.entity.MobSpawnType.DISPENSER) {
+        if (type == net.minecraft.world.entity.EntitySpawnReason.SPAWNER || type == net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE
+                || type == net.minecraft.world.entity.EntitySpawnReason.COMMAND || type == net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED
+                || type == net.minecraft.world.entity.EntitySpawnReason.TRIGGERED || type == net.minecraft.world.entity.EntitySpawnReason.DISPENSER) {
             return;
         }
         if (!(event.getLevel().getLevel() instanceof net.minecraft.server.level.ServerLevel level)
@@ -268,7 +268,7 @@ public final class CompanionEvents {
         if (!GalathBoss.canSpawnAt(level, pos)) {
             return;
         }
-        CompanionEntity galath = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GALATH).create(level);
+        CompanionEntity galath = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GALATH).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (galath == null) {
             return;
         }

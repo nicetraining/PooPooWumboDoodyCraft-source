@@ -21,12 +21,12 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
     public KoboldEggItemRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(KoboldEggItem animatable) {
+            public ResourceLocation getModelResource(KoboldEggItem animatable, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "geo/kobold/koboldegg.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(KoboldEggItem animatable) {
+            public ResourceLocation getTextureResource(KoboldEggItem animatable, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/kobold/koboldegg.png");
             }
 

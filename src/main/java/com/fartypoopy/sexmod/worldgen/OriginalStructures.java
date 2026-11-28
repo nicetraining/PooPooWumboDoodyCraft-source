@@ -167,7 +167,7 @@ public final class OriginalStructures {
         if (clip != null && !clip.isInside(BlockPos.containing(at))) {
             return;
         }
-        CompanionEntity queen = ModEntities.get(CompanionKind.GOBLIN).create(level.getLevel());
+        CompanionEntity queen = ModEntities.get(CompanionKind.GOBLIN).create(level.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (queen != null) {
             queen.moveTo(at.x, at.y, at.z, layout.yaw(), 0.0F);
             queen.setGoblinQueen(true);

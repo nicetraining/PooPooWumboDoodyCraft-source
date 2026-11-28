@@ -51,12 +51,12 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     public DragonStaffRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(DragonStaffItem animatable) {
+            public ResourceLocation getModelResource(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoRenderer<DragonStaffItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "geo/kobold/staff.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(DragonStaffItem animatable) {
+            public ResourceLocation getTextureResource(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoRenderer<DragonStaffItem> renderer) {
                 return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/kobold/staff.png");
             }
 
@@ -69,7 +69,15 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
 
     private void bake() {
         if (this.glass == null) {
-            ModelPart root = Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.END_CRYSTAL);
+            // 1.21.4 nests the end crystal's parts (and scales them in the model); the staff draws the pre-1.21.2 flat
+            // parts with its own transforms, so it builds them: glass at uv 0,0 and the cube at 32,0, 8 wide each
+            var mesh = new net.minecraft.client.model.geom.builders.MeshDefinition();
+            var parts = mesh.getRoot();
+            parts.addOrReplaceChild("glass", net.minecraft.client.model.geom.builders.CubeListBuilder.create().texOffs(0, 0)
+                    .addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), net.minecraft.client.model.geom.PartPose.ZERO);
+            parts.addOrReplaceChild("cube", net.minecraft.client.model.geom.builders.CubeListBuilder.create().texOffs(32, 0)
+                    .addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), net.minecraft.client.model.geom.PartPose.ZERO);
+            ModelPart root = net.minecraft.client.model.geom.builders.LayerDefinition.create(mesh, 64, 32).bakeRoot();
             this.glass = root.getChild("glass");
             this.cube = root.getChild("cube");
         }
@@ -114,7 +122,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         ItemStack stack = this.currentItemStack;
         this.bake();
 
-        float partial = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (!minecraft.isPaused() && minecraft.player != null) {
             this.time = minecraft.player.tickCount + partial;
         }
@@ -183,7 +191,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         float along = 0.0F;
         for (int i = 0; i < members.size(); i++) {
             int[] member = members.get(i);
-            ItemStack wool = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(
+            ItemStack wool = new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.withDefaultNamespace(
                     DyeColor.byId(Mth.clamp(member[3], 0, 15)).getName() + "_wool")));
             poseStack.pushPose();
             poseStack.translate(0.0D, bob, 0.0D);

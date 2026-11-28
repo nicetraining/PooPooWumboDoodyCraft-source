@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
@@ -146,7 +147,7 @@ public final class EscapeHud {
         pose.pushPose();
         pose.scale(0.33F, 0.33F, 1.0F);
         pose.translate(485.0F, 0.0F, 0.0F);
-        graphics.blit(TEXTURE, width / 2 - 87, (int) lerp(startY, baseY, t), 0, 104, 174, 48, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, width / 2 - 87, (int) lerp(startY, baseY, t), 0, 104, 174, 48, 256, 256);
         // keys in the order of the original texture columns: W 0, A 52, S 104, D 156
         key(graphics, (int) (width / 2.0F - 78.0F), (int) lerp(startY, baseY - 52, t), 52, lit && key == 1);
         key(graphics, (int) (width / 2.0F - 26.0F), (int) lerp(startY, baseY - 52, t), 104, lit && key == 2);
@@ -154,13 +155,13 @@ public final class EscapeHud {
         key(graphics, (int) (width / 2.0F - 26.0F), (int) lerp(startY, baseY - 104, t), 0, lit && key == 0);
         int fill = (int) (158.0F * progress);
         if (fill > 0) {
-            graphics.blit(TEXTURE, width / 2 - 87 + 8, (int) lerp(startY - 8, baseY + 8, t), 8, 152, fill, 32, 256, 256);
+            graphics.blit(RenderType::guiTextured, TEXTURE, width / 2 - 87 + 8, (int) lerp(startY - 8, baseY + 8, t), 8, 152, fill, 32, 256, 256);
         }
         pose.popPose();
         RenderSystem.disableBlend();
     }
 
     private static void key(GuiGraphics graphics, int x, int y, int u, boolean highlighted) {
-        graphics.blit(TEXTURE, x, y, u, highlighted ? 52 : 0, 52, 52, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, x, y, u, highlighted ? 52 : 0, 52, 52, 256, 256);
     }
 }

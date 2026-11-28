@@ -143,7 +143,7 @@ public final class EnergyBallEntity extends Entity {
             this.armed = false;
             return;
         }
-        WitherSkeleton skeleton = EntityType.WITHER_SKELETON.create(level);
+        WitherSkeleton skeleton = EntityType.WITHER_SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (skeleton == null) {
             return;
         }
@@ -157,7 +157,7 @@ public final class EnergyBallEntity extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.GENERIC_KILL)) {
             this.armed = false;
             this.discard();
@@ -168,9 +168,7 @@ public final class EnergyBallEntity extends Entity {
         }
         if (source.is(DamageTypes.ARROW)) {
             this.armed = false;
-            if (this.level() instanceof ServerLevel level) {
-                GalathBoss.burst(level, this.position());
-            }
+            GalathBoss.burst(level, this.position());
             Entity arrow = source.getDirectEntity();
             if (arrow instanceof AbstractArrow) {
                 arrow.discard();

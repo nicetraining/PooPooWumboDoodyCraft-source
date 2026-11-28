@@ -17,8 +17,9 @@ public final class ModBlocks {
 
     public static final DeferredBlock<Block> FIRE = BLOCKS.register(
             "fire",
-            () -> new CampFireBlock(
+            id -> new CampFireBlock(
             BlockBehaviour.Properties.of()
+                    .setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, id))
                     .noCollission()
                     .instabreak()
                     .lightLevel(state -> 15)

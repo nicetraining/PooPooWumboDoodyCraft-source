@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -77,9 +78,9 @@ public final class TransitionOverlay {
 
     /** One 256x256 tile whose texture rows scroll downwards, wrapping around inside the texture. */
     private static void strip(GuiGraphics graphics, ResourceLocation texture, int x, int y, int scroll) {
-        graphics.blit(texture, x, y, 0, scroll, 256, 256 - scroll);
+        graphics.blit(RenderType::guiTextured, texture, x, y, 0, scroll, 256, 256 - scroll, 256, 256);
         if (scroll > 0) {
-            graphics.blit(texture, x, y + 256 - scroll, 0, 0, 256, scroll);
+            graphics.blit(RenderType::guiTextured, texture, x, y + 256 - scroll, 0, 0, 256, scroll, 256, 256);
         }
     }
 }

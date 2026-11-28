@@ -46,7 +46,7 @@ public final class GalathPart extends PartEntity<CompanionEntity> {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
         if (this.level().isClientSide || !this.active || this.getParent().boss() == null) {
             return false;
         }

@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.client.DeltaTracker;
@@ -84,11 +85,11 @@ public final class FlightHud {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-        graphics.blit(TEXTURE, centre - 64, top, 0, 77, 128, 41);
-        graphics.blit(TEXTURE, (int) (centre - 1.5F * 23 + 1.0F), top + 3, 23, 2, 20, 31);
-        graphics.blit(TEXTURE, centre - 11 + 1, top + 3, 23, 2, 20, 31);
-        graphics.blit(TEXTURE, centre + 11 + 1, top + 3, 23, 2, 20, 31);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+        graphics.blit(RenderType::guiTextured, TEXTURE, centre - 64, top, 0, 77, 128, 41, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre - 1.5F * 23 + 1.0F), top + 3, 23, 2, 20, 31, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, centre - 11 + 1, top + 3, 23, 2, 20, 31, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, centre + 11 + 1, top + 3, 23, 2, 20, 31, 256, 256);
 
         // per-wing animation: a spent wing slides away and fades (150 ms), a regained one flies back in (500 ms)
         float spend = (float) Math.sin(Math.min(1.0F, (now - lastUse) / 150.0F) * Math.PI / 2.0D);
@@ -96,7 +97,7 @@ public final class FlightHud {
         wing(graphics, 1, -1.5F * 23, regain, spend, centre, top, alpha);
         wing(graphics, 2, -23 / 2.0F, regain, spend, centre, top, alpha);
         wing(graphics, 3, 23 / 2.0F, regain, spend, centre, top, alpha);
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
     }
 
@@ -111,10 +112,10 @@ public final class FlightHud {
         pose.pushPose();
         pose.scale(scale, scale, scale);
         pose.translate(spent * SPENT_SHIFT[index - 1] + regained * REGAIN_SHIFT[index - 1], spent * -11.25F + regained * 37.5F, 0.0F);
-        graphics.setColor(1.0F, 1.0F, 1.0F, Math.max(0.0F, alpha - spent - regained));
-        graphics.blit(TEXTURE, (int) (centre + offset), top, 0, 0, 23, 36);
-        graphics.setColor(1.0F, 1.0F, 1.0F, (float) Math.sin(Math.PI * spent) * 0.5F);
-        graphics.blit(TEXTURE, (int) (centre + offset), top, 0, 36, 23, 36);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.max(0.0F, alpha - spent - regained));
+        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre + offset), top, 0, 0, 23, 36, 256, 256);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float) Math.sin(Math.PI * spent) * 0.5F);
+        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre + offset), top, 0, 36, 23, 36, 256, 256);
         pose.popPose();
     }
 }

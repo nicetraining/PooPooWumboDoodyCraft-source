@@ -79,8 +79,14 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     @Override
-    public void render(CompanionEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+    public void render(net.minecraft.client.renderer.entity.state.EntityRenderState renderState, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
+        // 1.21.4: the entity comes through its render state; GeckoLib keeps the entity it was extracted from
+        CompanionEntity entity = this.animatable;
+        float partialTick = this.partialTick;
+        if (entity == null) {
+            return;
+        }
         if (entity.isPlayerForm() && !PlayerFormClient.drawingForm
                 && !com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(entity)) {
             return; // original e_: a form is drawn in place of its player, never on its own (a carried goblin: on her carrier)
@@ -128,7 +134,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             return;
         }
         if (entity.goblin() != null && entity.goblinCarrier().isPresent()
-                && renderCarriedGoblin(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight)) {
+                && renderCarriedGoblin(entity, renderState, partialTick, poseStack, bufferSource, packedLight)) {
             return;
         }
         if (ManglelieRide.riding(entity)) {
@@ -142,13 +148,13 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 poseStack.translate(at.x - self.x, at.y - self.y, at.z - self.z);
                 // original dh.func_76979_b: no shadow while she rides her mother (the dispatcher reads it after render)
                 this.shadowRadius = 0.0F;
-                super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+                super.render(renderState, poseStack, bufferSource, packedLight);
                 this.clearBoneMarks();
                 poseStack.popPose();
                 return;
             }
         }
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        super.render(renderState, poseStack, bufferSource, packedLight);
         this.clearBoneMarks();
         this.renderChargingBalls(entity, partialTick, poseStack, bufferSource);
     }
@@ -214,7 +220,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     /** Original am (first person hold on the camera) and dy.a (where and how a carried goblin is drawn for everyone else). */
-    private boolean renderCarriedGoblin(CompanionEntity goblin, float entityYaw, float partial, PoseStack poseStack,
+    private boolean renderCarriedGoblin(CompanionEntity goblin, net.minecraft.client.renderer.entity.state.EntityRenderState renderState, float partial, PoseStack poseStack,
                                         MultiBufferSource bufferSource, int packedLight) {
         int state = goblin.goblinState();
         boolean shoulder = state == com.fartypoopy.sexmod.entity.GoblinBehavior.SHOULDER;
@@ -236,7 +242,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         float tilt = 0.0F;
         boolean sneaking = carrier.isShiftKeyDown();
         if (localCarrier && first) {
-            net.minecraft.world.entity.player.Player me = minecraft.player;
+            net.minecraft.client.player.LocalPlayer me = minecraft.player;
             net.minecraft.world.phys.Vec3 feet = me.getPosition(partial);
             updateSway(me);
             if (shoulder) {
@@ -290,7 +296,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             poseStack.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
                     (float) Math.cos(yawRad), 0.0F, (float) Math.sin(yawRad)));
         }
-        super.render(goblin, entityYaw, partial, poseStack, bufferSource, packedLight);
+        super.render(renderState, poseStack, bufferSource, packedLight);
         this.clearBoneMarks();
         poseStack.popPose();
         goblinFirstPersonShoulder = false;
@@ -367,17 +373,17 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     @Override
     public void applyRenderLayers(PoseStack poseStack, CompanionEntity entity, software.bernie.geckolib.cache.object.BakedGeoModel model,
                                   net.minecraft.client.renderer.RenderType renderType, MultiBufferSource bufferSource,
-                                  VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+                                  VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int renderColor) {
         org.joml.Matrix4f frame = this.modelRenderTranslations;
         if (frame == null) {
-            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
             return;
         }
         poseStack.pushPose();
         poseStack.last().pose().set(frame);
         poseStack.last().normal().set(frame.normal(new org.joml.Matrix3f()));
         try {
-            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+            super.applyRenderLayers(poseStack, entity, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
         } finally {
             poseStack.popPose();
         }
@@ -556,19 +562,19 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         net.minecraft.world.entity.EquipmentSlot armourSlot = CompanionModel.armourSlot(bone.getName().toLowerCase(java.util.Locale.ROOT));
         if (armourSlot != null && (entity.kind() == CompanionKind.JENNY || entity.kind() == CompanionKind.ELLIE
                 || entity.kind() == CompanionKind.BIA || entity.kind() == CompanionKind.LUNA)
-                && entity.getItemBySlot(armourSlot).getItem() instanceof net.minecraft.world.item.ArmorItem armour) {
+                && com.fartypoopy.sexmod.entity.ArmourKinds.of(entity.getItemBySlot(armourSlot)) != null) {
             // original d_.a(String, r, g, b): the material picks a 72 pixel wide strip of the texture, leather is dyed
-            var material = armour.getMaterial();
+            var material = com.fartypoopy.sexmod.entity.ArmourKinds.of(entity.getItemBySlot(armourSlot));
             int strip = 0;
-            if (material.is(net.minecraft.world.item.ArmorMaterials.LEATHER)) {
+            if (material == com.fartypoopy.sexmod.entity.ArmourKinds.LEATHER) {
                 strip = 4;
                 int dye = net.minecraft.world.item.component.DyedItemColor.getOrDefault(entity.getItemBySlot(armourSlot), -6265536);
                 renderColor = (renderColor & 0xFF000000) | (dye & 0xFFFFFF);
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.CHAIN) || material.is(net.minecraft.world.item.ArmorMaterials.IRON)) {
+            } else if (material == com.fartypoopy.sexmod.entity.ArmourKinds.CHAIN || material == com.fartypoopy.sexmod.entity.ArmourKinds.IRON) {
                 strip = 2;
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.GOLD)) {
+            } else if (material == com.fartypoopy.sexmod.entity.ArmourKinds.GOLD) {
                 strip = 1;
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.NETHERITE)) {
+            } else if (material == com.fartypoopy.sexmod.entity.ArmourKinds.NETHERITE) {
                 strip = 5; // not in the original (pre-netherite): a recoloured diamond strip added to the textures
             }
             if (strip != 0) {
@@ -601,14 +607,14 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 case "shinL", "shinR", "sockL", "sockR", "kneeL", "kneeR" -> net.minecraft.world.entity.EquipmentSlot.FEET;
                 default -> null;
             };
-            if (slot != null && entity.getItemBySlot(slot).getItem() instanceof net.minecraft.world.item.ArmorItem armour) {
-                var material = armour.getMaterial();
+            if (slot != null && com.fartypoopy.sexmod.entity.ArmourKinds.of(entity.getItemBySlot(slot)) != null) {
+                var material = com.fartypoopy.sexmod.entity.ArmourKinds.of(entity.getItemBySlot(slot));
                 float shift = -0.1875F;
-                if (material.is(net.minecraft.world.item.ArmorMaterials.GOLD)) {
+                if (material == com.fartypoopy.sexmod.entity.ArmourKinds.GOLD) {
                     shift = -0.15625F;
-                } else if (material.is(net.minecraft.world.item.ArmorMaterials.IRON) || material.is(net.minecraft.world.item.ArmorMaterials.CHAIN)) {
+                } else if (material == com.fartypoopy.sexmod.entity.ArmourKinds.IRON || material == com.fartypoopy.sexmod.entity.ArmourKinds.CHAIN) {
                     shift = -0.125F;
-                } else if (material.is(net.minecraft.world.item.ArmorMaterials.LEATHER)) {
+                } else if (material == com.fartypoopy.sexmod.entity.ArmourKinds.LEATHER) {
                     shift = -0.09375F;
                     int dye = net.minecraft.world.item.component.DyedItemColor.getOrDefault(entity.getItemBySlot(slot), -6265536);
                     int r = ((renderColor >> 16) & 0xFF) * ((dye >> 16) & 0xFF) / 255;
@@ -835,7 +841,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     /** Original dj: tribe members show their coloured tribe name over their head. */
     @Override
-    public boolean shouldShowName(CompanionEntity entity) {
+    public boolean shouldShowName(CompanionEntity entity, double distanceToCameraSq) {
         if (!entity.isPlayerForm() && entity.kind() == CompanionKind.KOBOLD && !"null".equals(entity.tribeName())) {
             return npcLabel(entity); // original dj replaces the whole label method, hideNameTag included
         }
@@ -890,15 +896,21 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
     }
 
     @Override
-    protected void renderNameTag(CompanionEntity entity, net.minecraft.network.chat.Component displayName, PoseStack poseStack,
-                                 MultiBufferSource bufferSource, int packedLight, float partialTick) {
+    protected void renderNameTag(net.minecraft.client.renderer.entity.state.EntityRenderState renderState,
+                                 net.minecraft.network.chat.Component displayName, PoseStack poseStack,
+                                 MultiBufferSource bufferSource, int packedLight) {
+        CompanionEntity entity = this.animatable;
+        float partialTick = this.partialTick;
+        if (entity == null) {
+            return;
+        }
         if (entity.isPlayerForm()) {
             // original dm: the label at y + i() (+ the usual half block), a quarter lower while she sneaks
             Player owner = FormRenderExtras.owner(entity);
             poseStack.pushPose();
             poseStack.translate(0.0F, FormRenderExtras.nameTagHeight(entity, partialTick) - entity.getBbHeight()
                     - (owner != null && owner.isCrouching() ? 0.25F : 0.0F), 0.0F);
-            super.renderNameTag(entity, owner != null ? owner.getDisplayName() : displayName, poseStack, bufferSource, packedLight, partialTick);
+            super.renderNameTag(renderState, owner != null ? owner.getDisplayName() : displayName, poseStack, bufferSource, packedLight);
             poseStack.popPose();
             return;
         }
@@ -909,7 +921,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         }
         poseStack.pushPose();
         poseStack.translate(0.0F, labelOffset(entity), 0.0F);
-        super.renderNameTag(entity, displayName, poseStack, bufferSource, packedLight, partialTick);
+        super.renderNameTag(renderState, displayName, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }
 
@@ -943,7 +955,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             for (int y = 0; y < 3; y++) {
                 for (int x = 0; x < 7; x++) {
                     // NativeImage pixels are ABGR
-                    image.setPixelRGBA(x, y, x < 4 ? 0xFFA5C7F5 : 0xFFA99DF5);
+                    image.setPixel(x, y, x < 4 ? 0xFFF5C7A5 : 0xFFF59DA9); // ARGB
                 }
             }
             propTextureLocation = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(

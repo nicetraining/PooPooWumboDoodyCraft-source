@@ -19,7 +19,26 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** The vanilla fish hook look (sprite + sagging line), with the line tied to Luna instead of a player. */
-public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
+public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, EntityState<LunaHookEntity>> {
+    /** The line runs to Luna, so the hook is drawn even when its own box is off screen (1.12 ignoreFrustumCheck). */
+    @Override
+    public boolean shouldRender(LunaHookEntity hook, net.minecraft.client.renderer.culling.Frustum frustum,
+                                double camX, double camY, double camZ) {
+        return true;
+    }
+
+    @Override
+    public EntityState<LunaHookEntity> createRenderState() {
+        return new EntityState<>();
+    }
+
+    @Override
+    public void extractRenderState(LunaHookEntity entity, EntityState<LunaHookEntity> state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.entity = entity;
+        state.partialTick = partialTick;
+    }
+
     private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE);
 
@@ -32,7 +51,9 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
      * (0.875 above her feet) in about half a second, and are hidden once there; the line is only drawn without a catch.
      */
     @Override
-    public void render(LunaHookEntity hook, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    public void render(EntityState<LunaHookEntity> state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        LunaHookEntity hook = state.entity;
+        float partialTick = state.partialTick;
         if (!(hook.getOwner() instanceof CompanionEntity luna)) {
             return;
         }
@@ -59,7 +80,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
         }
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
         if (!caught.isEmpty()) {
             poseStack.pushPose();
             poseStack.scale(2.0F, 2.0F, 2.0F);
@@ -107,7 +128,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
             }
         }
         poseStack.popPose();
-        super.render(hook, yaw, partialTick, poseStack, buffers, light);
+        super.render(state, poseStack, buffers, light);
     }
 
     private static float fraction(int value, int max) {
@@ -137,7 +158,6 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity> {
         consumer.addVertex(pose, px, py, pz).setColor(-16777216).setNormal(pose, nx, ny, nz);
     }
 
-    @Override
     public ResourceLocation getTextureLocation(LunaHookEntity hook) {
         return TEXTURE;
     }

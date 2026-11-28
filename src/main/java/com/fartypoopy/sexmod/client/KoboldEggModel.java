@@ -14,12 +14,12 @@ public final class KoboldEggModel extends GeoModel<KoboldEggEntity> {
             FapCraft.MOD_ID, "animations/kobold/egg.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(KoboldEggEntity entity) {
+    public ResourceLocation getModelResource(KoboldEggEntity entity, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggEntity> renderer) {
         return MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(KoboldEggEntity entity) {
+    public ResourceLocation getTextureResource(KoboldEggEntity entity, software.bernie.geckolib.renderer.GeoRenderer<KoboldEggEntity> renderer) {
         return TEXTURE;
     }
 

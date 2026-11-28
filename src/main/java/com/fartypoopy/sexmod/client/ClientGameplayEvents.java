@@ -229,7 +229,7 @@ public final class ClientGameplayEvents {
         if (minecraft.player.getVehicle() instanceof CompanionEntity mount
                 && mount.kind() == com.fartypoopy.sexmod.entity.CompanionKind.GALATH) {
             FlightHud.show();
-            boolean jump = event.getInput().jumping;
+            boolean jump = event.getInput().keyPresses.jump();
             if (jump && !lastRideJump && FlightHud.canBoost()) {
                 FlightHud.consume();
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(
@@ -288,13 +288,8 @@ public final class ClientGameplayEvents {
             SceneHud.setKeys(false, false);
         }
         if (locked) {
-            net.minecraft.client.player.Input input = event.getInput();
-            input.up = false;
-            input.down = false;
-            input.left = false;
-            input.right = false;
-            input.jumping = false;
-            input.shiftKeyDown = false;
+            net.minecraft.client.player.ClientInput input = event.getInput();
+            input.keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
             input.forwardImpulse = 0.0F;
             input.leftImpulse = 0.0F;
         }
@@ -381,9 +376,9 @@ public final class ClientGameplayEvents {
     private static boolean lastJump;
 
     /** The original's in-scene keys (d3): hold sneak for the fast loop, jump once the meter is full to finish. */
-    private static void sceneKeys(CompanionEntity companion, net.minecraft.client.player.Input input) {
-        boolean shift = input.shiftKeyDown;
-        boolean jump = input.jumping;
+    private static void sceneKeys(CompanionEntity companion, net.minecraft.client.player.ClientInput input) {
+        boolean shift = input.keyPresses.shift();
+        boolean jump = input.keyPresses.jump();
         if (shift != lastShift) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
                     companion.getId(), shift ? com.fartypoopy.sexmod.network.SceneControlPayload.FAST
@@ -400,10 +395,11 @@ public final class ClientGameplayEvents {
 
     @SubscribeEvent
     public static void hideScenePartner(RenderPlayerEvent.Pre event) {
-        if (event.getEntity().level() instanceof ClientLevel level
-                && (findEmbeddedScenePartner(level, event.getEntity().getUUID()) != null
-                || isCarriedByGoblin(level, event.getEntity().getUUID())
-                || event.getEntity().getVehicle() instanceof CompanionEntity mount && flyingRider(mount) == event.getEntity())) {
+        net.minecraft.world.entity.player.Player player = EntityDraw.player(event.getRenderState());
+        if (player != null && player.level() instanceof ClientLevel level
+                && (findEmbeddedScenePartner(level, player.getUUID()) != null
+                || isCarriedByGoblin(level, player.getUUID())
+                || player.getVehicle() instanceof CompanionEntity mount && flyingRider(mount) == player)) {
             event.setCanceled(true);
         }
     }

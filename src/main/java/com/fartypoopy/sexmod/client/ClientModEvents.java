@@ -11,7 +11,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
+// NeoForge 21.0 (1.21) does not route events by type: mod-bus subscribers must say so
+@EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ClientModEvents {
     private ClientModEvents() {
     }
@@ -33,51 +34,8 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
-    public static void registerClientItems(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private DragonStaffRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new DragonStaffRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.DRAGON_STAFF.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private AlliesLampRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new AlliesLampRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.ALLIES_LAMP.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private GalathCoinRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new GalathCoinRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.GALATH_COIN.get());
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private KoboldEggItemRenderer renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new KoboldEggItemRenderer();
-                }
-                return this.renderer;
-            }
-        }, com.fartypoopy.sexmod.registry.ModItems.KOBOLD_EGG_ITEM.get());
+    public static void registerItemConditions(net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent event) {
+        ItemConditions.register(event);
     }
 
     @SubscribeEvent
@@ -88,14 +46,6 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         CustomModelClient.install();
-        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
-                com.fartypoopy.sexmod.registry.ModItems.NPC_EDITOR_WAND.get(),
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "active"), WandClient::activeProperty));
-        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
-                com.fartypoopy.sexmod.registry.ModItems.LUNA_ROD.get(),
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "cast"),
-                (stack, level, entity, seed) -> entity instanceof com.fartypoopy.sexmod.entity.CompanionEntity companion
-                        && companion.fishCast() ? 1.0F : 0.0F));
     }
 
     @SubscribeEvent

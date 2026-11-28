@@ -45,7 +45,7 @@ public class PyrocinicalEntity extends Mob {
 
     /** Original getCanSpawnHere: nextInt(100) < 1 && nextInt(100) < 10. */
     public static boolean checkSpawn(EntityType<PyrocinicalEntity> type, net.minecraft.world.level.ServerLevelAccessor level,
-                                     net.minecraft.world.entity.MobSpawnType spawnType, BlockPos pos,
+                                     net.minecraft.world.entity.EntitySpawnReason spawnType, BlockPos pos,
                                      net.minecraft.util.RandomSource random) {
         return random.nextInt(100) < 1 && random.nextInt(100) < 10;
     }
@@ -65,7 +65,7 @@ public class PyrocinicalEntity extends Mob {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.GENERIC_KILL)) { // 1.12 /kill was void damage
             this.discard();
             return true;
@@ -98,8 +98,8 @@ public class PyrocinicalEntity extends Mob {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(net.minecraft.server.level.ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.vanishAt >= 0 && this.tickCount >= this.vanishAt) {
             this.discard();
             return;

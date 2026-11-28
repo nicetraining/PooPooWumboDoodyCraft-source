@@ -1,14 +1,10 @@
 package com.fartypoopy.sexmod.entity;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -36,7 +32,7 @@ public final class GirlArmour {
         List<ItemStack> worn = new ArrayList<>();
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack stack = girl.getItemBySlot(slot);
-            if (stack.getItem() instanceof ArmorItem) {
+            if (ArmourKinds.of(stack) != null && ArmourKinds.slot(stack) == slot) {
                 worn.add(stack);
             }
         }
@@ -47,8 +43,7 @@ public final class GirlArmour {
         int toughness = 0;
         if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             for (ItemStack stack : worn) {
-                ArmorItem item = (ArmorItem) stack.getItem();
-                int[] values = values(item.getEquipmentSlot(), item.getMaterial());
+                int[] values = values(ArmourKinds.slot(stack), ArmourKinds.of(stack));
                 armour += values[0];
                 toughness += values[1];
             }
@@ -82,15 +77,15 @@ public final class GirlArmour {
     }
 
     private static int level(CompanionEntity girl, ItemStack stack, ResourceKey<Enchantment> key) {
-        var registry = girl.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        return registry.getHolder(key).map(stack::getEnchantmentLevel).orElse(0);
+        var registry = girl.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        return registry.get(key).map(stack::getEnchantmentLevel).orElse(0);
     }
 
     /** gu's table: {armour, toughness} per slot and material; anything else counts 3 armour, 0 toughness. */
-    private static int[] values(EquipmentSlot slot, Holder<ArmorMaterial> material) {
-        int column = material.is(ArmorMaterials.LEATHER) ? 0 : material.is(ArmorMaterials.GOLD) ? 1
-                : material.is(ArmorMaterials.CHAIN) ? 2 : material.is(ArmorMaterials.IRON) ? 3
-                : material.is(ArmorMaterials.DIAMOND) ? 4 : -1;
+    private static int[] values(EquipmentSlot slot, ArmourKinds material) {
+        int column = material == ArmourKinds.LEATHER ? 0 : material == ArmourKinds.GOLD ? 1
+                : material == ArmourKinds.CHAIN ? 2 : material == ArmourKinds.IRON ? 3
+                : material == ArmourKinds.DIAMOND ? 4 : -1;
         if (column < 0) {
             return new int[] {3, 0};
         }

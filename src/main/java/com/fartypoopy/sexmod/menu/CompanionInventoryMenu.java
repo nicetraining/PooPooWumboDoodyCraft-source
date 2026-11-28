@@ -100,8 +100,7 @@ public final class CompanionInventoryMenu extends AbstractContainerMenu {
         }
 
         private static boolean armor(ItemStack stack, EquipmentSlot slot) {
-            return stack.getItem() instanceof net.minecraft.world.item.ArmorItem item
-                    && item.getEquipmentSlot() == slot;
+            return com.fartypoopy.sexmod.entity.ArmourKinds.of(stack) != null && com.fartypoopy.sexmod.entity.ArmourKinds.slot(stack) == slot;
         }
     }
 

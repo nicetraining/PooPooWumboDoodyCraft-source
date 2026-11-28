@@ -34,7 +34,7 @@ public final class ClothLayer extends GeoRenderLayer<CompanionEntity> {
     @Override
     public void render(PoseStack poseStack, CompanionEntity entity, BakedGeoModel model, RenderType renderType,
                        MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
-                       int packedOverlay) {
+                       int packedOverlay, int renderColor) {
         if (entity.kind() != CompanionKind.MANGLELIE) {
             return;
         }

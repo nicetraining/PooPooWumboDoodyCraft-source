@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -77,11 +76,11 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag data = player.getPersistentData();
         if (data.getLong(DEACTIVATION) != 0L || data.getLong(ACTIVATION) != 0L) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         if (level.isClientSide) {
             // original cc.func_77659_a also runs on the client: the animation and the pentagram colour follow these timers
@@ -98,7 +97,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 data.putLong(ACTIVATION, Math.max(1L, level.getGameTime()));
             }
         }
-        return InteractionResultHolder.consume(stack); // 1.12 does not swing the arm for an item use
+        return InteractionResult.CONSUME; // 1.12 does not swing the arm for an item use
     }
 
     /** Original PlayerInteractEvent.EntityInteract: the coin used on her own Galath starts the de-summon. */
@@ -113,7 +112,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
             sound(player.level(), player, "misc.weoweo.weoweo0");
         }
         player.getPersistentData().putLong(DEACTIVATION, Math.max(1L, player.level().getGameTime()));
-        return InteractionResult.sidedSuccess(player.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -158,7 +157,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                             (2.0F * player.getRandom().nextFloat() - 1.0F) * 0.2D,
                             (2.0F * player.getRandom().nextFloat() - 1.0F) * 0.2D, 1.0D);
                 }
-                CompanionEntity galath = ModEntities.get(CompanionKind.GALATH).create(serverLevel);
+                CompanionEntity galath = ModEntities.get(CompanionKind.GALATH).create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (galath != null) {
                     galath.moveTo(front.x, front.y, front.z, player.getYRot() + 180.0F, 0.0F);
                     galath.markSummonedByGalathCoin();
@@ -228,5 +227,21 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
             }
         }
         return null;
+    }
+
+    /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+            private com.fartypoopy.sexmod.client.GalathCoinRenderer renderer;
+
+            @Override
+            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new com.fartypoopy.sexmod.client.GalathCoinRenderer();
+                }
+                return this.renderer;
+            }
+        });
     }
 }

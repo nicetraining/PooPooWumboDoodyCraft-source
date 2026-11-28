@@ -153,10 +153,10 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
         if (tribe.master != null) {
             net.minecraft.server.level.ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
             if (owner != null) {
-                owner.sendSystemMessage(Component.literal(kobold.koboldName() + " ").withStyle(tribe.color.chat())
+                owner.displayClientMessage(Component.literal(kobold.koboldName() + " ").withStyle(tribe.color.chat())
                         .append(Component.literal("has become a ").withStyle(net.minecraft.ChatFormatting.WHITE))
                         .append(Component.literal("new tribe member").withStyle(net.minecraft.ChatFormatting.RED))
-                        .append(Component.literal("!").withStyle(net.minecraft.ChatFormatting.WHITE)));
+                        .append(Component.literal("!").withStyle(net.minecraft.ChatFormatting.WHITE)), false);
                 // original i.a(ff): ENTITY_ARROW_HIT_PLAYER and ENTITY_FIREWORK_TWINKLE_FAR, only to the owner
                 owner.playNotifySound(SoundEvents.ARROW_HIT_PLAYER, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 owner.playNotifySound(SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, SoundSource.NEUTRAL, 1.0F, 1.0F);

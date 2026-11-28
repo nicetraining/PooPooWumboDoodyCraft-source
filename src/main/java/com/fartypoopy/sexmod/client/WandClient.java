@@ -125,7 +125,6 @@ public final class WandClient {
                 && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof CompanionEntity ? 1.0F : 0.0F;
     }
 
-    @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(CUSTOMISE);
     }
@@ -209,5 +208,17 @@ public final class WandClient {
                 ? "applied model code to your player-" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1)
                 : "applied model code to this " + girl.originalName()).withStyle(ChatFormatting.YELLOW), true);
         return 1;
+    }
+
+    /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        private ModBus() {
+        }
+
+        @SubscribeEvent
+        public static void registerKeys(RegisterKeyMappingsEvent event) {
+            WandClient.registerKeys(event);
+        }
     }
 }

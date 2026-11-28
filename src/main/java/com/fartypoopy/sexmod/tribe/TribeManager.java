@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -84,7 +84,7 @@ public final class TribeManager {
 
     /** Original ff.a(world, uuid, size): max health 10 - 25 * size. */
     public static CompanionEntity newKobold(ServerLevel level, UUID tribeId, float size, KoboldColor color) {
-        CompanionEntity kobold = ModEntities.get(CompanionKind.KOBOLD).create(level, null, BlockPos.ZERO, MobSpawnType.SPAWN_EGG, false, false);
+        CompanionEntity kobold = ModEntities.get(CompanionKind.KOBOLD).create(level, null, BlockPos.ZERO, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
         if (kobold == null) {
             return null;
         }

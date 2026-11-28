@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.item;
 
+import net.minecraft.world.InteractionResult;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.ChatFormatting;
@@ -10,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,15 +86,15 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag data = player.getPersistentData();
         if (uses(stack) >= MAX_WISHES || data.getBoolean(IN_USE_KEY) || busy(level, player)) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         data.putBoolean(IN_USE_KEY, true);
         data.putInt(TICKS_KEY, 0);
-        return InteractionResultHolder.consume(stack); // 1.12 does not swing the arm for an item use (success would)
+        return InteractionResult.CONSUME; // 1.12 does not swing the arm for an item use (success would)
     }
 
     /** Original cj.a(world, particle, pos, count, radius, rise): a ring of particles, each rising at random(0..rise). */
@@ -172,5 +172,21 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
         if (text != null) {
             tooltip.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    /** 1.21.4: GeckoLib draws the item through its special item model (items/*.json, type geckolib:geckolib). */
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        consumer.accept(new software.bernie.geckolib.animatable.client.GeoRenderProvider() {
+            private com.fartypoopy.sexmod.client.AlliesLampRenderer renderer;
+
+            @Override
+            public software.bernie.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new com.fartypoopy.sexmod.client.AlliesLampRenderer();
+                }
+                return this.renderer;
+            }
+        });
     }
 }

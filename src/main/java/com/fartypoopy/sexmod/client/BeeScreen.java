@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.network.CompanionActionPayload;
@@ -50,7 +51,7 @@ public final class BeeScreen extends Screen {
             PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_sethome"));
             this.onClose();
             if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.sendSystemMessage(Component.translatable("bee.dialogue.home"));
+                this.minecraft.player.displayClientMessage(Component.translatable("bee.dialogue.home"), false);
             }
         }).bounds(0, 0, 20, 20).build());
     }
@@ -62,8 +63,8 @@ public final class BeeScreen extends Screen {
     private void toggleFollow() {
         PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), this.following ? "bee_stop" : "bee_follow"));
         if (this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.sendSystemMessage(Component.translatable(
-                    this.following ? "bee.dialogue.sad" : "bee.dialogue.exited"));
+            this.minecraft.player.displayClientMessage(Component.translatable(
+                    this.following ? "bee.dialogue.sad" : "bee.dialogue.exited"), false);
         }
         this.following = !this.following;
         this.onClose();
@@ -82,8 +83,8 @@ public final class BeeScreen extends Screen {
         this.setHomeButton.setX(this.width / 2 - 10);
         this.setHomeButton.setY(59 - rise);
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(TEXTURE, this.width / 2 - 7, 61 - rise, 32, 0, 15, 15);
-        graphics.blit(TEXTURE, this.width / 2 - 20, 20, this.bee.hasBeeChest() ? 0 : 40, 130, 40, 40);
+        graphics.blit(RenderType::guiTextured, TEXTURE, this.width / 2 - 7, 61 - rise, 32, 0, 15, 15, 256, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, this.width / 2 - 20, 20, this.bee.hasBeeChest() ? 0 : 40, 130, 40, 40, 256, 256);
     }
 
     @Override

@@ -96,7 +96,7 @@ config="${mod_id}.mixins.json"
     modId="geckolib"
     type="required"
     reason="FapCraft character models and animations use GeckoLib."
-    versionRange="[4.9.3]" # bundled (jar-in-jar), pinned: see build.gradle
+    versionRange="[${geckolib_version}]" # bundled (jar-in-jar), pinned: see build.gradle
     ordering="AFTER"
     side="BOTH"
 

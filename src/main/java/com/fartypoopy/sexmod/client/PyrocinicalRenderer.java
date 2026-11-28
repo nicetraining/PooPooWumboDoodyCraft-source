@@ -16,7 +16,19 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /** Original {@code e}: the Pyrocinical is a full-bright 2x2 sprite that always faces the player's view. */
-public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity> {
+public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, EntityState<PyrocinicalEntity>> {
+    @Override
+    public EntityState<PyrocinicalEntity> createRenderState() {
+        return new EntityState<>();
+    }
+
+    @Override
+    public void extractRenderState(PyrocinicalEntity entity, EntityState<PyrocinicalEntity> state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.entity = entity;
+        state.partialTick = partialTick;
+    }
+
     private static final ResourceLocation STANDING = tex("standing");
     private static final ResourceLocation PRAISING = tex("praising");
     private static final ResourceLocation WALKING_1 = tex("walking1");
@@ -34,14 +46,14 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity> {
         return ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "textures/entity/pyrocinical/" + path + ".png");
     }
 
-    @Override
     public ResourceLocation getTextureLocation(PyrocinicalEntity entity) {
         return STANDING;
     }
 
     @Override
-    public void render(PyrocinicalEntity entity, float yaw, float partial, PoseStack pose,
-                       MultiBufferSource buffers, int light) {
+    public void render(EntityState<PyrocinicalEntity> state, PoseStack pose, MultiBufferSource buffers, int light) {
+        PyrocinicalEntity entity = state.entity;
+        float partial = state.partialTick;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;

@@ -1,5 +1,6 @@
 package com.fartypoopy.sexmod.client;
 
+import net.minecraft.client.renderer.RenderType;
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionActions;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
@@ -201,12 +202,12 @@ public final class CompanionActionScreen extends Screen {
         if (this.showFixed) {
             int panelX = (int) Mth.lerp(this.slideIn, -30.0F, 120.0F) - 113;
             if (this.expand > 0.0F) {
-                graphics.blit(TEXTURE, panelX, 60, 0, 0, 32, 130);
+                graphics.blit(RenderType::guiTextured, TEXTURE, panelX, 60, 0, 0, 32, 130, 256, 256);
                 for (int index = 0; index < FIXED_ACTIONS.length; index++) {
                     Button button = this.fixedButtons[index];
                     if (button.visible) {
                         int iconX = this.hoverWidth[index] + 17 + (int) Mth.lerp(this.expand, 0.0F, 23.0F);
-                        graphics.blit(TEXTURE, iconX, button.getY() + 2, ICON_U[index], 0, 16, 16);
+                        graphics.blit(RenderType::guiTextured, TEXTURE, iconX, button.getY() + 2, ICON_U[index], 0, 16, 16, 256, 256);
                     }
                 }
             }
@@ -230,7 +231,7 @@ public final class CompanionActionScreen extends Screen {
                 int textX = x - 12;
                 int textY = y + 4;
                 net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(
-                        graphics, textX, textY, this.font.width(text), 8, 0);
+                        graphics, textX, textY, this.font.width(text), 8, 0, null);
                 graphics.drawString(this.font, text, textX, textY, 0xFFFFFFFF);
                 graphics.renderItem(cost, x, y);
             }

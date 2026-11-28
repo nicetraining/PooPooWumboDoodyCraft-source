@@ -95,8 +95,8 @@ public final class ClientHooks {
         long now = kobold.level().getGameTime();
         if (distance < 10.0D && previous > 2.0D && distance < 2.0D && now - koboldGreetingAt >= 300L) {
             koboldGreetingAt = now;
-            minecraft.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("<")
-                    .append(kobold.getDisplayName()).append("> Hey master!"));
+            minecraft.player.displayClientMessage(net.minecraft.network.chat.Component.literal("<")
+                    .append(kobold.getDisplayName()).append("> Hey master!"), false);
             kobold.playCue("girls.kobold.heymaster.heymaster" + kobold.getRandom().nextInt(6), 1.0F);
         }
     }
@@ -110,7 +110,7 @@ public final class ClientHooks {
     public static void whopa(CompanionEntity girl) {
         net.minecraft.client.player.LocalPlayer local = net.minecraft.client.Minecraft.getInstance().player;
         if (local != null && local.position().distanceTo(girl.position()) < 10.0D) {
-            local.sendSystemMessage(net.minecraft.network.chat.Component.literal("<").append(girl.getDisplayName()).append("> whopa"));
+            local.displayClientMessage(net.minecraft.network.chat.Component.literal("<").append(girl.getDisplayName()).append("> whopa"), false);
         }
     }
 

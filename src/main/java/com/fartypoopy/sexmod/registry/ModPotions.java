@@ -41,6 +41,7 @@ public final class ModPotions {
     public static final DeferredHolder<Potion, Potion> HORNY_POTION = POTIONS.register(
             "horny_potion",
             () -> new Potion(
+                    "horny_potion",
                     new MobEffectInstance(HORNY_EFFECT, 20 * 180),
                     new MobEffectInstance(MobEffects.CONFUSION, 200, 1)
             )

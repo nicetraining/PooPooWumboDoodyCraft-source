@@ -51,7 +51,7 @@ public final class ModEntities {
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(4)
                             .updateInterval(1)
-                            .build(FapCraft.MOD_ID + ":kobold_egg")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "kobold_egg")))
             );
     public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.CustomModelStubEntity>> CUSTOM_MODEL =
             ENTITY_TYPES.register(
@@ -61,7 +61,7 @@ public final class ModEntities {
                             .sized(0.1F, 0.1F)
                             .clientTrackingRange(4)
                             .updateInterval(1)
-                            .build(FapCraft.MOD_ID + ":custom_model")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "custom_model")))
             );
     public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_JENNY =
             registerCompatibility("player_jenny", CompanionKind.JENNY, true);
@@ -92,7 +92,7 @@ public final class ModEntities {
                             .spawnDimensionsScale(4.0F)
                             .clientTrackingRange(4)
                             .updateInterval(1)
-                            .build(FapCraft.MOD_ID + ":friendly_slime")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "friendly_slime")))
             );
     public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.PyrocinicalEntity>> PYROCINICAL =
             ENTITY_TYPES.register(
@@ -102,7 +102,7 @@ public final class ModEntities {
                             .sized(0.6F, 1.8F)
                             .clientTrackingRange(4)
                             .updateInterval(1)
-                            .build(FapCraft.MOD_ID + ":pyrocinical")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "pyrocinical")))
             );
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.LunaHookEntity>> LUNA_HOOK =
@@ -113,7 +113,7 @@ public final class ModEntities {
                             .clientTrackingRange(4)
                             .updateInterval(1)
                             .noSave()
-                            .build(FapCraft.MOD_ID + ":luna_hook")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "luna_hook")))
             );
     public static final DeferredHolder<EntityType<?>, EntityType<EnergyBallEntity>> ENERGY_BALL =
             ENTITY_TYPES.register(
@@ -123,7 +123,7 @@ public final class ModEntities {
                             .clientTrackingRange(4)
                             .updateInterval(1)
                             .noSave()
-                            .build(FapCraft.MOD_ID + ":energy_ball")
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "energy_ball")))
             );
 
     private ModEntities() {
@@ -140,7 +140,7 @@ public final class ModEntities {
                         .sized(kind.width(), kind.height())
                         .clientTrackingRange(4) // original bi: 50 blocks, every tick
                         .updateInterval(1)
-                        .build(id.toString())
+                        .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, id))
         );
         COMPANIONS.put(kind, holder);
         return holder;
@@ -165,7 +165,7 @@ public final class ModEntities {
                         .sized(kind.width(), kind.height())
                         .clientTrackingRange(7) // original bi.b (player forms): 100 blocks, every tick
                         .updateInterval(1)
-                        .build(FapCraft.MOD_ID + ":" + path)
+                        .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, path)))
         );
         COMPATIBILITY_TYPES.add(new CompatibilityType(holder, kind));
         return holder;
