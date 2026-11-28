@@ -6,9 +6,9 @@ import com.fartypoopy.sexmod.registry.ModItems;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.LootTableLoadEvent;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -41,14 +41,12 @@ public final class LampLoot {
             return;
         }
         try {
-            Field field = LootPool.class.getDeclaredField("entries");
-            field.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            List<LootPoolEntryContainer> entries = (List<LootPoolEntryContainer>) field.get(pool);
-            field.set(pool, ImmutableList.<LootPoolEntryContainer>builder()
-                    .addAll(entries)
-                    .add(LootItem.lootTableItem(ModItems.ALLIES_LAMP.get()).setWeight(5).build())
-                    .build());
+            // 1.20.1 runs on SRG names: f_79023_ is LootPool.entries (a final array)
+            Field field = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(LootPool.class, "f_79023_");
+            LootPoolEntryContainer[] entries = (LootPoolEntryContainer[]) field.get(pool);
+            LootPoolEntryContainer[] more = java.util.Arrays.copyOf(entries, entries.length + 1);
+            more[entries.length] = LootItem.lootTableItem(ModItems.ALLIES_LAMP.get()).setWeight(5).build();
+            field.set(pool, more);
         } catch (ReflectiveOperationException exception) {
             FapCraft.LOGGER.error("could not add the Allies Lamp to {}", event.getName(), exception);
         }

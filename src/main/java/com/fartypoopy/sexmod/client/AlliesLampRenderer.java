@@ -49,7 +49,7 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
             if (!show) {
                 return;
             }
-            renderType = RenderType.entityCutoutNoCull(minecraft.player.getSkin().texture());
+            renderType = RenderType.entityCutoutNoCull(minecraft.player.getSkinTextureLocation());
             buffer = bufferSource.getBuffer(renderType);
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,

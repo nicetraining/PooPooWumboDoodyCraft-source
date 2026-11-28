@@ -22,8 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -154,7 +154,7 @@ public final class FapCraftGameTests {
                 new net.minecraft.world.phys.AABB(origin.offset(-4, 0, -4).getCenter(), bia.offset(30, 30, 30).getCenter()));
         // the Bia template itself holds a plank and a door lying on the floor (entities, spawned in 1.12 too)
         drops.removeIf(e -> e.getItem().is(net.minecraft.world.item.Items.BIRCH_PLANKS)
-                || e.getItem().is(net.minecraft.world.item.Items.OAK_DOOR) && e.getItem().getCount() == 2);
+                || e.getItem().is(net.minecraft.world.item.Items.OAK_DOOR) && e.getItem().getCount() % 2 == 0); // two such stacks can merge
         if (!drops.isEmpty()) {
             helper.fail("placing the houses broke blocks: " + drops.stream().map(e -> e.getItem().toString()).toList());
         }
@@ -538,16 +538,15 @@ public final class FapCraftGameTests {
                     continue;
                 }
                 try {
-                    var field = net.minecraft.world.level.storage.loot.LootPool.class.getDeclaredField("entries");
-                    field.setAccessible(true);
-                    for (Object entry : (List<?>) field.get(pool)) {
+                    var field = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(
+                            net.minecraft.world.level.storage.loot.LootPool.class, "f_79023_"); // entries
+                    for (Object entry : (Object[]) field.get(pool)) {
                         if (!(entry instanceof net.minecraft.world.level.storage.loot.entries.LootItem)) {
                             continue;
                         }
-                        var itemField = net.minecraft.world.level.storage.loot.entries.LootItem.class.getDeclaredField("item");
-                        itemField.setAccessible(true);
-                        var holder = (net.minecraft.core.Holder<?>) itemField.get(entry);
-                        if (holder.value() == com.fartypoopy.sexmod.registry.ModItems.ALLIES_LAMP.get()) {
+                        var itemField = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(
+                                net.minecraft.world.level.storage.loot.entries.LootItem.class, "f_79564_"); // item
+                        if (itemField.get(entry) == com.fartypoopy.sexmod.registry.ModItems.ALLIES_LAMP.get()) {
                             if (!name.equals("pool2")) {
                                 helper.fail("the lamp is in " + table + " " + name);
                             }
@@ -1079,7 +1078,7 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 250);
         var level = helper.getLevel();
-        var player = helper.makeMockServerPlayerInLevel(); // a FakePlayer cannot ride and takes no damage
+        var player = mockServerPlayer(helper); // a FakePlayer cannot ride and takes no damage
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().instabuild = false;
         player.moveTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
@@ -1128,7 +1127,7 @@ public final class FapCraftGameTests {
     public static void aBoostDiveDoesNotHurtGalathsRider(GameTestHelper helper) {
         forceArena(helper);
         skyFloor(helper, 20, 250);
-        var player = helper.makeMockServerPlayerInLevel(); // a FakePlayer cannot ride and takes no damage
+        var player = mockServerPlayer(helper); // a FakePlayer cannot ride and takes no damage
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().instabuild = false;
         player.getAbilities().invulnerable = false;
@@ -1579,7 +1578,7 @@ public final class FapCraftGameTests {
 
     private static net.minecraft.server.level.ServerPlayer namedPlayer(GameTestHelper helper, String name) {
         var level = helper.getLevel();
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(level,
                 new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
         if (!level.players().contains(player)) {
             level.addNewPlayer(player);
@@ -1989,7 +1988,7 @@ public final class FapCraftGameTests {
         values.set(2, newEyes.ordinal());
         values.set(3, (values.get(3) + 1) % 8);
         int horn = values.get(3);
-        var player = helper.makeMockServerPlayerInLevel();
+        var player = mockServerPlayer(helper);
         com.fartypoopy.sexmod.network.CustomModelNetwork.applyFromWand(player, kobold, kobold.modelCode(), values);
         helper.runAfterDelay(60, () -> {
             String now = kobold.bodyColor() + " eyes " + kobold.eyeColor() + " size " + kobold.koboldSize() + " horn " + kobold.koboldGene(0);
@@ -2402,10 +2401,34 @@ public final class FapCraftGameTests {
         });
     }
 
+    /**
+     * GameTestHelper.makeMockServerPlayerInLevel on Forge 1.20.1: its connection has no network channel, and Forge's
+     * login hook (NetworkHooks.sendMCRegistryPackets) fails on that. The same player, on an in-memory channel.
+     */
+    private static net.minecraft.server.level.ServerPlayer mockServerPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        return player;
+    }
+
     /** A real ServerPlayer (NeoForge fake player) registered in the test level, so getPlayerByUUID finds it. */
     private static net.minecraft.server.level.ServerPlayer serverPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(level,
                 new com.mojang.authlib.GameProfile(UUID.randomUUID(), "goblin_tester"));
         if (!level.players().contains(player)) {
             level.addNewPlayer(player);

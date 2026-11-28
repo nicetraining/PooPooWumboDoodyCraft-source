@@ -12,45 +12,45 @@ import com.fartypoopy.sexmod.item.NpcEditorWandItem;
 import com.fartypoopy.sexmod.item.TribeEggItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 public final class ModItems {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FapCraft.MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.ITEMS, FapCraft.MOD_ID);
     public static final DeferredRegister<net.minecraft.world.item.CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, FapCraft.MOD_ID);
 
-    public static final DeferredItem<AlliesLampItem> ALLIES_LAMP = ITEMS.register(
+    public static final RegistryObject<AlliesLampItem> ALLIES_LAMP = ITEMS.register(
             "allies_lamp",
             () -> new AlliesLampItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<DragonStaffItem> DRAGON_STAFF = ITEMS.register(
+    public static final RegistryObject<DragonStaffItem> DRAGON_STAFF = ITEMS.register(
             "dragon_staff",
             () -> new DragonStaffItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<TribeEggItem> TRIBE_EGG = ITEMS.register(
+    public static final RegistryObject<TribeEggItem> TRIBE_EGG = ITEMS.register(
             "tribe_egg",
             () -> new TribeEggItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<GalathCoinItem> GALATH_COIN = ITEMS.register(
+    public static final RegistryObject<GalathCoinItem> GALATH_COIN = ITEMS.register(
             "galath_coin",
             () -> new GalathCoinItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<NpcEditorWandItem> NPC_EDITOR_WAND = ITEMS.register(
+    public static final RegistryObject<NpcEditorWandItem> NPC_EDITOR_WAND = ITEMS.register(
             "npc_editor_wand",
             () -> new NpcEditorWandItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<KoboldEggItem> KOBOLD_EGG_ITEM = ITEMS.register(
+    public static final RegistryObject<KoboldEggItem> KOBOLD_EGG_ITEM = ITEMS.register(
             "kobold_egg_item",
             () -> new KoboldEggItem(new Item.Properties().stacksTo(1))
     );
-    public static final DeferredItem<LegacyPurposeItem> WINCHESTER = ITEMS.register(
+    public static final RegistryObject<LegacyPurposeItem> WINCHESTER = ITEMS.register(
             "winchester",
             () -> new LegacyPurposeItem(
                     new Item.Properties(),
@@ -58,11 +58,11 @@ public final class ModItems {
                     0
             )
     );
-    public static final DeferredItem<LunaRodItem> LUNA_ROD = ITEMS.register(
+    public static final RegistryObject<LunaRodItem> LUNA_ROD = ITEMS.register(
             "luna_rod",
             () -> new LunaRodItem(new Item.Properties().durability(64))
     );
-    private static final Map<CompanionKind, DeferredItem<DeferredSpawnEggItem>> SPAWN_EGGS =
+    private static final Map<CompanionKind, RegistryObject<ForgeSpawnEggItem>> SPAWN_EGGS =
             new EnumMap<>(CompanionKind.class);
 
     static {
@@ -72,7 +72,7 @@ public final class ModItems {
             }
             SPAWN_EGGS.put(kind, ITEMS.register(
                     kind.spawnEggPath(),
-                    () -> new DeferredSpawnEggItem(
+                    () -> new ForgeSpawnEggItem(
                             () -> ModEntities.get(kind),
                             kind.primaryEggColor(),
                             kind.secondaryEggColor(),
@@ -83,7 +83,7 @@ public final class ModItems {
     }
 
     /** Not in the original (kept at the user's request): one tab with every item and spawn egg of the mod. */
-    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.CreativeModeTab, net.minecraft.world.item.CreativeModeTab> FAPCRAFT_TAB =
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.CreativeModeTab> FAPCRAFT_TAB =
             CREATIVE_TABS.register("fapcraft", () -> net.minecraft.world.item.CreativeModeTab.builder()
                     .title(net.minecraft.network.chat.Component.translatable("itemGroup.sexmod"))
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -120,7 +120,7 @@ public final class ModItems {
     private ModItems() {
     }
 
-    public static DeferredItem<DeferredSpawnEggItem> spawnEgg(CompanionKind kind) {
+    public static RegistryObject<ForgeSpawnEggItem> spawnEgg(CompanionKind kind) {
         return SPAWN_EGGS.get(kind);
     }
 

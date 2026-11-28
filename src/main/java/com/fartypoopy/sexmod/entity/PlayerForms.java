@@ -17,11 +17,11 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.EnumMap;
@@ -203,7 +203,7 @@ public final class PlayerForms {
             // original fu (respawn) / dimension change: the form goes where her player is
             Vec3 at = owner.position();
             float yaw = owner.getYRot();
-            form.changeDimension(owner.serverLevel(), new net.neoforged.neoforge.common.util.ITeleporter() {
+            form.changeDimension(owner.serverLevel(), new net.minecraftforge.common.util.ITeleporter() {
                 @Override
                 public net.minecraft.world.level.portal.PortalInfo getPortalInfo(net.minecraft.world.entity.Entity entity,
                         ServerLevel destination, java.util.function.Function<ServerLevel, net.minecraft.world.level.portal.PortalInfo> fallback) {
@@ -321,7 +321,7 @@ public final class PlayerForms {
 
     /** Original fu.a(RightClickBlock): sneak-clicking a bed puts a Jenny, Ellie or Luna form on its free side to wait. */
     @SubscribeEvent
-    public static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+    public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         CompanionEntity form = player.level().isClientSide
                 ? com.fartypoopy.sexmod.client.ClientFormAccess.formOf(player.getUUID())
@@ -382,8 +382,8 @@ public final class PlayerForms {
 
     /** Original co.a(PlayerTickEvent): after 100 ticks of the potion the player is offered the girls. */
     @SubscribeEvent
-    public static void onPlayerTick(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void onPlayerTick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         if (!(event.player instanceof ServerPlayer player)) {
@@ -820,7 +820,7 @@ public final class PlayerForms {
      * (eq.c(player): only while she does nothing, nobody carries her yet and he carries no other goblin).
      */
     @SubscribeEvent
-    public static void onPickUpGoblin(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+    public static void onPickUpGoblin(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer carrier) || !(event.getTarget() instanceof ServerPlayer target)
                 || !carrier.isShiftKeyDown()) {
             return;

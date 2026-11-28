@@ -93,7 +93,7 @@ public final class FormPickerScreen extends Screen {
 
     /** Original b5.drawScreen draws no background: the world stays sharp and undimmed. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
     }
 
     @Override
@@ -116,8 +116,8 @@ public final class FormPickerScreen extends Screen {
         entity.yHeadRotO = entity.getYRot();
         PlayerFormClient.drawingPickerPlayer = true;
         try {
-            InventoryScreen.renderEntityInInventory(graphics, this.width / 2.0F, this.height / 2.0F + 20.0F, 30,
-                    new Vector3f(), new Quaternionf().rotateZ((float) Math.PI), null, entity);
+            InventoryScreen.renderEntityInInventory(graphics, this.width / 2, this.height / 2 + 20, 30,
+                    new Quaternionf().rotateZ((float) Math.PI), null, entity);
         } finally {
             PlayerFormClient.drawingPickerPlayer = false;
         }

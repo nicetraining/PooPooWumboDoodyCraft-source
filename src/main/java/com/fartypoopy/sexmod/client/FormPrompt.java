@@ -7,10 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientChatEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ClientChatEvent;
 import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 /**
@@ -48,8 +48,8 @@ public final class FormPrompt {
     }
 
     @SubscribeEvent
-    public static void onTick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void onTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         if (pending == null) {

@@ -29,11 +29,6 @@ public final class GalathBindingData extends SavedData {
     private static final String BINDINGS_TAG = "Bindings";
     private static final String OWNER_TAG = "Owner";
     private static final String ENTITY_TAG = "Entity";
-    private static final Factory<GalathBindingData> FACTORY = new Factory<>(
-            GalathBindingData::new,
-            GalathBindingData::load,
-            DataFixTypes.LEVEL
-    );
 
     private final Map<UUID, UUID> activeByOwner = new HashMap<>();
     /** Original v.i: players whose Galath has adopted a daughter (Manglelie); she is recreated on every summon. */
@@ -51,7 +46,7 @@ public final class GalathBindingData extends SavedData {
     public static GalathBindingData get(MinecraftServer server) {
         return server.overworld()
                 .getDataStorage()
-                .computeIfAbsent(FACTORY, DATA_NAME);
+                .computeIfAbsent(GalathBindingData::load, GalathBindingData::new, DATA_NAME);
     }
 
     private static GalathBindingData load(

@@ -11,11 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -26,24 +26,24 @@ public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, FapCraft.MOD_ID);
 
-    private static final Map<CompanionKind, DeferredHolder<EntityType<?>, EntityType<CompanionEntity>>> COMPANIONS =
+    private static final Map<CompanionKind, RegistryObject<EntityType<CompanionEntity>>> COMPANIONS =
             new EnumMap<>(CompanionKind.class);
     private static final List<CompatibilityType> COMPATIBILITY_TYPES = new ArrayList<>();
 
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> JENNY = register(CompanionKind.JENNY);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> ELLIE = register(CompanionKind.ELLIE);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> SLIME = register(CompanionKind.SLIME);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> BIA = register(CompanionKind.BIA);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> BEE = register(CompanionKind.BEE);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> LUNA = register(CompanionKind.LUNA);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> ALLIE = register(CompanionKind.ALLIE);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> KOBOLD = register(CompanionKind.KOBOLD);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> GOBLIN = register(CompanionKind.GOBLIN);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> GALATH = register(CompanionKind.GALATH);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> MANGLELIE =
+    public static final RegistryObject<EntityType<CompanionEntity>> JENNY = register(CompanionKind.JENNY);
+    public static final RegistryObject<EntityType<CompanionEntity>> ELLIE = register(CompanionKind.ELLIE);
+    public static final RegistryObject<EntityType<CompanionEntity>> SLIME = register(CompanionKind.SLIME);
+    public static final RegistryObject<EntityType<CompanionEntity>> BIA = register(CompanionKind.BIA);
+    public static final RegistryObject<EntityType<CompanionEntity>> BEE = register(CompanionKind.BEE);
+    public static final RegistryObject<EntityType<CompanionEntity>> LUNA = register(CompanionKind.LUNA);
+    public static final RegistryObject<EntityType<CompanionEntity>> ALLIE = register(CompanionKind.ALLIE);
+    public static final RegistryObject<EntityType<CompanionEntity>> KOBOLD = register(CompanionKind.KOBOLD);
+    public static final RegistryObject<EntityType<CompanionEntity>> GOBLIN = register(CompanionKind.GOBLIN);
+    public static final RegistryObject<EntityType<CompanionEntity>> GALATH = register(CompanionKind.GALATH);
+    public static final RegistryObject<EntityType<CompanionEntity>> MANGLELIE =
             register(CompanionKind.MANGLELIE);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<KoboldEggEntity>> KOBOLD_EGG =
+    public static final RegistryObject<EntityType<KoboldEggEntity>> KOBOLD_EGG =
             ENTITY_TYPES.register(
                     "kobold_egg",
                     () -> EntityType.Builder.<KoboldEggEntity>of(KoboldEggEntity::new, MobCategory.CREATURE)
@@ -52,7 +52,7 @@ public final class ModEntities {
                             .updateInterval(1)
                             .build(FapCraft.MOD_ID + ":kobold_egg")
             );
-    public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.CustomModelStubEntity>> CUSTOM_MODEL =
+    public static final RegistryObject<EntityType<com.fartypoopy.sexmod.entity.CustomModelStubEntity>> CUSTOM_MODEL =
             ENTITY_TYPES.register(
                     "custom_model",
                     () -> EntityType.Builder.<com.fartypoopy.sexmod.entity.CustomModelStubEntity>of(
@@ -62,27 +62,27 @@ public final class ModEntities {
                             .updateInterval(1)
                             .build(FapCraft.MOD_ID + ":custom_model")
             );
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_JENNY =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_JENNY =
             registerCompatibility("player_jenny", CompanionKind.JENNY, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_ELLIE =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_ELLIE =
             registerCompatibility("player_ellie", CompanionKind.ELLIE, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_SLIME =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_SLIME =
             registerCompatibility("player_slime", CompanionKind.SLIME, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_BIA =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_BIA =
             registerCompatibility("player_bia", CompanionKind.BIA, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_BEE =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_BEE =
             registerCompatibility("player_bee", CompanionKind.BEE, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_ALLIE =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_ALLIE =
             registerCompatibility("player_allie", CompanionKind.ALLIE, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_KOBOLD =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_KOBOLD =
             registerCompatibility("player_kobold", CompanionKind.KOBOLD, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_GOBLIN =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_GOBLIN =
             registerCompatibility("player_goblin", CompanionKind.GOBLIN, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_LUNA =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_LUNA =
             registerCompatibility("player_luna", CompanionKind.LUNA, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> PLAYER_GALATH =
+    public static final RegistryObject<EntityType<CompanionEntity>> PLAYER_GALATH =
             registerCompatibility("player_galath", CompanionKind.GALATH, true);
-    public static final DeferredHolder<EntityType<?>, EntityType<FriendlySlimeEntity>> FRIENDLY_SLIME =
+    public static final RegistryObject<EntityType<FriendlySlimeEntity>> FRIENDLY_SLIME =
             ENTITY_TYPES.register(
                     "friendly_slime",
                     () -> EntityType.Builder.<FriendlySlimeEntity>of(FriendlySlimeEntity::new, MobCategory.CREATURE)
@@ -91,7 +91,7 @@ public final class ModEntities {
                             .updateInterval(1)
                             .build(FapCraft.MOD_ID + ":friendly_slime")
             );
-    public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.PyrocinicalEntity>> PYROCINICAL =
+    public static final RegistryObject<EntityType<com.fartypoopy.sexmod.entity.PyrocinicalEntity>> PYROCINICAL =
             ENTITY_TYPES.register(
                     "pyrocinical",
                     () -> EntityType.Builder.<com.fartypoopy.sexmod.entity.PyrocinicalEntity>of(
@@ -102,7 +102,7 @@ public final class ModEntities {
                             .build(FapCraft.MOD_ID + ":pyrocinical")
             );
 
-    public static final DeferredHolder<EntityType<?>, EntityType<com.fartypoopy.sexmod.entity.LunaHookEntity>> LUNA_HOOK =
+    public static final RegistryObject<EntityType<com.fartypoopy.sexmod.entity.LunaHookEntity>> LUNA_HOOK =
             ENTITY_TYPES.register(
                     "luna_hook",
                     () -> EntityType.Builder.<com.fartypoopy.sexmod.entity.LunaHookEntity>of(com.fartypoopy.sexmod.entity.LunaHookEntity::new, MobCategory.MISC)
@@ -112,7 +112,7 @@ public final class ModEntities {
                             .noSave()
                             .build(FapCraft.MOD_ID + ":luna_hook")
             );
-    public static final DeferredHolder<EntityType<?>, EntityType<EnergyBallEntity>> ENERGY_BALL =
+    public static final RegistryObject<EntityType<EnergyBallEntity>> ENERGY_BALL =
             ENTITY_TYPES.register(
                     "energy_ball",
                     () -> EntityType.Builder.<EnergyBallEntity>of(EnergyBallEntity::new, MobCategory.MISC)
@@ -126,9 +126,9 @@ public final class ModEntities {
     private ModEntities() {
     }
 
-    private static DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> register(CompanionKind kind) {
+    private static RegistryObject<EntityType<CompanionEntity>> register(CompanionKind kind) {
         ResourceLocation id = new ResourceLocation(FapCraft.MOD_ID, kind.registryPath());
-        DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> holder = ENTITY_TYPES.register(
+        RegistryObject<EntityType<CompanionEntity>> holder = ENTITY_TYPES.register(
                 kind.registryPath(),
                 () -> EntityType.Builder.<CompanionEntity>of(
                                 (entityType, level) -> new CompanionEntity(entityType, level, kind),
@@ -143,12 +143,12 @@ public final class ModEntities {
         return holder;
     }
 
-    private static DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> registerCompatibility(
+    private static RegistryObject<EntityType<CompanionEntity>> registerCompatibility(
             String path,
             CompanionKind kind,
             boolean technicalProxy
     ) {
-        DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> holder = ENTITY_TYPES.register(
+        RegistryObject<EntityType<CompanionEntity>> holder = ENTITY_TYPES.register(
                 path,
                 () -> EntityType.Builder.<CompanionEntity>of(
                                 (entityType, level) -> new CompanionEntity(
@@ -211,7 +211,7 @@ public final class ModEntities {
     }
 
     private record CompatibilityType(
-            DeferredHolder<EntityType<?>, EntityType<CompanionEntity>> holder,
+            RegistryObject<EntityType<CompanionEntity>> holder,
             CompanionKind kind
     ) {
     }

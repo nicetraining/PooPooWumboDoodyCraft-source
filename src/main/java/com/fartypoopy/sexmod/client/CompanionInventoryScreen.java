@@ -27,6 +27,7 @@ public final class CompanionInventoryScreen extends AbstractContainerScreen<Comp
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics); // 1.20.1: Screen.render does not draw the background itself
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

@@ -54,6 +54,6 @@ public final class NameTribeScreen extends Screen {
 
     /** Original g7.drawScreen draws no background: the world stays sharp and undimmed. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
     }
 }

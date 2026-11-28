@@ -78,7 +78,7 @@ public final class GoblinWheelScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
         // the world stays visible
     }
 

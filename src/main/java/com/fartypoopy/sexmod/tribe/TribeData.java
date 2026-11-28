@@ -21,12 +21,11 @@ import java.util.UUID;
 /** Original "tribes" WorldSavedData (ax.b), kept once per save in the overworld storage. */
 public final class TribeData extends SavedData {
     private static final String NAME = "tribes";
-    private static final Factory<TribeData> FACTORY = new Factory<>(TribeData::new, TribeData::load, DataFixTypes.LEVEL);
 
     private final Map<UUID, Tribe> tribes = new LinkedHashMap<>();
 
     public static TribeData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TribeData::load, TribeData::new, NAME);
     }
 
     public Tribe tribe(UUID id) {

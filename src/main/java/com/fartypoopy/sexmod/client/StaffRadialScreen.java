@@ -107,7 +107,7 @@ public final class StaffRadialScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
         // no darkened background: the world stays visible
     }
 

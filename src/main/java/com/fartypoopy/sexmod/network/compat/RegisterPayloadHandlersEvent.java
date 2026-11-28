@@ -1,56 +1,42 @@
 package com.fartypoopy.sexmod.network.compat;
 
 import java.util.function.BiConsumer;
-import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
-import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
 
-/** 1.20.5's registrar calls (playToServer / playToClient with a type and codec) on 1.20.4's payload registrar. */
+/** 1.20.5's registrar calls (playToServer / playToClient with a type and codec), collected for the mod's Forge channel. */
 public final class RegisterPayloadHandlersEvent {
-    private final RegisterPayloadHandlerEvent event;
-
-    public RegisterPayloadHandlersEvent(RegisterPayloadHandlerEvent event) {
-        this.event = event;
-    }
-
     public Registrar registrar(String version) {
-        return new Registrar(this.event.registrar(com.fartypoopy.sexmod.FapCraft.MOD_ID).versioned(version));
+        return new Registrar();
     }
 
     public static final class Registrar {
-        private final IPayloadRegistrar registrar;
-
-        private Registrar(IPayloadRegistrar registrar) {
-            this.registrar = registrar;
+        private Registrar() {
         }
 
         public <T extends CustomPacketPayload> Registrar playToServer(CustomPacketPayload.Type<T> type,
                 StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, IPayloadContext> handler) {
             CustomPacketPayload.CODECS.put(type.id(), codec);
-            this.registrar.play(type.id(), reader(codec),
-                    handlers -> handlers.server((payload, context) -> handler.accept(payload, new IPayloadContext(context))));
+            Net.TO_SERVER.put(type.id(), cast(handler));
             return this;
         }
 
         public <T extends CustomPacketPayload> Registrar playToClient(CustomPacketPayload.Type<T> type,
                 StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, IPayloadContext> handler) {
             CustomPacketPayload.CODECS.put(type.id(), codec);
-            this.registrar.play(type.id(), reader(codec),
-                    handlers -> handlers.client((payload, context) -> handler.accept(payload, new IPayloadContext(context))));
+            Net.TO_CLIENT.put(type.id(), cast(handler));
             return this;
         }
 
         public <T extends CustomPacketPayload> Registrar playBidirectional(CustomPacketPayload.Type<T> type,
                 StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, IPayloadContext> handler) {
-            CustomPacketPayload.CODECS.put(type.id(), codec);
-            this.registrar.play(type.id(), reader(codec), handlers -> handlers
-                    .client((payload, context) -> handler.accept(payload, new IPayloadContext(context)))
-                    .server((payload, context) -> handler.accept(payload, new IPayloadContext(context))));
+            this.playToServer(type, codec, handler);
+            Net.TO_CLIENT.put(type.id(), cast(handler));
             return this;
         }
 
-        private static <T> FriendlyByteBuf.Reader<T> reader(StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
-            return buf -> codec.decode(buf instanceof RegistryFriendlyByteBuf registry ? registry : new RegistryFriendlyByteBuf(buf));
+        @SuppressWarnings("unchecked")
+        private static <T extends CustomPacketPayload> BiConsumer<CustomPacketPayload, IPayloadContext> cast(
+                BiConsumer<T, IPayloadContext> handler) {
+            return (payload, context) -> handler.accept((T) payload, context);
         }
     }
 }

@@ -4,18 +4,18 @@ import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 /**
  * The old mod registered a non-ticking fire block used by scripted scenes.
  * Keeping the same ID prevents missing-registry errors in migrated worlds.
  */
 public final class ModBlocks {
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(FapCraft.MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS = DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.BLOCKS, FapCraft.MOD_ID);
 
-    public static final DeferredBlock<Block> FIRE = BLOCKS.register(
+    public static final RegistryObject<Block> FIRE = BLOCKS.register(
             "fire",
             () -> new CampFireBlock(
             BlockBehaviour.Properties.of()

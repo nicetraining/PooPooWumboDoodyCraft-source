@@ -4,12 +4,11 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.registry.ModEntities;
 import com.fartypoopy.sexmod.registry.ModMenus;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 
 // NeoForge 21.0 (1.21) does not route events by type: mod-bus subscribers must say so
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -37,9 +36,9 @@ public final class ClientModEvents {
      * The GeckoLib item renderers. NeoForge 20.6 (1.20.6) has no RegisterClientExtensionsEvent: each item hands these over in
      * its initializeClient (client only).
      */
-    public static net.neoforged.neoforge.client.extensions.common.IClientItemExtensions itemExtensions(
+    public static net.minecraftforge.client.extensions.common.IClientItemExtensions itemExtensions(
             java.util.function.Supplier<net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer> factory) {
-        return new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+        return new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
             private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer renderer;
 
             @Override
@@ -58,22 +57,25 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
-    public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+    public static void clientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         CustomModelClient.install();
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.NPC_EDITOR_WAND.get(),
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "active"), WandClient::activeProperty));
+                new net.minecraft.resources.ResourceLocation("active"), WandClient::activeProperty));
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.LUNA_ROD.get(),
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "cast"),
+                new net.minecraft.resources.ResourceLocation("cast"),
                 (stack, level, entity, seed) -> entity instanceof com.fartypoopy.sexmod.entity.CompanionEntity companion
                         && companion.fishCast() ? 1.0F : 0.0F));
     }
 
     @SubscribeEvent
-    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.COMPANION_INVENTORY.get(), CompanionInventoryScreen::new);
-        event.register(ModMenus.COMPANION_STORAGE.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
+    public static void registerMenuScreens(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.COMPANION_INVENTORY.get(), CompanionInventoryScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.COMPANION_STORAGE.get(),
+                    net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
+        });
     }
 
     /** 1.12 EntityRenderer: the in-game overlay (and every RenderGameOverlayEvent HUD) is skipped while F1 hides the GUI. */
@@ -85,16 +87,16 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll(
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "transition"),
+                "transition",
                 (gui, graphics, delta, width, height) -> { if (overlayShown()) TransitionOverlay.render(graphics, delta); });
         event.registerAboveAll(
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "scene_hud"),
+                "scene_hud",
                 (gui, graphics, delta, width, height) -> { if (overlayShown()) SceneHud.render(graphics, delta); });
         event.registerAboveAll(
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "flight_hud"),
+                "flight_hud",
                 (gui, graphics, delta, width, height) -> { if (overlayShown()) FlightHud.render(graphics, delta); });
         event.registerAboveAll(
-                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "escape_hud"),
+                "escape_hud",
                 (gui, graphics, delta, width, height) -> { if (overlayShown()) EscapeHud.render(graphics, delta); });
     }
 }

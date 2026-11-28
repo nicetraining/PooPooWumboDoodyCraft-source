@@ -4,9 +4,9 @@ import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 /**
  * The houses and goblin lairs as 1.21 structures (data/sexmod/worldgen/structure, structure_set and the
@@ -19,14 +19,14 @@ public final class ModStructures {
     private static final DeferredRegister<StructurePieceType> PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, FapCraft.MOD_ID);
 
-    public static final DeferredHolder<StructureType<?>, StructureType<GirlHouseStructure>> GIRL_HOUSE =
+    public static final RegistryObject<StructureType<GirlHouseStructure>> GIRL_HOUSE =
             TYPES.register("girl_house", () -> () -> GirlHouseStructure.CODEC.codec());
-    public static final DeferredHolder<StructureType<?>, StructureType<GoblinLairStructure>> GOBLIN_LAIR =
+    public static final RegistryObject<StructureType<GoblinLairStructure>> GOBLIN_LAIR =
             TYPES.register("goblin_lair", () -> () -> GoblinLairStructure.CODEC.codec());
 
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> GIRL_HOUSE_PIECE =
+    public static final RegistryObject<StructurePieceType> GIRL_HOUSE_PIECE =
             PIECES.register("girl_house", () -> (StructurePieceType.ContextlessType) GirlHouseStructure.Piece::new);
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> GOBLIN_LAIR_PIECE =
+    public static final RegistryObject<StructurePieceType> GOBLIN_LAIR_PIECE =
             PIECES.register("goblin_lair", () -> (StructurePieceType.ContextlessType) GoblinLairStructure.Piece::new);
 
     private ModStructures() {

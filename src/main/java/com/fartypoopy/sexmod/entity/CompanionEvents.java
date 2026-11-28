@@ -1,14 +1,14 @@
 package com.fartypoopy.sexmod.entity;
 
 import com.fartypoopy.sexmod.FapCraft;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.fartypoopy.sexmod.data.GalathBindingData;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.BlockEvent;
 
 /** Damage rules that apply to companions from outside their own class. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID)
@@ -16,7 +16,7 @@ public final class CompanionEvents {
 
     /** Original ap$a: logging out ends a lamp rub (the flag is kept in the player's saved data). */
     @SubscribeEvent
-    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+    public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         event.getEntity().getPersistentData().putBoolean(com.fartypoopy.sexmod.item.AlliesLampItem.IN_USE_KEY, false);
     }
     private CompanionEvents() {
@@ -24,7 +24,7 @@ public final class CompanionEvents {
 
     /** Original cc.PlayerChangedDimensionEvent: Galath goes back into the coin when her owner changes dimension. */
     @SubscribeEvent
-    public static void onDimensionChange(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
+    public static void onDimensionChange(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             var server = player.getServer();
             carryGoblinAcross(event, player);
@@ -41,7 +41,7 @@ public final class CompanionEvents {
     }
 
     /** Original e3$c: a goblin on the player's shoulder is re-created in the new dimension and the old one removed. */
-    private static void carryGoblinAcross(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event,
+    private static void carryGoblinAcross(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event,
                                           net.minecraft.server.level.ServerPlayer player) {
         var server = player.getServer();
         var from = server.getLevel(event.getFrom());
@@ -94,7 +94,7 @@ public final class CompanionEvents {
      * once (adults only; the effect is dropped from every animal), and a villager gets a one-off breeding goal.
      */
     @SubscribeEvent
-    public static void onAnimalTick(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent event) {
+    public static void onAnimalTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
         if (event.getEntity().level().isClientSide) {
             return;
         }
@@ -169,9 +169,9 @@ public final class CompanionEvents {
             net.minecraft.world.entity.AgeableMob child = this.self.getBreedOffspring(serverLevel, this.partner);
             this.partner.setAge(6000);
             this.self.setAge(6000);
-            net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent event =
-                    new net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent(this.self, this.partner, child);
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled()
+            net.minecraftforge.event.entity.living.BabyEntitySpawnEvent event =
+                    new net.minecraftforge.event.entity.living.BabyEntitySpawnEvent(this.self, this.partner, child);
+            if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)
                     || event.getChild() == null) {
                 return;
             }
@@ -221,7 +221,7 @@ public final class CompanionEvents {
 
     /** Original f8.b: arrows shot by Manglelie pass through every companion. */
     @SubscribeEvent
-    public static void onArrowImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
+    public static void onArrowImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
         if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
                 && arrow.getOwner() instanceof CompanionEntity shooter && shooter.kind() == CompanionKind.MANGLELIE
                 && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
@@ -247,7 +247,7 @@ public final class CompanionEvents {
 
     /** Original CheckSpawn hijack: a natural Wither Skeleton or Blaze may become the wild Galath boss instead. */
     @SubscribeEvent
-    public static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+    public static void onFinalizeSpawn(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
         var mob = event.getEntity();
         if (!(mob instanceof net.minecraft.world.entity.monster.WitherSkeleton)
                 && !(mob instanceof net.minecraft.world.entity.monster.Blaze)) {

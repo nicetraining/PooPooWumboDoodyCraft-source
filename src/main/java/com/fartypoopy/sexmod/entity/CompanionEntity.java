@@ -911,7 +911,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() {
+    public net.minecraftforge.entity.PartEntity<?>[] getParts() {
         return this.boss == null ? super.getParts() : this.boss.parts();
     }
 
@@ -1706,7 +1706,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             }
             if (this.isMaster(player)) {
                 if (!client && player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.openMenu(
+                    net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer,
                             new SimpleMenuProvider(
                                     (containerId, inventory, ignored) -> new net.minecraft.world.inventory.ChestMenu(
                                             com.fartypoopy.sexmod.registry.ModMenus.COMPANION_STORAGE.get(),
@@ -1943,7 +1943,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (this.action() == CompanionAction.GALATH_MASTURBATE || !this.canUsePanel(player) || player.distanceToSqr(this) > 64.0D) {
             return false;
         }
-        player.openMenu(
+        net.minecraftforge.network.NetworkHooks.openScreen(player,
                 new SimpleMenuProvider(
                         (containerId, inventory, ignored) ->
                                 new CompanionInventoryMenu(containerId, inventory, this),
@@ -2052,7 +2052,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 || player.distanceToSqr(this) > 64.0D) {
             return false;
         }
-        player.openMenu(
+        net.minecraftforge.network.NetworkHooks.openScreen(player,
                 new SimpleMenuProvider(
                         (containerId, inventory, ignored) -> new net.minecraft.world.inventory.ChestMenu(
                                 com.fartypoopy.sexmod.registry.ModMenus.COMPANION_STORAGE.get(),

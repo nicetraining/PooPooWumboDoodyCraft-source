@@ -84,7 +84,7 @@ public final class CompanionActionScreen extends Screen {
 
     /** Original m.drawScreen draws no background: the world stays sharp and undimmed behind the buttons. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
     }
 
     @Override

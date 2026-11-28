@@ -1,22 +1,25 @@
 package com.fartypoopy.sexmod.network.compat;
 
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.PlayPayloadContext;
+import net.minecraftforge.network.NetworkEvent;
 
-/** 1.20.5's payload context on top of 1.20.4's. */
+/** 1.20.5's payload context on top of Forge's network context. */
 public final class IPayloadContext {
-    private final PlayPayloadContext context;
+    private final NetworkEvent.Context context;
 
-    IPayloadContext(PlayPayloadContext context) {
+    IPayloadContext(NetworkEvent.Context context) {
         this.context = context;
     }
 
-    public java.util.concurrent.CompletableFuture<Void> enqueueWork(Runnable task) {
-        return this.context.workHandler().submitAsync(task);
+    public void enqueueWork(Runnable task) {
+        this.context.enqueueWork(task);
     }
 
     /** The sender on the server; the local player on the client. */
     public Player player() {
-        return this.context.player().orElse(null);
+        if (this.context.getDirection().getReceptionSide().isClient()) {
+            return ClientPlayerAccess.player();
+        }
+        return this.context.getSender();
     }
 }

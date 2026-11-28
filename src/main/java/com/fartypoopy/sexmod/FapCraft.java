@@ -7,10 +7,9 @@ import com.fartypoopy.sexmod.registry.ModItems;
 import com.fartypoopy.sexmod.registry.ModMenus;
 import com.fartypoopy.sexmod.registry.ModPotions;
 import com.fartypoopy.sexmod.registry.ModSounds;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.MinecraftForge;
 import org.slf4j.Logger;
 
 /**
@@ -53,10 +52,11 @@ public final class FapCraft {
         }
     }
 
-    public FapCraft(IEventBus modEventBus, ModContainer modContainer) {
-        net.neoforged.fml.ModLoadingContext.get().registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
-        net.neoforged.fml.ModLoadingContext.get().registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+    public FapCraft() {
+        IEventBus modEventBus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, Config.SPEC);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             registerAnimationVariables();
         }
         ModBlocks.register(modEventBus);
@@ -67,8 +67,8 @@ public final class FapCraft {
         ModSounds.register(modEventBus);
         com.fartypoopy.sexmod.worldgen.ModStructures.register(modEventBus);
 
-        modEventBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent event) -> {
-            var payloads = new com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent(event);
+        {
+            var payloads = new com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent();
             com.fartypoopy.sexmod.network.CompanionActionPayload.register(payloads);
             com.fartypoopy.sexmod.network.OpenSceneMenuPayload.register(payloads);
             com.fartypoopy.sexmod.network.TransitionPayload.register(payloads);
@@ -81,10 +81,11 @@ public final class FapCraft {
             com.fartypoopy.sexmod.network.GoblinWheelPayload.register(payloads);
             com.fartypoopy.sexmod.network.CustomModelNetwork.register(payloads);
             com.fartypoopy.sexmod.network.PlayerFormNetwork.register(payloads);
-        });
+            com.fartypoopy.sexmod.network.compat.Net.init();
+        }
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
-        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+        modEventBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) ->
                 event.enqueueWork(ModPotions::registerBrewingRecipes));
 
         LOGGER.info("Loading FapCraft compatibility port for Minecraft 1.21.1");

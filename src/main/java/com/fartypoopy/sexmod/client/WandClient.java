@@ -13,11 +13,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.List;
@@ -110,7 +110,7 @@ public final class WandClient {
     }
 
     @SubscribeEvent
-    public static void onLeftClickEmpty(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty event) {
+    public static void onLeftClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty event) {
         if (NpcEditorWandItem.holding(event.getEntity())) {
             noPlayerGirl();
         }
@@ -130,8 +130,8 @@ public final class WandClient {
 
     /** Original a$b.a(KeyInputEvent). */
     @SubscribeEvent
-    public static void onKey(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void onKey(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

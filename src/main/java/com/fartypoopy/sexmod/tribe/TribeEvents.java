@@ -20,17 +20,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.ArrayDeque;
@@ -50,7 +50,7 @@ public final class TribeEvents {
 
     /** Original g3: 0.004 of newly generated chunks get a wild tribe at the chunk centre (not in flat worlds). */
     @SubscribeEvent
-    public static void onChunkLoad(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
+    public static void onChunkLoad(net.minecraftforge.event.level.ChunkEvent.Load event) {
         if (!com.fartypoopy.sexmod.Config.SHOULD_GEN_BUILDINGS.get() || !event.isNewChunk() || !(event.getLevel() instanceof ServerLevel level) || level.isFlat()
                 || level.dimensionType().hasCeiling() || level.dimension() == net.minecraft.world.level.Level.END) {
             return;
@@ -63,8 +63,8 @@ public final class TribeEvents {
     }
 
     @SubscribeEvent
-    public static void onServerTick(net.neoforged.neoforge.event.TickEvent.ServerTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         if (event.getServer().getTickCount() % 100 == 0) {

@@ -26,7 +26,7 @@ import java.util.List;
 public final class AlliesLampItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
     /** NeoForge 20.6 (1.20.6): the item's GeckoLib renderer, see ClientModEvents#itemExtensions. */
     @Override
-    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
         consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.AlliesLampRenderer::new));
     }
 
@@ -51,7 +51,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     @Override
     public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "controller", 0, state -> {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !rubbing()) {
+            if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() || !rubbing()) {
                 state.getController().forceAnimationReset();
                 return software.bernie.geckolib.core.object.PlayState.STOP;
             }

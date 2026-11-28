@@ -5,7 +5,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
-import net.neoforged.neoforge.entity.PartEntity;
+import net.minecraftforge.entity.PartEntity;
 
 /** Original bb "energyBallHitBox": a 0.75 block box at one of her two orbs; hitting it (by a player) destroys the orb. */
 public final class GalathPart extends PartEntity<CompanionEntity> {

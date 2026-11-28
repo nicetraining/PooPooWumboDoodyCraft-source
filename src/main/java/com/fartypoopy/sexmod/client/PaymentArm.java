@@ -12,11 +12,11 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -88,7 +88,7 @@ public final class PaymentArm {
     }
 
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
-        for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
+        for (String skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new Layer(renderer));
             }
@@ -118,7 +118,7 @@ public final class PaymentArm {
             arm.yRot = Mth.lerp(amount, y, -0.12F);
             arm.zRot = Mth.lerp(amount, z, 0.0F);
             model.rightSleeve.copyFrom(arm);
-            var consumer = buffer.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
+            var consumer = buffer.getBuffer(RenderType.entityTranslucent(player.getSkinTextureLocation()));
             arm.skipDraw = false;
             model.rightSleeve.skipDraw = false;
             arm.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);

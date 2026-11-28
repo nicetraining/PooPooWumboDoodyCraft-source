@@ -12,9 +12,9 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.RegisterCommandsEvent;
 
 import java.util.Arrays;
 
@@ -75,7 +75,7 @@ public final class ModCommands {
     }
     /** Original CommonProxy.setUpCustomModelsOnServer: a dedicated server reads its custom models once at start. */
     @SubscribeEvent
-    public static void serverStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+    public static void serverStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
         if (event.getServer().isDedicatedServer()) {
             com.fartypoopy.sexmod.custommodel.CustomModels.load(false);
         }

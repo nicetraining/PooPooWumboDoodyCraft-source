@@ -8,11 +8,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 
 import java.util.UUID;
 
@@ -20,7 +20,7 @@ import java.util.UUID;
 public final class ClientGameplayEvents {
     /** Original br.a: typing exactly "id" prints the UUID of the nearest girl within 10 blocks instead of chatting. */
     @SubscribeEvent
-    public static void onChat(net.neoforged.neoforge.client.event.ClientChatEvent event) {
+    public static void onChat(net.minecraftforge.client.event.ClientChatEvent event) {
         if (!"id".equals(event.getOriginalMessage())) {
             return;
         }
@@ -53,8 +53,8 @@ public final class ClientGameplayEvents {
     }
 
     @SubscribeEvent
-    public static void prepareFirstPersonSceneCamera(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+    public static void prepareFirstPersonSceneCamera(net.minecraftforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.START) {
             return;
         }
         restorePlayerAfterSceneCamera();
@@ -192,8 +192,8 @@ public final class ClientGameplayEvents {
     }
 
     @SubscribeEvent
-    public static void restoreFirstPersonSceneCamera(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void restoreFirstPersonSceneCamera(net.minecraftforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         restorePlayerAfterSceneCamera();
@@ -201,7 +201,7 @@ public final class ClientGameplayEvents {
 
     /** Original d3: while the controls are locked every mouse click is swallowed (no attacking or using items mid-scene). */
     @SubscribeEvent
-    public static void swallowClicks(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+    public static void swallowClicks(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
@@ -226,7 +226,7 @@ public final class ClientGameplayEvents {
 
     /** The original's movement lock (d3.a(false)): during the transition wipe and while Bia's Talk plays. */
     @SubscribeEvent
-    public static void lockControls(net.neoforged.neoforge.client.event.MovementInputUpdateEvent event) {
+    public static void lockControls(net.minecraftforge.client.event.MovementInputUpdateEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
@@ -314,8 +314,8 @@ public final class ClientGameplayEvents {
     private static Vec3 heldFrom;
 
     @SubscribeEvent
-    public static void holdPartnerBefore(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+    public static void holdPartnerBefore(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.START) {
             return;
         }
         if (!event.player.level().isClientSide()) {
@@ -327,8 +327,8 @@ public final class ClientGameplayEvents {
     }
 
     @SubscribeEvent
-    public static void holdPartnerAfter(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void holdPartnerAfter(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         if (!event.player.level().isClientSide()) {
@@ -348,8 +348,8 @@ public final class ClientGameplayEvents {
 
     /** Original ev.ac(): Allie's wish menu cannot be dismissed, it comes back until a wish is chosen. */
     @SubscribeEvent
-    public static void reopenAllieMenu(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void reopenAllieMenu(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -382,7 +382,7 @@ public final class ClientGameplayEvents {
 
     /** Original: the whole HUD is hidden while the lamp is being rubbed. */
     @SubscribeEvent
-    public static void hideHudWhileRubbing(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) {
+    public static void hideHudWhileRubbing(net.minecraftforge.client.event.RenderGuiEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null
                 && minecraft.player.getPersistentData().getBoolean(com.fartypoopy.sexmod.item.AlliesLampItem.IN_USE_KEY)) {

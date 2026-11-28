@@ -770,12 +770,12 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
         if (ALEX_ARM_BONES.contains(normalized)) {
             return CompanionRenderer.partnerSkin(entity).model()
-                    != net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                    != PlayerSkin.Model.SLIM;
         }
 
         if (STEVE_ARM_BONES.contains(normalized)) {
             return CompanionRenderer.partnerSkin(entity).model()
-                    == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                    == PlayerSkin.Model.SLIM;
         }
 
         CompanionKind kind = entity.kind();

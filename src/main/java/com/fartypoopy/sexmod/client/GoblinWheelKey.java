@@ -6,10 +6,10 @@ import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.GoblinBehavior;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 
 /** Original key 34 (G): opens the wheel of the goblin on your shoulder. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
@@ -24,8 +24,8 @@ public final class GoblinWheelKey {
     }
 
     @SubscribeEvent
-    public static void tick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

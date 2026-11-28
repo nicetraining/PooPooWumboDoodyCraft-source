@@ -10,9 +10,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.List;
 
@@ -33,11 +33,11 @@ public final class ModPotions {
             Items.OXEYE_DAISY
     );
 
-    public static final DeferredHolder<MobEffect, MobEffect> HORNY_EFFECT = EFFECTS.register(
+    public static final RegistryObject<MobEffect> HORNY_EFFECT = EFFECTS.register(
             "horny_potion",
             () -> new MarkerEffect(MobEffectCategory.BENEFICIAL, 0xFF62C8)
     );
-    public static final DeferredHolder<Potion, Potion> HORNY_POTION = POTIONS.register(
+    public static final RegistryObject<Potion> HORNY_POTION = POTIONS.register(
             "horny_potion",
             () -> new Potion(
                     new MobEffectInstance(HORNY_EFFECT.get(), 20 * 180),
@@ -62,8 +62,8 @@ public final class ModPotions {
                     new net.minecraft.world.item.ItemStack(bottle), HORNY_POTION.get());
             net.minecraft.world.item.crafting.Ingredient flowers = net.minecraft.world.item.crafting.Ingredient.of(
                     LEGACY_RED_FLOWERS.toArray(Item[]::new));
-            net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry.addRecipe(
-                    net.neoforged.neoforge.common.crafting.NBTIngredient.of(true, mundane.getTag(), bottle), flowers, horny);
+            net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(
+                    net.minecraftforge.common.crafting.StrictNBTIngredient.of(mundane), flowers, horny);
         }
     }
 

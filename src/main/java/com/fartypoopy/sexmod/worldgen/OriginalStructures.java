@@ -101,7 +101,7 @@ public final class OriginalStructures {
         List<SavedDoor> doors = new ArrayList<>();
         var file = new ResourceLocation(FapCraft.MOD_ID, "structures/" + name + ".nbt"); // 1.20.6: plural folder
         try (var in = level.getServer().getResourceManager().getResourceOrThrow(file).open()) {
-            var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+            var tag = net.minecraft.nbt.NbtIo.readCompressed(in);
             var palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
             var blocks = tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
             Map<BlockPos, net.minecraft.nbt.CompoundTag> upper = new java.util.HashMap<>();

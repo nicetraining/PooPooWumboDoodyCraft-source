@@ -6,9 +6,9 @@ import com.fartypoopy.sexmod.FapCraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,7 +25,7 @@ import java.util.Optional;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, FapCraft.MOD_ID);
-    private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> REGISTERED =
+    private static final Map<String, RegistryObject<SoundEvent>> REGISTERED =
             new LinkedHashMap<>();
 
     static {
@@ -58,7 +58,7 @@ public final class ModSounds {
         }
     }
 
-    public static Optional<DeferredHolder<SoundEvent, SoundEvent>> find(String path) {
+    public static Optional<RegistryObject<SoundEvent>> find(String path) {
         return Optional.ofNullable(REGISTERED.get(path));
     }
 

@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -1015,7 +1014,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
                 .orElse(minecraft.player != null ? minecraft.player.getUUID() : entity.getUUID()); // d_.d(): else the local player
         var connection = minecraft.getConnection();
         PlayerInfo playerInfo = connection == null ? null : connection.getPlayerInfo(partnerId);
-        return playerInfo == null ? DefaultPlayerSkin.get(partnerId) : playerInfo.getSkin();
+        return playerInfo == null ? PlayerSkin.byDefault(partnerId) : PlayerSkin.of(playerInfo);
     }
 
     /** Adds a fixed offset to the U coordinate of every vertex (the armour material strips of the girls' textures). */

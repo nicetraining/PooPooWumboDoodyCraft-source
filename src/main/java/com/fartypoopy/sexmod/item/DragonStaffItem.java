@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 public final class DragonStaffItem extends LegacyPurposeItem implements software.bernie.geckolib.animatable.GeoItem {
     /** NeoForge 20.6 (1.20.6): the item's GeckoLib renderer, see ClientModEvents#itemExtensions. */
     @Override
-    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
         consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.DragonStaffRenderer::new));
     }
 

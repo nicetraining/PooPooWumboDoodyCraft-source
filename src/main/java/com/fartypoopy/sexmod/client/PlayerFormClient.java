@@ -24,13 +24,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderArmEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RenderArmEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.entity.EntityEvent;
 import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
@@ -72,8 +72,8 @@ public final class PlayerFormClient {
     }
 
     @SubscribeEvent
-    public static void onTick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void onTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         FormRenderExtras.tickSway(); // original dv$a
@@ -135,7 +135,7 @@ public final class PlayerFormClient {
 
     /** Original d3 (InputUpdateEvent): no walking while the form strips, waits or plays; jump gets her out. */
     @SubscribeEvent
-    public static void onInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent event) {
+    public static void onInput(net.minecraftforge.client.event.MovementInputUpdateEvent event) {
         boolean busy = ownFormBusy();
         if (busy && !wasBusy && Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.displayClientMessage(Component.literal("Jump to get out of the animation"), true);
@@ -294,7 +294,7 @@ public final class PlayerFormClient {
      * her as a request); a player-girl clicking someone opens her own menu (the request goes to him).
      */
     @SubscribeEvent
-    public static void onInteractPlayer(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+    public static void onInteractPlayer(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!event.getLevel().isClientSide || event.getEntity() != minecraft.player
                 || !(event.getTarget() instanceof Player target)) {
@@ -333,7 +333,7 @@ public final class PlayerFormClient {
 
     /** Original eq$a.a(RenderHandEvent): a carried goblin girl-player has no hand. */
     @SubscribeEvent
-    public static void hideCarriedHand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
+    public static void hideCarriedHand(net.minecraftforge.client.event.RenderHandEvent event) {
         CompanionEntity form = localForm();
         if (form != null && com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(form)) {
             event.setCanceled(true);
@@ -346,8 +346,8 @@ public final class PlayerFormClient {
      * on the shoulder).
      */
     @SubscribeEvent
-    public static void holdCarriedGoblin(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+    public static void holdCarriedGoblin(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.START) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -379,8 +379,8 @@ public final class PlayerFormClient {
     }
 
     /** Original e_.a(CameraSetup) with e5.F(): during her deepthroat scene the Allie player's view is upside down. */
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
-    public static void allieUpsideDown(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOW)
+    public static void allieUpsideDown(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         CompanionEntity form = localForm();
         if (form == null || form.kind() != CompanionKind.ALLIE
                 || form.currentScene() != com.fartypoopy.sexmod.entity.CompanionScene.ALLIE_DEEPTHROAT) {
@@ -396,8 +396,8 @@ public final class PlayerFormClient {
      * girl-player chooses anal or doggy as soon as she stands at the bed.
      */
     @SubscribeEvent
-    public static void askEllieFollowUp(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void askEllieFollowUp(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         CompanionEntity form = localForm();
@@ -421,8 +421,8 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderTickEvent): in first person the girl-player looks out of her form's girlCam bone. */
     @SubscribeEvent
-    public static void girlCamPre(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+    public static void girlCamPre(net.minecraftforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.START) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -456,8 +456,8 @@ public final class PlayerFormClient {
     }
 
     @SubscribeEvent
-    public static void girlCamPost(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+    public static void girlCamPost(net.minecraftforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
         Player player = Minecraft.getInstance().player;
@@ -570,8 +570,8 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderWorldLastEvent): while busy in first person she still sees her own form. */
     @SubscribeEvent
-    public static void renderOwnForm(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
-        if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+    public static void renderOwnForm(net.minecraftforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

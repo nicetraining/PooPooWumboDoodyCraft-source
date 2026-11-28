@@ -246,6 +246,7 @@ public final class WardrobeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics); // 1.20.1: Screen.render does not draw the background itself
         super.render(graphics, mouseX, mouseY, partialTick);
         this.spin();
         int girlX = this.pctX(76.0F);
@@ -262,8 +263,8 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(graphics);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
     }
 
     /** Original a.a(): auto-turn, or keep turning after a drag and slow down. */
@@ -299,7 +300,7 @@ public final class WardrobeScreen extends Screen {
         girl.yHeadRot = girl.getYRot();
         girl.yHeadRotO = girl.getYRot();
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(0.25F));
-        InventoryScreen.renderEntityInInventory(graphics, x, y, 90, new Vector3f(), pose, null, girl);
+        InventoryScreen.renderEntityInInventory(graphics, (int) x, (int) y, 90, pose, null, girl);
         girl.yBodyRot = bodyRot;
         girl.setYRot(yRot);
         girl.setXRot(xRot);
@@ -442,7 +443,7 @@ public final class WardrobeScreen extends Screen {
                 return true;
             }
             if (inside(mouseX, mouseY, buttonX, girlY - 80, 20, 20)) {
-                ConfirmLinkScreen.confirmLinkNow(this, TUTORIAL);
+                ConfirmLinkScreen.confirmLinkNow(TUTORIAL, this, true);
                 return true;
             }
         }
@@ -551,11 +552,11 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (mouseX < this.width / 2.0D && scrollY != 0.0D) {
             this.scroll = Mth.clamp(this.scroll + (scrollY > 0 ? -1 : 1) * ROW / 2.0F, 0.0F, this.maxScroll());
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 }
