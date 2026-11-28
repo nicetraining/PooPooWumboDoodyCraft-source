@@ -19,3 +19,7 @@ bundled. Built from branch `port/1.20.1`. Not on the website yet.
 `NeoJenny-neoforge-1.21.5-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21.5**, the first build on GeckoLib 5. Needs
 NeoForge 21.5.101 or newer for 1.21.5; GeckoLib 5.1.0 is bundled. Built from branch `port/1.21.5`. Not on the website
 yet.
+
+`NeoJenny-neoforge-1.21.8-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21.8** (built for 1.21.8 only; 1.21.6 and
+1.21.7 are untested). Needs NeoForge 21.8.57 or newer for 1.21.8; GeckoLib 5.2.2 is bundled. Built from branch
+`port/1.21.8`. Not on the website yet.
