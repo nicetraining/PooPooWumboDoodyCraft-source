@@ -44,8 +44,8 @@ final class SlotNbt {
         }
         container.clearContent();
         for (int index = 0; index < list.size(); index++) {
-            CompoundTag entry = list.getCompound(index);
-            int slot = entry.getByte("Slot") & 255;
+            CompoundTag entry = list.getCompoundOrEmpty(index);
+            int slot = entry.getByteOr("Slot", (byte) 0) & 255;
             if (slot < container.getContainerSize()) {
                 ItemStack.parse(registries, entry).ifPresent(stack -> container.setItem(slot, stack));
             }

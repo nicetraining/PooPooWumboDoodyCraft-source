@@ -161,14 +161,14 @@ public final class PlayerForms {
 
     private static void applyStoredLook(CompanionEntity form, Player player) {
         CompoundTag data = player.getPersistentData();
-        String specifics = data.getString(SPECIFIC_KEY + form.kind().name());
+        String specifics = data.getStringOr(SPECIFIC_KEY + form.kind().name(), "");
         if (!specifics.isEmpty()) {
             var values = com.fartypoopy.sexmod.custommodel.CustomModels.parseValues(specifics);
             if (form.girlSpecificValid(values)) {
                 form.applyGirlSpecific(values);
             }
         }
-        form.setModelCode(data.getString(MODEL_KEY + form.kind().name()));
+        form.setModelCode(data.getStringOr(MODEL_KEY + form.kind().name(), ""));
     }
 
     /** Original fw$a for a player form: the look is kept in the player's data for every later transformation. */
@@ -209,7 +209,7 @@ public final class PlayerForms {
             allowFlight(owner, true); // original e5.func_70619_bc(): the first time her player is found again
         }
         form.formOwnerSeen = true;
-        String code = owner.getPersistentData().getString(MODEL_KEY + form.kind().name());
+        String code = owner.getPersistentData().getStringOr(MODEL_KEY + form.kind().name(), "");
         if (!code.equals(form.modelCode())) {
             form.setModelCode(code);
         }
@@ -381,7 +381,7 @@ public final class PlayerForms {
         player.removeEffect(ModPotions.HORNY_EFFECT);
         Map<String, String> specifics = new java.util.HashMap<>();
         for (CompanionKind kind : new CompanionKind[] {CompanionKind.KOBOLD, CompanionKind.GOBLIN}) {
-            String value = player.getPersistentData().getString(SPECIFIC_KEY + kind.name());
+            String value = player.getPersistentData().getStringOr(SPECIFIC_KEY + kind.name(), "");
             if (!value.isEmpty()) {
                 specifics.put(kind.name(), value);
             }
@@ -435,9 +435,9 @@ public final class PlayerForms {
     public static void onClone(PlayerEvent.Clone event) {
         CompoundTag old = event.getOriginal().getPersistentData();
         CompoundTag now = event.getEntity().getPersistentData();
-        for (String key : old.getAllKeys()) {
+        for (String key : old.keySet()) {
             if (key.startsWith(MODEL_KEY) || key.startsWith(SPECIFIC_KEY)) {
-                now.putString(key, old.getString(key));
+                now.putString(key, old.getStringOr(key, ""));
             }
         }
     }

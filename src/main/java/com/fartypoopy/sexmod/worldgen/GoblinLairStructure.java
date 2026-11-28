@@ -140,8 +140,8 @@ public final class GoblinLairStructure extends Structure {
 
         public Piece(CompoundTag tag) {
             super(ModStructures.GOBLIN_LAIR_PIECE.get(), tag);
-            this.base = new BlockPos(tag.getInt("BX"), tag.getInt("BY"), tag.getInt("BZ"));
-            this.side = tag.getInt("Side");
+            this.base = new BlockPos(tag.getIntOr("BX", 0), tag.getIntOr("BY", 0), tag.getIntOr("BZ", 0));
+            this.side = tag.getIntOr("Side", 0);
         }
 
         @Override

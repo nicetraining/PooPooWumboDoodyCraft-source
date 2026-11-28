@@ -59,19 +59,19 @@ public final class GalathBindingData extends SavedData {
             HolderLookup.Provider registries
     ) {
         GalathBindingData data = new GalathBindingData();
-        ListTag bindings = tag.getList(BINDINGS_TAG, Tag.TAG_COMPOUND);
+        ListTag bindings = tag.getListOrEmpty(BINDINGS_TAG);
 
         for (Tag rawEntry : bindings) {
             CompoundTag entry = (CompoundTag) rawEntry;
-            if (entry.hasUUID(OWNER_TAG) && entry.hasUUID(ENTITY_TAG)) {
+            if (entry.read(OWNER_TAG, net.minecraft.core.UUIDUtil.CODEC).isPresent() && entry.read(ENTITY_TAG, net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
                 data.activeByOwner.put(
-                        entry.getUUID(OWNER_TAG),
-                        entry.getUUID(ENTITY_TAG)
+                        entry.read(OWNER_TAG, net.minecraft.core.UUIDUtil.CODEC).orElse(null),
+                        entry.read(ENTITY_TAG, net.minecraft.core.UUIDUtil.CODEC).orElse(null)
                 );
             }
         }
 
-        for (Tag raw : tag.getList("MangOwners", Tag.TAG_STRING)) {
+        for (Tag raw : tag.getListOrEmpty("MangOwners")) {
             try {
                 data.mangOwners.add(UUID.fromString(raw.getAsString()));
             } catch (IllegalArgumentException ignored) {
@@ -84,24 +84,24 @@ public final class GalathBindingData extends SavedData {
         for (long packed : tag.getLongArray("GalathSpawns")) {
             data.galathSpawns.add(net.minecraft.core.BlockPos.of(packed));
         }
-        CompoundTag cum = tag.getCompound("LastCum");
-        for (String key : cum.getAllKeys()) {
+        CompoundTag cum = tag.getCompoundOrEmpty("LastCum");
+        for (String key : cum.keySet()) {
             try {
-                data.lastCum.put(UUID.fromString(key), cum.getLong(key));
+                data.lastCum.put(UUID.fromString(key), cum.getLongOr(key, 0L));
             } catch (IllegalArgumentException ignored) {
                 // skip a corrupt entry
             }
         }
-        readStrings(tag.getCompound("GalathNames"), data.galathNames);
-        readStrings(tag.getCompound("GalathModels"), data.galathModels);
-        readStrings(tag.getCompound("MangModels"), data.mangModels);
+        readStrings(tag.getCompoundOrEmpty("GalathNames"), data.galathNames);
+        readStrings(tag.getCompoundOrEmpty("GalathModels"), data.galathModels);
+        readStrings(tag.getCompoundOrEmpty("MangModels"), data.mangModels);
         return data;
     }
 
     private static void readStrings(CompoundTag tag, Map<UUID, String> into) {
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             try {
-                into.put(UUID.fromString(key), tag.getString(key));
+                into.put(UUID.fromString(key), tag.getStringOr(key, ""));
             } catch (IllegalArgumentException ignored) {
                 // skip a corrupt entry
             }
@@ -213,8 +213,8 @@ public final class GalathBindingData extends SavedData {
 
         this.activeByOwner.forEach((ownerId, entityId) -> {
             CompoundTag entry = new CompoundTag();
-            entry.putUUID(OWNER_TAG, ownerId);
-            entry.putUUID(ENTITY_TAG, entityId);
+            entry.store(OWNER_TAG, net.minecraft.core.UUIDUtil.CODEC, ownerId);
+            entry.store(ENTITY_TAG, net.minecraft.core.UUIDUtil.CODEC, entityId);
             bindings.add(entry);
         });
 

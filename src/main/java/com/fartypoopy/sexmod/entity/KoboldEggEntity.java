@@ -171,18 +171,18 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
         this.tribeId().ifPresent(tribe -> tag.putString("tribeID", tribe.toString()));
         tag.putString("egg_color", this.eggColor());
         tag.putInt("eggAge", this.hatchAge());
-        this.ownerId().ifPresent(owner -> tag.putUUID("FapCraftOwner", owner));
+        this.ownerId().ifPresent(owner -> tag.store("FapCraftOwner", net.minecraft.core.UUIDUtil.CODEC, owner));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setTribeId(readUuid(tag, "tribeID").orElse(null));
-        if (tag.contains("egg_color", Tag.TAG_STRING)) {
-            this.setEggColor(tag.getString("egg_color"));
+        if (tag.contains("egg_color")) {
+            this.setEggColor(tag.getStringOr("egg_color", ""));
         }
-        if (tag.contains("eggAge", Tag.TAG_INT)) {
-            this.setHatchAge(tag.getInt("eggAge"));
+        if (tag.contains("eggAge")) {
+            this.setHatchAge(tag.getIntOr("eggAge", 0));
         }
         this.setOwnerId(readUuid(tag, "FapCraftOwner").orElse(null));
         this.setNoAi(true);
@@ -190,16 +190,16 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
 
     private static Optional<UUID> readUuid(CompoundTag tag, String key) {
         try {
-            if (tag.hasUUID(key)) {
-                return Optional.of(tag.getUUID(key));
+            if (tag.read(key, net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+                return Optional.of(tag.read(key, net.minecraft.core.UUIDUtil.CODEC).orElse(null));
             }
         } catch (RuntimeException ignored) {
             // Malformed UUID arrays from old saves are treated as absent.
         }
 
-        if (tag.contains(key, Tag.TAG_STRING)) {
+        if (tag.contains(key)) {
             try {
-                return Optional.of(UUID.fromString(tag.getString(key)));
+                return Optional.of(UUID.fromString(tag.getStringOr(key, "")));
             } catch (IllegalArgumentException ignored) {
                 // Invalid legacy UUID strings are treated as absent.
             }

@@ -43,7 +43,7 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
         if (name.equals("leftArm") || name.equals("rightArm")) {
             Minecraft minecraft = Minecraft.getInstance();
             boolean show = minecraft.player != null
-                    && minecraft.player.getPersistentData().getBoolean(AlliesLampItem.IN_USE_KEY)
+                    && minecraft.player.getPersistentData().getBooleanOr(AlliesLampItem.IN_USE_KEY, false)
                     && minecraft.options.getCameraType().isFirstPerson();
             if (!show) {
                 return;

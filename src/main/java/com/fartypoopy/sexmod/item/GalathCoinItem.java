@@ -53,8 +53,8 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
 
     private static boolean running() {
         var player = net.minecraft.client.Minecraft.getInstance().player;
-        return player != null && (player.getPersistentData().getLong(ACTIVATION) != 0L
-                || player.getPersistentData().getLong(DEACTIVATION) != 0L);
+        return player != null && (player.getPersistentData().getLongOr(ACTIVATION, 0L) != 0L
+                || player.getPersistentData().getLongOr(DEACTIVATION, 0L) != 0L);
     }
 
     @Override
@@ -79,7 +79,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag data = player.getPersistentData();
-        if (data.getLong(DEACTIVATION) != 0L || data.getLong(ACTIVATION) != 0L) {
+        if (data.getLongOr(DEACTIVATION, 0L) != 0L || data.getLongOr(ACTIVATION, 0L) != 0L) {
             return InteractionResult.FAIL;
         }
         if (level.isClientSide) {
@@ -122,10 +122,10 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
             // client mirror of the timers (the server clears its copy the same way): the animation and glow read them
             CompoundTag mirror = clientPlayer.getPersistentData();
             long clientNow = level.getGameTime();
-            if (mirror.getLong(ACTIVATION) != 0L && clientNow - mirror.getLong(ACTIVATION) > 80) {
+            if (mirror.getLongOr(ACTIVATION, 0L) != 0L && clientNow - mirror.getLongOr(ACTIVATION, 0L) > 80) {
                 mirror.putLong(ACTIVATION, 0L);
             }
-            if (mirror.getLong(DEACTIVATION) != 0L && clientNow - mirror.getLong(DEACTIVATION) > 80) {
+            if (mirror.getLongOr(DEACTIVATION, 0L) != 0L && clientNow - mirror.getLongOr(DEACTIVATION, 0L) > 80) {
                 mirror.putLong(DEACTIVATION, 0L);
             }
             return;
@@ -135,8 +135,8 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
         }
         CompoundTag data = player.getPersistentData();
         long now = level.getGameTime();
-        long activated = data.getLong(ACTIVATION);
-        long deactivated = data.getLong(DEACTIVATION);
+        long activated = data.getLongOr(ACTIVATION, 0L);
+        long deactivated = data.getLongOr(DEACTIVATION, 0L);
         GalathBindingData bindings = GalathBindingData.get(serverLevel.getServer());
 
         if (activated != 0L) {
@@ -188,7 +188,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 Vec3 at = from.lerp(to, (elapsed - 20) / 40.0D);
                 serverLevel.sendParticles(ParticleTypes.DRAGON_BREATH, at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
-            if (!data.getBoolean(DE_SUMMONING) && elapsed > 20) {
+            if (!data.getBooleanOr(DE_SUMMONING, false) && elapsed > 20) {
                 data.putBoolean(DE_SUMMONING, true);
                 if (galath instanceof CompanionEntity companion) {
                     companion.beginGalathDeSummon(40);

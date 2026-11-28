@@ -46,7 +46,7 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
             colour = alpha | 0xDFCE9B;
         } else if (bone.getName().equals("colorSpots")) {
             CustomData data = this.currentItemStack == null ? null : this.currentItemStack.get(DataComponents.CUSTOM_DATA);
-            colour = alpha | KoboldColor.byName(data == null ? "" : data.copyTag().getString("tribeColor")).mainRgb();
+            colour = alpha | KoboldColor.byName(data == null ? "" : data.copyTag().getStringOr("tribeColor", "")).mainRgb();
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, colour);

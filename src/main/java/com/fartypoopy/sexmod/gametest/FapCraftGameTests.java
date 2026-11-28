@@ -819,7 +819,7 @@ public final class FapCraftGameTests {
         }
         CompoundTag saved = new CompoundTag();
         slime.addAdditionalSaveData(saved);
-        if (saved.getInt("hornyLevel") != 3 || saved.getInt("ticksUntilBirth") != 100) {
+        if (saved.getIntOr("hornyLevel", 0) != 3 || saved.getIntOr("ticksUntilBirth", 0) != 100) {
             helper.fail(net.minecraft.network.chat.Component.literal("the slime's horny level and birth timer are saved"));
         }
         com.fartypoopy.sexmod.entity.FriendlySlimeEntity baby =
@@ -848,7 +848,7 @@ public final class FapCraftGameTests {
         bee.readAdditionalSaveData(tag);
         CompoundTag saved = new CompoundTag();
         bee.addAdditionalSaveData(saved);
-        if (!bee.isBeeTamed() || !bee.hasBeeChest() || !saved.getBoolean("isTamed") || !saved.getBoolean("hasChest")) {
+        if (!bee.isBeeTamed() || !bee.hasBeeChest() || !saved.getBooleanOr("isTamed", false) || !saved.getBooleanOr("hasChest", false)) {
             helper.fail(net.minecraft.network.chat.Component.literal("isTamed and hasChest are read and saved with the original keys"));
         }
         bee.discard();

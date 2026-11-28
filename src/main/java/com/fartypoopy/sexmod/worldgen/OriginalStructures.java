@@ -102,8 +102,8 @@ public final class OriginalStructures {
         var file = ResourceLocation.fromNamespaceAndPath(FapCraft.MOD_ID, "structure/" + name + ".nbt");
         try (var in = level.getServer().getResourceManager().getResourceOrThrow(file).open()) {
             var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-            var palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
-            var blocks = tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            var palette = tag.getListOrEmpty("palette");
+            var blocks = tag.getListOrEmpty("blocks");
             Map<BlockPos, net.minecraft.nbt.CompoundTag> upper = new java.util.HashMap<>();
             Map<BlockPos, net.minecraft.nbt.CompoundTag> lower = new java.util.HashMap<>();
             for (int i = 0; i < blocks.size(); i++) {
@@ -119,7 +119,7 @@ public final class OriginalStructures {
             }
             for (var e : lower.entrySet()) {
                 var top = upper.getOrDefault(e.getKey().above(), new net.minecraft.nbt.CompoundTag());
-                var facing = net.minecraft.core.Direction.byName(e.getValue().getString("facing"));
+                var facing = net.minecraft.core.Direction.byName(e.getValue().getStringOr("facing", ""));
                 doors.add(new SavedDoor(e.getKey(), facing == null ? net.minecraft.core.Direction.NORTH : facing,
                         e.getValue().getString("open").equals("true"),
                         top.getString("hinge").equals("right") ? net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT

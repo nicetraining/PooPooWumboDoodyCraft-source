@@ -366,7 +366,7 @@ public final class ClientGameplayEvents {
     public static void hideHudWhileRubbing(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null
-                && minecraft.player.getPersistentData().getBoolean(com.fartypoopy.sexmod.item.AlliesLampItem.IN_USE_KEY)) {
+                && minecraft.player.getPersistentData().getBooleanOr(com.fartypoopy.sexmod.item.AlliesLampItem.IN_USE_KEY, false)) {
             event.setCanceled(true);
         }
     }

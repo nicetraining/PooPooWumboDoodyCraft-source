@@ -80,54 +80,54 @@ public final class TribeData extends SavedData {
 
     public static TribeData load(CompoundTag root, HolderLookup.Provider registries) {
         TribeData data = new TribeData();
-        for (Tag raw : root.getList("Tribes", Tag.TAG_COMPOUND)) {
+        for (Tag raw : root.getListOrEmpty("Tribes")) {
             CompoundTag tag = (CompoundTag) raw;
             UUID id;
             try {
-                id = UUID.fromString(tag.getString("id"));
+                id = UUID.fromString(tag.getStringOr("id", ""));
             } catch (IllegalArgumentException ex) {
                 continue;
             }
-            Tribe tribe = new Tribe(id, KoboldColor.byName(tag.getString("color")));
-            if (tag.contains("master", Tag.TAG_STRING) && !tag.getString("master").isEmpty()) {
+            Tribe tribe = new Tribe(id, KoboldColor.byName(tag.getStringOr("color", "")));
+            if (tag.contains("master") && !tag.getStringOr("master", "").isEmpty()) {
                 try {
-                    tribe.master = UUID.fromString(tag.getString("master"));
+                    tribe.master = UUID.fromString(tag.getStringOr("master", ""));
                 } catch (IllegalArgumentException ignored) {
                     // no master
                 }
             }
-            for (Tag m : tag.getList("members", Tag.TAG_COMPOUND)) {
+            for (Tag m : tag.getListOrEmpty("members")) {
                 CompoundTag member = (CompoundTag) m;
                 try {
-                    UUID uuid = UUID.fromString(member.getString("id"));
-                    tribe.members.put(uuid, parse(member.getString("pos")).orElse(BlockPos.ZERO));
+                    UUID uuid = UUID.fromString(member.getStringOr("id", ""));
+                    tribe.members.put(uuid, parse(member.getStringOr("pos", "")).orElse(BlockPos.ZERO));
                 } catch (IllegalArgumentException ignored) {
                     // skip
                 }
             }
-            for (Tag b : tag.getList("beds", Tag.TAG_STRING)) {
+            for (Tag b : tag.getListOrEmpty("beds")) {
                 parse(b.getAsString()).ifPresent(tribe.beds::add);
             }
-            for (Tag c : tag.getList("chests", Tag.TAG_STRING)) {
+            for (Tag c : tag.getListOrEmpty("chests")) {
                 parse(c.getAsString()).ifPresent(tribe.chests::add);
             }
-            for (Tag t : tag.getList("tasks", Tag.TAG_COMPOUND)) {
+            for (Tag t : tag.getListOrEmpty("tasks")) {
                 CompoundTag task = (CompoundTag) t;
                 TribeTask.Kind kind;
                 try {
-                    kind = TribeTask.Kind.valueOf(task.getString("kind"));
+                    kind = TribeTask.Kind.valueOf(task.getStringOr("kind", ""));
                 } catch (IllegalArgumentException ex) {
                     continue;
                 }
-                Optional<BlockPos> origin = parse(task.getString("pos"));
+                Optional<BlockPos> origin = parse(task.getStringOr("pos", ""));
                 if (origin.isEmpty()) {
                     continue;
                 }
                 Set<BlockPos> blocks = new HashSet<>();
-                for (Tag block : task.getList("blocks", Tag.TAG_STRING)) {
+                for (Tag block : task.getListOrEmpty("blocks")) {
                     parse(block.getAsString()).ifPresent(blocks::add);
                 }
-                Direction facing = Direction.byName(task.getString("facing"));
+                Direction facing = Direction.byName(task.getStringOr("facing", ""));
                 tribe.tasks.add(new TribeTask(kind, origin.get(), blocks, facing));
             }
             data.tribes.put(id, tribe);

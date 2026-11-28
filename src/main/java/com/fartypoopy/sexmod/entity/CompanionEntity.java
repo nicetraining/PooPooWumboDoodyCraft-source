@@ -4941,7 +4941,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             tag.putString("eyeColor", this.eyeColor().name());
             this.masterId().ifPresent(owner -> tag.putString("master", owner.toString()));
             this.tribeId().ifPresent(tribe -> {
-                tag.putUUID("tribeId", tribe);
+                tag.store("tribeId", net.minecraft.core.UUIDUtil.CODEC, tribe);
                 tag.putBoolean("isLeader", this.isTribeLeader());
                 tag.putString("tribeName", this.tribeName());
             });
@@ -4958,7 +4958,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             }
             tag.putBoolean("isTamed", this.goblinTamed());
             if (this.goblinBehavior.queenId != null) {
-                tag.putUUID("queen", this.goblinBehavior.queenId); // original e3 saves its queen: a reloaded robber vanishes
+                tag.store("queen", net.minecraft.core.UUIDUtil.CODEC, this.goblinBehavior.queenId); // original e3 saves its queen: a reloaded robber vanishes
             }
             tag.putInt("robTicks", this.goblinBehavior.robTicks);
             if (this.goblinBehavior.thronePos != null) {
@@ -4975,9 +4975,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
 
-        if (tag.contains("girlID", Tag.TAG_STRING)) {
+        if (tag.contains("girlID")) {
             try {
-                this.girlId = UUID.fromString(tag.getString("girlID"));
+                this.girlId = UUID.fromString(tag.getStringOr("girlID", ""));
             } catch (IllegalArgumentException ignored) {
                 this.girlId = UUID.randomUUID();
             }
@@ -4985,30 +4985,30 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Like the original: nothing about who she follows is saved (a Kobold's owner is saved, it is the tribe master).
         this.setMaster(null);
         if (this.kind == CompanionKind.KOBOLD) {
-            if (tag.contains("body_size", Tag.TAG_ANY_NUMERIC)) {
-                this.setKoboldSize(tag.getFloat("body_size"));
+            if (tag.contains("body_size")) {
+                this.setKoboldSize(tag.getFloatOr("body_size", 0.0F));
             }
-            this.lookEdited = tag.getBoolean("editedColorManually");
-            if (tag.contains("name", Tag.TAG_STRING) && !tag.getString("name").isEmpty()) {
-                this.setKoboldName(tag.getString("name"));
+            this.lookEdited = tag.getBooleanOr("editedColorManually", false);
+            if (tag.contains("name") && !tag.getStringOr("name", "").isEmpty()) {
+                this.setKoboldName(tag.getStringOr("name", ""));
             }
-            if (tag.contains("bodyColor", Tag.TAG_STRING)) {
-                this.setBodyColor(com.fartypoopy.sexmod.tribe.KoboldColor.byName(tag.getString("bodyColor")));
+            if (tag.contains("bodyColor")) {
+                this.setBodyColor(com.fartypoopy.sexmod.tribe.KoboldColor.byName(tag.getStringOr("bodyColor", "")));
             }
-            if (tag.contains("eyeColor", Tag.TAG_STRING)) {
-                this.setEyeColor(com.fartypoopy.sexmod.tribe.KoboldColor.byName(tag.getString("eyeColor")));
+            if (tag.contains("eyeColor")) {
+                this.setEyeColor(com.fartypoopy.sexmod.tribe.KoboldColor.byName(tag.getStringOr("eyeColor", "")));
             }
-            if (tag.contains("master", Tag.TAG_STRING) && !tag.getString("master").isEmpty()) {
+            if (tag.contains("master") && !tag.getStringOr("master", "").isEmpty()) {
                 try {
-                    this.setMaster(UUID.fromString(tag.getString("master")));
+                    this.setMaster(UUID.fromString(tag.getStringOr("master", "")));
                 } catch (IllegalArgumentException ignored) {
                     // malformed owner: treat as wild
                 }
             }
-            if (tag.hasUUID("tribeId")) {
-                this.setTribeId(tag.getUUID("tribeId"));
-                this.setTribeLeader(tag.getBoolean("isLeader"));
-                this.setTribeName(tag.getString("tribeName"));
+            if (tag.read("tribeId", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+                this.setTribeId(tag.read("tribeId", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
+                this.setTribeLeader(tag.getBooleanOr("isLeader", false));
+                this.setTribeName(tag.getStringOr("tribeName", ""));
             }
             this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(10.0D - this.koboldSize() * 25.0D);
             this.setHealth(Math.min(this.getHealth(), this.getMaxHealth()));
@@ -5018,7 +5018,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
 
         if (this.kind == CompanionKind.MANGLELIE && this.manglelieBehavior != null) {
-            String mommy = tag.getString("sexmod:mommy");
+            String mommy = tag.getStringOr("sexmod:mommy", "");
             if (!mommy.isEmpty()) {
                 try {
                     this.manglelieBehavior.setPendingMother(UUID.fromString(mommy));
@@ -5026,90 +5026,90 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                     // a corrupt id leaves her wild
                 }
             }
-            this.manglelieBehavior.setWild(tag.getBoolean("sexmod:iswild"));
+            this.manglelieBehavior.setWild(tag.getBooleanOr("sexmod:iswild", false));
         }
         if (this.goblinBehavior != null) {
-            this.setGoblinQueen(tag.getBoolean("isQueen"));
-            String saved = tag.getString("model");
+            this.setGoblinQueen(tag.getBooleanOr("isQueen", false));
+            String saved = tag.getStringOr("model", "");
             int[] fields = GoblinModel.parse(saved);
             // original legacy fix: old goblins with accessory values above 7 get a new look
             if (fields.length >= 10 && fields[3] <= 7 && fields[4] <= 7) {
                 this.setGoblinModel(saved);
             }
-            this.setGoblinTamed(tag.getBoolean("isTamed"));
-            if (tag.hasUUID("queen")) {
-                this.goblinBehavior.queenId = tag.getUUID("queen");
+            this.setGoblinTamed(tag.getBooleanOr("isTamed", false));
+            if (tag.read("queen", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+                this.goblinBehavior.queenId = tag.read("queen", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
             }
-            this.setGoblinPreggo(tag.getBoolean("preggo"));
-            if (tag.contains("impregnationTick", Tag.TAG_ANY_NUMERIC)) {
-                this.goblinBehavior.impregnationTick = tag.getLong("impregnationTick");
+            this.setGoblinPreggo(tag.getBooleanOr("preggo", false));
+            if (tag.contains("impregnationTick")) {
+                this.goblinBehavior.impregnationTick = tag.getLongOr("impregnationTick", 0L);
             }
             this.goblinBehavior.guards.clear();
-            for (int i = 0; tag.contains("guard" + i, Tag.TAG_STRING); i++) {
+            for (int i = 0; tag.contains("guard" + i); i++) {
                 try {
-                    this.goblinBehavior.guards.add(UUID.fromString(tag.getString("guard" + i)));
+                    this.goblinBehavior.guards.add(UUID.fromString(tag.getStringOr("guard" + i, "")));
                 } catch (IllegalArgumentException ignored) {
                     break;
                 }
             }
-            if (tag.contains("robTicks", Tag.TAG_ANY_NUMERIC)) {
-                this.goblinBehavior.robTicks = tag.getInt("robTicks");
+            if (tag.contains("robTicks")) {
+                this.goblinBehavior.robTicks = tag.getIntOr("robTicks", 0);
             }
-            if (tag.contains("thronePosX", Tag.TAG_ANY_NUMERIC)) {
-                this.goblinBehavior.thronePos = new Vec3(tag.getDouble("thronePosX"), tag.getDouble("thronePosY"), tag.getDouble("thronePosZ"));
-                this.goblinBehavior.throneRot = tag.getFloat("throneRot");
+            if (tag.contains("thronePosX")) {
+                this.goblinBehavior.thronePos = new Vec3(tag.getDoubleOr("thronePosX", 0.0D), tag.getDoubleOr("thronePosY", 0.0D), tag.getDoubleOr("thronePosZ", 0.0D));
+                this.goblinBehavior.throneRot = tag.getFloatOr("throneRot", 0.0F);
             }
         }
 
         // Dressed again after every reload for the girls who can undress (as in the original).
         this.setOutfit(this.kind.hasClothingToggle()
                 ? OutfitMode.DEFAULT
-                : OutfitMode.byName(tag.getString("FapCraftOutfit")));
+                : OutfitMode.byName(tag.getStringOr("FapCraftOutfit", "")));
         if (this.kind == CompanionKind.BEE) {
             if (tag.contains("isTamed")) {
-                this.setBeeTamed(tag.getBoolean("isTamed"));
+                this.setBeeTamed(tag.getBooleanOr("isTamed", false));
             }
-            this.entityData.set(DATA_BEE_CHEST, tag.getBoolean("hasChest"));
+            this.entityData.set(DATA_BEE_CHEST, tag.getBooleanOr("hasChest", false));
         }
         if (this.kind == CompanionKind.SLIME) {
-            this.setSlimeHorny(tag.getInt("hornyLevel"));
-            this.setSlimeBirth(tag.contains("ticksUntilBirth", Tag.TAG_ANY_NUMERIC) ? tag.getInt("ticksUntilBirth") : -1);
+            this.setSlimeHorny(tag.getIntOr("hornyLevel", 0));
+            this.setSlimeBirth(tag.contains("ticksUntilBirth") ? tag.getIntOr("ticksUntilBirth", 0) : -1);
             if (this.slimeHorny() != 0) {
                 this.setOutfit(OutfitMode.ALTERNATE); // original: hornyLevel != 0 means nude
             }
         }
-        this.setAppearanceVariant(tag.getInt("FapCraftVariant"));
-        if (tag.contains("FapCraftGenes", Tag.TAG_STRING) && tag.getString("FapCraftGenes").split("-").length == 8) {
-            this.entityData.set(DATA_KOBOLD_GENES, tag.getString("FapCraftGenes"));
+        this.setAppearanceVariant(tag.getIntOr("FapCraftVariant", 0));
+        if (tag.contains("FapCraftGenes") && tag.getStringOr("FapCraftGenes", "").split("-").length == 8) {
+            this.entityData.set(DATA_KOBOLD_GENES, tag.getStringOr("FapCraftGenes", ""));
         }
-        if (tag.contains("FapCraftScale", Tag.TAG_FLOAT)) {
-            this.setAppearanceScale(tag.getFloat("FapCraftScale"));
+        if (tag.contains("FapCraftScale")) {
+            this.setAppearanceScale(tag.getFloatOr("FapCraftScale", 0.0F));
         }
 
-        if (tag.contains("FapCraftHomeX", Tag.TAG_INT)) {
+        if (tag.contains("FapCraftHomeX")) {
             this.setHome(new BlockPos(
-                    tag.getInt("FapCraftHomeX"),
-                    tag.getInt("FapCraftHomeY"),
-                    tag.getInt("FapCraftHomeZ")
+                    tag.getIntOr("FapCraftHomeX", 0),
+                    tag.getIntOr("FapCraftHomeY", 0),
+                    tag.getIntOr("FapCraftHomeZ", 0)
             ));
-        } else if (tag.contains("homeX", Tag.TAG_ANY_NUMERIC)) {
+        } else if (tag.contains("homeX")) {
             this.setHome(BlockPos.containing(
-                    tag.getDouble("homeX"),
-                    tag.getDouble("homeY"),
-                    tag.getDouble("homeZ")
+                    tag.getDoubleOr("homeX", 0.0D),
+                    tag.getDoubleOr("homeY", 0.0D),
+                    tag.getDoubleOr("homeZ", 0.0D)
             ));
         }
 
-        if (tag.contains("FapCraftEquipment", Tag.TAG_LIST)) {
+        if (tag.contains("FapCraftEquipment")) {
             SlotNbt.load(
                     this.equipment,
-                    tag.getList("FapCraftEquipment", Tag.TAG_COMPOUND),
+                    tag.getListOrEmpty("FapCraftEquipment"),
                     this.registryAccess()
             );
-        } else if (tag.contains("inventory", Tag.TAG_COMPOUND)) {
-            CompoundTag legacyInventory = tag.getCompound("inventory");
+        } else if (tag.contains("inventory")) {
+            CompoundTag legacyInventory = tag.getCompoundOrEmpty("inventory");
             this.equipment.fromTag(
-                    legacyInventory.getList("Items", Tag.TAG_COMPOUND),
+                    legacyInventory.getListOrEmpty("Items"),
                     this.registryAccess()
             );
         } else {
@@ -5118,11 +5118,11 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.equipment.clearContent();
         }
 
-        if (tag.contains("FapCraftStorage", Tag.TAG_LIST)) {
-            SlotNbt.load(this.storage, tag.getList("FapCraftStorage", Tag.TAG_COMPOUND), this.registryAccess());
+        if (tag.contains("FapCraftStorage")) {
+            SlotNbt.load(this.storage, tag.getListOrEmpty("FapCraftStorage"), this.registryAccess());
         }
 
-        if (!this.hasCustomName() && tag.contains("sexmod:customname", Tag.TAG_STRING)) {
+        if (!this.hasCustomName() && tag.contains("sexmod:customname")) {
             String legacyName = tag.getString("sexmod:customname").strip();
             if (!legacyName.isEmpty()) {
                 this.setCustomName(Component.literal(legacyName.substring(
@@ -5132,20 +5132,20 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             }
         }
 
-        this.summonedByGalathCoin = tag.getBoolean("FapCraftGalathCoinSummon");
+        this.summonedByGalathCoin = tag.getBooleanOr("FapCraftGalathCoinSummon", false);
         if (!this.usesStaticModelCode()) {
-            this.entityData.set(DATA_MODEL_CODE, tag.getString("sexmod:customModel"));
+            this.entityData.set(DATA_MODEL_CODE, tag.getStringOr("sexmod:customModel", ""));
         }
-        if (tag.contains("owner", Tag.TAG_STRING)) {
+        if (tag.contains("owner")) {
             try {
-                this.setFormOwner(UUID.fromString(tag.getString("owner"))); // original ei.readEntityFromNBT
+                this.setFormOwner(UUID.fromString(tag.getStringOr("owner", ""))); // original ei.readEntityFromNBT
             } catch (IllegalArgumentException ignored) {
                 // not a form
             }
         }
-        if (this.kind == CompanionKind.GALATH && tag.contains("sexmod:master", Tag.TAG_STRING)) {
+        if (this.kind == CompanionKind.GALATH && tag.contains("sexmod:master")) {
             try {
-                UUID owner = UUID.fromString(tag.getString("sexmod:master"));
+                UUID owner = UUID.fromString(tag.getStringOr("sexmod:master", ""));
                 this.setMaster(owner);
                 // original f_.readEntityFromNBT: the owner's stored name (gy) is applied again
                 if (this.level().getServer() != null) {
@@ -5156,7 +5156,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 // a corrupt master stays unset, as a wild Galath
             }
         }
-        this.technicalProxy = tag.getBoolean("FapCraftTechnicalProxy") || this.technicalProxy;
+        this.technicalProxy = tag.getBooleanOr("FapCraftTechnicalProxy", false) || this.technicalProxy;
 
         // Running scenes are intentionally not persisted. This prevents a
         // disconnected player from being locked after a server restart.

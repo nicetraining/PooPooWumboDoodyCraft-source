@@ -57,7 +57,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
     private static boolean rubbing() {
         var player = net.minecraft.client.Minecraft.getInstance().player;
-        return player != null && player.getPersistentData().getBoolean(IN_USE_KEY);
+        return player != null && player.getPersistentData().getBooleanOr(IN_USE_KEY, false);
     }
 
     @Override
@@ -67,7 +67,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
     public static int uses(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data == null ? 0 : data.copyTag().getInt(USES_KEY);
+        return data == null ? 0 : data.copyTag().getIntOr(USES_KEY, 0);
     }
 
     private static void setUses(ItemStack stack, int uses) {
@@ -89,7 +89,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag data = player.getPersistentData();
-        if (uses(stack) >= MAX_WISHES || data.getBoolean(IN_USE_KEY) || busy(level, player)) {
+        if (uses(stack) >= MAX_WISHES || data.getBooleanOr(IN_USE_KEY, false) || busy(level, player)) {
             return InteractionResult.PASS;
         }
         data.putBoolean(IN_USE_KEY, true);
@@ -117,7 +117,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
             return;
         }
         CompoundTag data = player.getPersistentData();
-        if (!data.getBoolean(IN_USE_KEY)) {
+        if (!data.getBooleanOr(IN_USE_KEY, false)) {
             return;
         }
         boolean held = stack == player.getMainHandItem() || stack == player.getOffhandItem();
@@ -125,7 +125,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
             return; // original ap: the rub only goes on (and the HUD stays hidden) while the lamp is in hand
         }
 
-        int ticks = data.getInt(TICKS_KEY);
+        int ticks = data.getIntOr(TICKS_KEY, 0);
         data.putInt(TICKS_KEY, ticks + 1);
         if (ticks > PARTICLES_FROM && ticks < RUB_TICKS && level.isClientSide) {
             // original cj.a on the rubbing player's client: a widening ring of magic crits sinking from eye height

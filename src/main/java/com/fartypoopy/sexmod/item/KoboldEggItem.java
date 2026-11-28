@@ -48,10 +48,10 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
         ItemStack stack = event.getItemStack();
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = data == null ? new CompoundTag() : data.copyTag();
-        egg.setEggColor(KoboldColor.byName(tag.getString("tribeColor")).name());
-        if (tag.contains("tribeID", net.minecraft.nbt.Tag.TAG_STRING)) {
+        egg.setEggColor(KoboldColor.byName(tag.getStringOr("tribeColor", "")).name());
+        if (tag.contains("tribeID")) {
             try {
-                egg.setTribeId(UUID.fromString(tag.getString("tribeID")));
+                egg.setTribeId(UUID.fromString(tag.getStringOr("tribeID", "")));
             } catch (IllegalArgumentException ignored) {
                 // hatches into a fresh tribe
             }

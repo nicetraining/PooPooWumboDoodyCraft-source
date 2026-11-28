@@ -109,6 +109,6 @@ public class FriendlySlimeEntity extends Slime {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(DATA_AGE, tag.getInt("ageInTicks"));
+        this.entityData.set(DATA_AGE, tag.getIntOr("ageInTicks", 0));
     }
 }

@@ -145,8 +145,8 @@ public final class GirlHouseStructure extends Structure {
 
         public Piece(CompoundTag tag) {
             super(ModStructures.GIRL_HOUSE_PIECE.get(), tag);
-            this.template = tag.getString("Template");
-            this.origin = new BlockPos(tag.getInt("OX"), tag.getInt("OY"), tag.getInt("OZ"));
+            this.template = tag.getStringOr("Template", "");
+            this.origin = new BlockPos(tag.getIntOr("OX", 0), tag.getIntOr("OY", 0), tag.getIntOr("OZ", 0));
         }
 
         @Override

@@ -54,8 +54,8 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
             if (player != null && this.currentItemStack != null
                     && (player.getMainHandItem() == this.currentItemStack || player.getOffhandItem() == this.currentItemStack)) {
                 long now = player.level().getGameTime();
-                long activated = player.getPersistentData().getLong(GalathCoinItem.activationKey());
-                long deactivated = player.getPersistentData().getLong(GalathCoinItem.deactivationKey());
+                long activated = player.getPersistentData().getLongOr(GalathCoinItem.activationKey(), 0L);
+                long deactivated = player.getPersistentData().getLongOr(GalathCoinItem.deactivationKey(), 0L);
                 float time = now + partialTick;
                 if (activated != 0L) {
                     float t = (time - activated) * 50.0F; // original ms
