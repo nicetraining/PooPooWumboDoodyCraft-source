@@ -126,7 +126,7 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
             this.hatching = false;
             return;
         }
-        kobold.moveTo(this.getX() + 0.5D, this.getY(), this.getZ() + 0.5D, this.getYRot(), 0.0F);
+        kobold.snapTo(this.getX() + 0.5D, this.getY(), this.getZ() + 0.5D, this.getYRot(), 0.0F);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         if (tribe.master != null) {
             kobold.setMaster(tribe.master);

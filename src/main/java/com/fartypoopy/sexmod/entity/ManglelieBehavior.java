@@ -417,7 +417,7 @@ public final class ManglelieBehavior {
         if (mang == null) {
             return null;
         }
-        mang.moveTo(galath.getX(), galath.getY() + HEAD_HEIGHT, galath.getZ(), galath.getYRot(), 0.0F);
+        mang.snapTo(galath.getX(), galath.getY() + HEAD_HEIGHT, galath.getZ(), galath.getYRot(), 0.0F);
         mang.setFamilyId(galath.getUUID());
         galath.setFamilyId(mang.getUUID());
         mang.setMangRiding(true);

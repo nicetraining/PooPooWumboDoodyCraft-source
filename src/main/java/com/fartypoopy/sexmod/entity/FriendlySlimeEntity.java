@@ -74,7 +74,7 @@ public class FriendlySlimeEntity extends Slime {
             if (age > GROW_AGE) {
                 CompanionEntity adult = ModEntities.get(CompanionKind.SLIME).create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (adult != null) {
-                    adult.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                    adult.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                     serverLevel.addFreshEntity(adult);
                     // original ay: fn.a(ENTITY_EXPERIENCE_ORB_PICKUP) goes through World.playSound(x, y, z, ...), which does
                     // nothing on the server, so growing up is silent

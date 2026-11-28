@@ -99,7 +99,7 @@ public final class PlayerForms {
         form.setFormOwner(player.getUUID());
         form.setOutfit(model(kind, 1)); // original em: currentModel starts at 1
         form.setDeltaMovement(Vec3.ZERO);
-        form.moveTo(player.getX(), player.getY() + 69.0D, player.getZ(), player.getYRot(), 0.0F); // original: 69 above, the first tick moves her
+        form.snapTo(player.getX(), player.getY() + 69.0D, player.getZ(), player.getYRot(), 0.0F); // original: 69 above, the first tick moves her
         applyStoredLook(form, player);
         level.addFreshEntity(form);
         FORMS.put(player.getUUID(), form);
@@ -226,12 +226,12 @@ public final class PlayerForms {
                 owner.teleportTo(spot.x, spot.y, spot.z);
             }
             if (form.formWait() != 0) {
-                form.moveTo(spot.x, spot.y, spot.z, form.formAnchorYaw, 0.0F);
+                form.snapTo(spot.x, spot.y, spot.z, form.formAnchorYaw, 0.0F);
                 form.yBodyRot = form.formAnchorYaw;
                 tickWait(form, owner, level);
             }
         } else {
-            form.moveTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), owner.getXRot());
+            form.snapTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), owner.getXRot());
             form.yBodyRot = owner.yBodyRot;
             form.yHeadRot = owner.yHeadRot;
         }
@@ -682,7 +682,7 @@ public final class PlayerForms {
         }
         String[] anims = waitAnimations(form.kind());
         form.setFormWaitAnims(anims == null ? "" : anims[0] + "|" + anims[1]);
-        form.moveTo(anchor.x, anchor.y, anchor.z, yaw, 0.0F);
+        form.snapTo(anchor.x, anchor.y, anchor.z, yaw, 0.0F);
         form.setFormWait(1);
     }
 
@@ -911,7 +911,7 @@ public final class PlayerForms {
 
     /** Original eq.j() / eq$a.a(player): she sits on the carrier, her player 2 blocks above him without gravity. */
     private static void holdGoblin(CompanionEntity form, ServerPlayer owner, ServerPlayer carrier) {
-        form.moveTo(carrier.getX(), carrier.getY(), carrier.getZ(), carrier.yBodyRot, 0.0F);
+        form.snapTo(carrier.getX(), carrier.getY(), carrier.getZ(), carrier.yBodyRot, 0.0F);
         form.yBodyRot = carrier.yBodyRot;
         form.yHeadRot = carrier.yBodyRot;
         owner.noPhysics = true;

@@ -96,7 +96,7 @@ public final class LunaHookEntity extends Projectile {
         double x = luna.getX() - f14 * 0.3D;
         double y = luna.getEyeY();
         double z = luna.getZ() - f13 * 0.3D;
-        this.moveTo(x, y, z, yaw, pitch);
+        this.snapTo(x, y, z, yaw, pitch);
         double vx = factor * -f14;
         double vy = factor * Mth.clamp(-(f16 / f15), -5.0F, 5.0F);
         double vz = factor * -f13;

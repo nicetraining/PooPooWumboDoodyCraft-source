@@ -169,7 +169,7 @@ public final class OriginalStructures {
         }
         CompanionEntity queen = ModEntities.get(CompanionKind.GOBLIN).create(level.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (queen != null) {
-            queen.moveTo(at.x, at.y, at.z, layout.yaw(), 0.0F);
+            queen.snapTo(at.x, at.y, at.z, layout.yaw(), 0.0F);
             queen.setGoblinQueen(true);
             queen.goblin().thronePos = at;
             queen.goblin().throneRot = layout.yaw();

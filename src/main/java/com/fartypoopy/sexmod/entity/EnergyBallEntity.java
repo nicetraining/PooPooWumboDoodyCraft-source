@@ -148,7 +148,7 @@ public final class EnergyBallEntity extends Entity {
             return;
         }
         skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
-        skeleton.moveTo(spot.x, spot.y, spot.z, this.random.nextFloat() * 360.0F, 0.0F);
+        skeleton.snapTo(spot.x, spot.y, spot.z, this.random.nextFloat() * 360.0F, 0.0F);
         level.addFreshEntity(skeleton);
         GalathBoss.smokeRing(level, spot);
         if (galath != null && galath.boss() != null) {

@@ -700,8 +700,8 @@ public final class GalathBoss {
         float yaw = 180.0F + this.self.yBodyRot;
         Vec3 r = pos.add(rotate(mirror ? mirror(ORB_RIGHT) : ORB_RIGHT, yaw));
         Vec3 l = pos.add(rotate(mirror ? mirror(ORB_LEFT) : ORB_LEFT, yaw));
-        this.right.moveTo(r.x, r.y, r.z, this.self.yBodyRot, 0.0F);
-        this.left.moveTo(l.x, l.y, l.z, this.self.yBodyRot, 0.0F);
+        this.right.snapTo(r.x, r.y, r.z, this.self.yBodyRot, 0.0F);
+        this.left.snapTo(l.x, l.y, l.z, this.self.yBodyRot, 0.0F);
     }
 
     private static Vec3 mirror(Vec3 v) {

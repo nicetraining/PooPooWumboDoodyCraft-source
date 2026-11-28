@@ -252,7 +252,7 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal(kind + " did not create a CompanionEntity, got " + entity));
                 return;
             }
-            entity.moveTo(spawnAt.x, spawnAt.y, spawnAt.z);
+            entity.snapTo(spawnAt.x, spawnAt.y, spawnAt.z);
             if (!helper.getLevel().addFreshEntity(entity)) {
                 helper.fail(net.minecraft.network.chat.Component.literal(kind + " could not be added to the level"));
             }
@@ -270,7 +270,7 @@ public final class FapCraftGameTests {
     private static CompanionEntity spawnKind(GameTestHelper helper, CompanionKind kind) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id(kind.registryPath()));
         Entity entity = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        entity.moveTo(helper.absoluteVec(new Vec3(0.5, 1.0, 0.5)));
+        entity.snapTo(helper.absoluteVec(new Vec3(0.5, 1.0, 0.5)));
         helper.getLevel().addFreshEntity(entity);
         return (CompanionEntity) entity;
     }
@@ -880,7 +880,7 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 20, 250);
         CompanionEntity bee = spawnKind(helper, CompanionKind.BEE);
-        bee.moveTo(helper.absoluteVec(new Vec3(8.5, 262.0, 8.5)));
+        bee.snapTo(helper.absoluteVec(new Vec3(8.5, 262.0, 8.5)));
         bee.setHealth(bee.getMaxHealth());
         bee.fallDistance = 60.0F; // as if she was saved mid-drop and the world loaded with her still falling
         double floorTop = helper.absoluteVec(new Vec3(0.0D, 251.0D, 0.0D)).y;
@@ -968,7 +968,7 @@ public final class FapCraftGameTests {
         }
         com.fartypoopy.sexmod.entity.LunaFishing.ignoreBiomes = true;
         CompanionEntity luna = spawnKind(helper, CompanionKind.LUNA);
-        luna.moveTo(helper.absoluteVec(new Vec3(1.5, 1.0, 4.5)));
+        luna.snapTo(helper.absoluteVec(new Vec3(1.5, 1.0, 4.5)));
         var fishing = luna.lunaFishing();
         helper.runAfterDelay(300, () -> {
             var hook = fishing.hook();
@@ -1007,9 +1007,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 30);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 31.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 31.0, 8.5)));
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 31.0, 2.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 31.0, 2.5)));
         player.getAbilities().instabuild = false;
         // polled, not sampled at one tick: her first boss tick can come late while the forced arena chunks load
         helper.succeedWhen(() -> {
@@ -1031,14 +1031,14 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 318);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 319.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 8.5)));
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
         player.getAbilities().instabuild = false;
         int[] retargets = {0};
         int[] state = {0}; // 0 waiting for her to target the player, 1 player dead
         helper.onEachTick(() -> {
-            player.moveTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
+            player.snapTo(helper.absoluteVec(new Vec3(8.5, 319.0, 2.5)));
             if (state[0] == 0 && galath.bossTargetId() == player.getId()) {
                 state[0] = 1;
                 player.setHealth(0.0F); // dead, still in the level (the death screen)
@@ -1068,13 +1068,13 @@ public final class FapCraftGameTests {
         var player = helper.makeMockServerPlayerInLevel(); // a FakePlayer cannot ride and takes no damage
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().instabuild = false;
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
         galath.setMaster(player.getUUID());
         var daughter = com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, galath);
         var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        zombie.moveTo(helper.absoluteVec(new Vec3(12.5, 262.0, 4.5)));
+        zombie.snapTo(helper.absoluteVec(new Vec3(12.5, 262.0, 4.5)));
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
         level.addFreshEntity(zombie);
@@ -1119,9 +1119,9 @@ public final class FapCraftGameTests {
         player.getAbilities().instabuild = false;
         player.getAbilities().invulnerable = false;
         player.setHealth(player.getMaxHealth());
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 300.0, 8.5)));
         galath.setMaster(player.getUUID());
         if (!galath.startRide(player)) {
             helper.fail(net.minecraft.network.chat.Component.literal("the owner could not mount her"));
@@ -1166,7 +1166,7 @@ public final class FapCraftGameTests {
         }
         skyFloor(helper, 60, 150);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(4.5, 151.0, 4.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(4.5, 151.0, 4.5)));
         var player = serverPlayer(helper);
         player.getAbilities().instabuild = false;
         Vec3 near = helper.absoluteVec(new Vec3(4.5, 151.0, 10.5));
@@ -1174,7 +1174,7 @@ public final class FapCraftGameTests {
         int[] tick = {0};
         helper.onEachTick(() -> {
             Vec3 at = tick[0]++ < 30 ? near : far;
-            player.moveTo(at);
+            player.snapTo(at);
             player.setDeltaMovement(Vec3.ZERO);
         });
         helper.runAfterDelay(30, () -> {
@@ -1201,12 +1201,12 @@ public final class FapCraftGameTests {
         forceWideArena(helper); // she flies a long way: every chunk she crosses must keep ticking
         skyFloor(helper, 30, 198);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 199.0, 4.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 199.0, 4.5)));
         var player = serverPlayer(helper);
         player.getAbilities().instabuild = false;
         Vec3 at = helper.absoluteVec(new Vec3(8.5, 199.0, 16.5));
         helper.onEachTick(() -> {
-            player.moveTo(at); // in the air as far as the charge is concerned: she cannot catch him
+            player.snapTo(at); // in the air as far as the charge is concerned: she cannot catch him
             player.setOnGround(false);
         });
         int[] charged = {0};
@@ -1227,9 +1227,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 20, 246); // a height of its own: another test's player within her 20 blocks would make her take off
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(3.5, 247.0, 3.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(3.5, 247.0, 3.5)));
         CompanionEntity mang = spawnKind(helper, CompanionKind.MANGLELIE);
-        mang.moveTo(helper.absoluteVec(new Vec3(14.5, 247.0, 3.5)));
+        mang.snapTo(helper.absoluteVec(new Vec3(14.5, 247.0, 3.5)));
         boolean[] checked = {false};
         // counted from her own ticks: a freshly forced chunk can take a while before its entities tick (1.21.4)
         helper.onEachTick(() -> {
@@ -1257,13 +1257,13 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 270);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 271.0, 4.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 271.0, 4.5)));
         galath.hurt(level.damageSources().generic(), 1000.0F); // paralysed: she lies there until somebody corrupts her
         var player = serverPlayer(helper);
         player.getAbilities().instabuild = false;
         int[] tick = {0};
         helper.onEachTick(() -> { // far away at first, then within her 20 blocks (scheduling this from a callback would corrupt the test clock)
-            player.moveTo(helper.absoluteVec(new Vec3(8.5, 271.0, tick[0]++ < 60 ? 60.5 : 14.5)));
+            player.snapTo(helper.absoluteVec(new Vec3(8.5, 271.0, tick[0]++ < 60 ? 60.5 : 14.5)));
             player.setDeltaMovement(Vec3.ZERO);
         });
         helper.runAfterDelay(160, () -> {
@@ -1321,12 +1321,12 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 54);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 5.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 55.0, 5.5)));
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 11.5)), 180.0F, 0.0F);
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 55.0, 11.5)), 180.0F, 0.0F);
         player.setGameMode(GameType.CREATIVE);
         var ball = com.fartypoopy.sexmod.registry.ModEntities.ENERGY_BALL.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        ball.moveTo(helper.absoluteVec(new Vec3(8.5, 55.0, 8.5)).add(0.0D, player.getEyeHeight(), 0.0D));
+        ball.snapTo(helper.absoluteVec(new Vec3(8.5, 55.0, 8.5)).add(0.0D, player.getEyeHeight(), 0.0D));
         level.addFreshEntity(ball);
         helper.runAfterDelay(2, () -> {
             player.setYRot(180.0F);
@@ -1348,9 +1348,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 78);
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(8.5, 79.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 79.0, 8.5)));
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(8.5, 79.0, 11.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 79.0, 11.5)));
         player.setGameMode(GameType.CREATIVE);
         helper.runAfterDelay(5, () -> galath.hurt(level.damageSources().generic(), 1000.0F));
         helper.runAfterDelay(200, () -> {
@@ -1362,7 +1362,7 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal("a paralysed Galath lies on the ground (state " + galath.bossState() + ")"));
                 return;
             }
-            player.moveTo(galath.getX() + 2.0D, galath.getY(), galath.getZ());
+            player.snapTo(galath.getX() + 2.0D, galath.getY(), galath.getZ());
             var interaction = galath.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
             if (galath.currentScene() != com.fartypoopy.sexmod.entity.CompanionScene.GALATH_WILD_CORRUPT) {
                 helper.fail(net.minecraft.network.chat.Component.literal("right-clicking her starts the corrupt scene (scene " + galath.currentScene() + ", result " + interaction + ", wild " + galath.wildBoss() + ", dist " + player.distanceToSqr(galath) + ", inScene " + galath.isInScene() + ")"));
@@ -1378,12 +1378,12 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 102);
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(4.5, 103.0, 1.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(4.5, 103.0, 1.5)));
         CompanionEntity near = spawnKind(helper, CompanionKind.GALATH);
-        near.moveTo(helper.absoluteVec(new Vec3(14.5, 103.0, 1.5)));
+        near.snapTo(helper.absoluteVec(new Vec3(14.5, 103.0, 1.5)));
         near.setMaster(player.getUUID());
         CompanionEntity far = spawnKind(helper, CompanionKind.GALATH);
-        far.moveTo(helper.absoluteVec(new Vec3(4.5, 103.0, 19.5)));
+        far.snapTo(helper.absoluteVec(new Vec3(4.5, 103.0, 19.5)));
         far.setMaster(player.getUUID());
         // original ae(): only a Galath with a daughter follows her owner
         com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, near);
@@ -1407,12 +1407,12 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 174);
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(4.5, 175.0, 2.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(4.5, 175.0, 2.5)));
         CompanionEntity alone = spawnKind(helper, CompanionKind.GALATH);
-        alone.moveTo(helper.absoluteVec(new Vec3(4.5, 175.0, 4.5)));
+        alone.snapTo(helper.absoluteVec(new Vec3(4.5, 175.0, 4.5)));
         alone.setMaster(player.getUUID());
         CompanionEntity mother = spawnKind(helper, CompanionKind.GALATH);
-        mother.moveTo(helper.absoluteVec(new Vec3(14.5, 175.0, 4.5)));
+        mother.snapTo(helper.absoluteVec(new Vec3(14.5, 175.0, 4.5)));
         mother.setMaster(player.getUUID());
         com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, mother);
         // the forced arena starts entity-ticking a few ticks late: wait until the daughter sits on her head
@@ -1447,9 +1447,9 @@ public final class FapCraftGameTests {
         }
         level.setBlockAndUpdate(bedPos.west().above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(10.5, 223.0, 10.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(10.5, 223.0, 10.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(10.5, 223.0, 10.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(10.5, 223.0, 10.5)));
         galath.setMaster(player.getUUID());
         var daughter = com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, galath);
         if (!galath.startWildScene(player, CompanionScene.GALATH_MORNING)
@@ -1583,11 +1583,11 @@ public final class FapCraftGameTests {
     public static void playerFormActionStartsHerSceneAndJumpEndsIt(GameTestHelper helper) {
         var girl = namedPlayer(helper, "form_girl_a");
         var male = namedPlayer(helper, "form_male_a");
-        girl.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
-        male.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 4.5)));
+        girl.snapTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
+        male.snapTo(helper.absoluteVec(new Vec3(2.5, 2.0, 4.5)));
         com.fartypoopy.sexmod.entity.PlayerForms.become(girl, CompanionKind.JENNY);
         CompanionEntity form = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
-        form.moveTo(girl.position());
+        form.snapTo(girl.position());
         com.fartypoopy.sexmod.entity.PlayerForms.startActionForTest(form, male, "action.names.boobjob");
         if (form.currentScene() != CompanionScene.JENNY_BOOBJOB || !form.scenePartnerId().map(male.getUUID()::equals).orElse(false)
                 || !form.isNude()) {
@@ -1609,8 +1609,8 @@ public final class FapCraftGameTests {
         var girl = namedPlayer(helper, "form_girl_b");
         var male = namedPlayer(helper, "form_male_b");
         Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2.0, 3.5));
-        girl.moveTo(spot);
-        male.moveTo(helper.absoluteVec(new Vec3(8.5, 2.0, 8.5)));
+        girl.snapTo(spot);
+        male.snapTo(helper.absoluteVec(new Vec3(8.5, 2.0, 8.5)));
         CompanionEntity[] form = {null};
         boolean[] stepped = {false};
         keepTicking(helper, spot);
@@ -1626,7 +1626,7 @@ public final class FapCraftGameTests {
             }
             if (form[0] != null && !stepped[0] && form[0].formWait() == 2) {
                 stepped[0] = true;
-                male.moveTo(spot.add(0.0D, 0.0D, 0.5D)); // she waits in the loop: step up to her
+                male.snapTo(spot.add(0.0D, 0.0D, 0.5D)); // she waits in the loop: step up to her
             }
         });
         helper.succeedWhen(() -> {
@@ -1647,8 +1647,8 @@ public final class FapCraftGameTests {
         var girl = namedPlayer(helper, "form_girl_c");
         var male = namedPlayer(helper, "form_male_c");
         Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2.0, 3.5));
-        girl.moveTo(spot);
-        male.moveTo(helper.absoluteVec(new Vec3(8.5, 2.0, 8.5)));
+        girl.snapTo(spot);
+        male.snapTo(helper.absoluteVec(new Vec3(8.5, 2.0, 8.5)));
         CompanionEntity[] form = {null};
         boolean[] stepped = {false};
         keepTicking(helper, spot);
@@ -1667,7 +1667,7 @@ public final class FapCraftGameTests {
             }
             if (form[0] != null && !stepped[0] && form[0].formWait() == 2) {
                 stepped[0] = true;
-                male.moveTo(spot.add(0.0D, 0.0D, 0.5D));
+                male.snapTo(spot.add(0.0D, 0.0D, 0.5D));
             }
         });
         helper.succeedWhen(() -> {
@@ -1690,8 +1690,8 @@ public final class FapCraftGameTests {
         var girl = namedPlayer(helper, "form_girl_e");
         var carrier = namedPlayer(helper, "form_male_e");
         Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2.0, 3.5));
-        girl.moveTo(spot.add(1.0D, 0.0D, 0.0D));
-        carrier.moveTo(spot);
+        girl.snapTo(spot.add(1.0D, 0.0D, 0.0D));
+        carrier.snapTo(spot);
         CompanionEntity[] form = {null};
         int[] stage = {0};
         keepTicking(helper, spot);
@@ -1742,15 +1742,15 @@ public final class FapCraftGameTests {
         var girl = namedPlayer(helper, "form_girl_d");
         var male = namedPlayer(helper, "form_male_d");
         girl.setGameMode(GameType.SURVIVAL);
-        girl.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
-        male.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 4.5)));
+        girl.snapTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
+        male.snapTo(helper.absoluteVec(new Vec3(2.5, 2.0, 4.5)));
         com.fartypoopy.sexmod.entity.PlayerForms.become(girl, CompanionKind.BEE);
         CompanionEntity form = com.fartypoopy.sexmod.entity.PlayerForms.formOf(girl);
         if (!girl.getAbilities().mayfly || form.outfit() != com.fartypoopy.sexmod.entity.OutfitMode.ARMORED) {
             helper.fail(net.minecraft.network.chat.Component.literal("the Bee form lets her fly and starts armored"));
             return;
         }
-        form.moveTo(girl.position());
+        form.snapTo(girl.position());
         com.fartypoopy.sexmod.entity.PlayerForms.startActionForTest(form, male, "action.names.sex");
         if (form.currentScene() != CompanionScene.BEE_SEX || form.outfit() != com.fartypoopy.sexmod.entity.OutfitMode.DEFAULT) {
             helper.fail(net.minecraft.network.chat.Component.literal("her scene starts on the bare model (" + form.currentScene() + ", " + form.outfit() + ")"));
@@ -1773,7 +1773,7 @@ public final class FapCraftGameTests {
     @GameTest(template = "empty", timeoutTicks = 20, batch = "b_form")
     public static void playerFormIsCreatedWithItsLookAndRemoved(GameTestHelper helper) {
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
         player.getPersistentData().putString(com.fartypoopy.sexmod.entity.PlayerForms.MODEL_KEY + "KOBOLD", "hat#");
         player.getPersistentData().putString(com.fartypoopy.sexmod.entity.PlayerForms.SPECIFIC_KEY + "KOBOLD", "40-3-7-5-2-80-20-1-2-3-1-");
         com.fartypoopy.sexmod.entity.PlayerForms.become(player, CompanionKind.KOBOLD);
@@ -1872,9 +1872,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 30, 126);
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(6.5, 127.0, 6.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(6.5, 127.0, 6.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(6.5, 127.0, 10.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(6.5, 127.0, 10.5)));
         galath.setMaster(player.getUUID());
         galath.beginGalathAmbush(player);
         // some arenas never entity-tick (see forceArena), so drive her by hand there
@@ -1903,11 +1903,11 @@ public final class FapCraftGameTests {
         forceArena(helper);
         skyFloor(helper, 14, 294); // its own height: other tests' Galaths and Manglelies (also run alongside) stay out of her 15-block search
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.moveTo(helper.absoluteVec(new Vec3(2.5, 295.0, 2.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(2.5, 295.0, 2.5)));
         java.util.UUID owner = java.util.UUID.randomUUID();
         galath.setMaster(owner);
         CompanionEntity mang = spawnKind(helper, CompanionKind.MANGLELIE);
-        mang.moveTo(helper.absoluteVec(new Vec3(9.5, 295.0, 2.5)));
+        mang.snapTo(helper.absoluteVec(new Vec3(9.5, 295.0, 2.5)));
         var bindings = com.fartypoopy.sexmod.data.GalathBindingData.get(level.getServer());
         helper.runAfterDelay(450, () -> {
             if (galath.familyId() == null || !mang.getUUID().equals(galath.familyId()) || !mang.mangRiding()
@@ -1943,7 +1943,7 @@ public final class FapCraftGameTests {
             // a hostile mob in front of Galath within 15 blocks is shot
             var zombie = EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             double yaw = Math.toRadians(galath.getYRot());
-            zombie.moveTo(galath.getX() - Math.sin(yaw) * 8.0D, galath.getY(), galath.getZ() + Math.cos(yaw) * 8.0D);
+            zombie.snapTo(galath.getX() - Math.sin(yaw) * 8.0D, galath.getY(), galath.getZ() + Math.cos(yaw) * 8.0D);
             zombie.setNoAi(true);
             zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
             level.addFreshEntity(zombie);
@@ -1994,7 +1994,7 @@ public final class FapCraftGameTests {
             kobold.saveWithoutId(saved);
             CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.KOBOLD).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             loaded.load(saved);
-            loaded.moveTo(kobold.position());
+            loaded.snapTo(kobold.position());
             kobold.discard();
             level.addFreshEntity(loaded);
             helper.runAfterDelay(40, () -> {
@@ -2148,7 +2148,7 @@ public final class FapCraftGameTests {
         var tribe = data.getOrCreate(UUID.randomUUID(), com.fartypoopy.sexmod.tribe.KoboldColor.GREEN);
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
         UUID owner = UUID.randomUUID();
-        kobold.moveTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        kobold.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
         kobold.setMaster(owner);
         kobold.setTribeId(tribe.id);
         tribe.master = owner;
@@ -2246,13 +2246,13 @@ public final class FapCraftGameTests {
         var data = com.fartypoopy.sexmod.tribe.TribeData.get(level.getServer());
         var tribe = data.getOrCreate(UUID.randomUUID(), com.fartypoopy.sexmod.tribe.KoboldColor.BROWN);
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
-        kobold.moveTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        kobold.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
         net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
-        cow.moveTo(helper.absoluteVec(new Vec3(4.5, 1.0, 2.5)));
+        cow.snapTo(helper.absoluteVec(new Vec3(4.5, 1.0, 2.5)));
         level.addFreshEntity(cow);
         tribe.enemies.add(cow.getUUID());
         helper.runAfterDelay(260, () -> {
@@ -2305,9 +2305,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         floor(helper, 14);
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
         var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        goblin.moveTo(helper.absoluteVec(new Vec3(8.5, 1.0, 8.5)));
+        goblin.snapTo(helper.absoluteVec(new Vec3(8.5, 1.0, 8.5)));
         goblin.goblin().queenId = UUID.randomUUID();
         goblin.setGoblinItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3));
         level.addFreshEntity(goblin);
@@ -2318,7 +2318,7 @@ public final class FapCraftGameTests {
                 helper.fail(net.minecraft.network.chat.Component.literal("a robber further than 3.5 blocks cannot be caught"));
                 return;
             }
-            goblin.moveTo(player.getX() + 1.0D, player.getY(), player.getZ());
+            goblin.snapTo(player.getX() + 1.0D, player.getY(), player.getZ());
             goblin.goblin().interact(player);
             if (goblin.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.CATCH
                     || goblin.goblinCarrier().isEmpty()) {
@@ -2358,9 +2358,9 @@ public final class FapCraftGameTests {
         forceArena(helper);
         floor(helper, 14);
         var player = serverPlayer(helper);
-        player.moveTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(5.5, 1.0, 5.5)));
         var goblin = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        goblin.moveTo(helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)));
+        goblin.snapTo(helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)));
         level.addFreshEntity(goblin);
         helper.runAfterDelay(5, () -> goblin.goblin().interact(player));
         helper.runAfterDelay(70, () -> {
@@ -2369,7 +2369,7 @@ public final class FapCraftGameTests {
                 return;
             }
             var other = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GOBLIN).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-            other.moveTo(player.getX() + 1.0D, player.getY(), player.getZ());
+            other.snapTo(player.getX() + 1.0D, player.getY(), player.getZ());
             level.addFreshEntity(other);
             other.goblin().interact(player);
             if (other.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.NULL) {
@@ -2505,7 +2505,7 @@ public final class FapCraftGameTests {
             }
             // a player walks in: the queen and two guards jump, then the breeding scene starts
             var visitor = serverPlayer(helper);
-            visitor.moveTo(queen.goblin().thronePos.x + 2.0D, queen.goblin().thronePos.y - 1.0D, queen.goblin().thronePos.z - 3.0D);
+            visitor.snapTo(queen.goblin().thronePos.x + 2.0D, queen.goblin().thronePos.y - 1.0D, queen.goblin().thronePos.z - 3.0D);
             visitor.setOnGround(true);
             helper.runAfterDelay(15, () -> {
                 if (queen.goblinState() != com.fartypoopy.sexmod.entity.GoblinBehavior.JUMP) {

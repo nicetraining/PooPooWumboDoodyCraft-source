@@ -228,7 +228,7 @@ final class SlimeBehavior {
     private void giveBirth(ServerLevel level) {
         FriendlySlimeEntity baby = ModEntities.FRIENDLY_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (baby != null) {
-            baby.moveTo(this.slime.getX(), this.slime.getY(), this.slime.getZ(), this.slime.getYRot(), 0.0F);
+            baby.snapTo(this.slime.getX(), this.slime.getY(), this.slime.getZ(), this.slime.getYRot(), 0.0F);
             baby.setSize(1, true);
             level.addFreshEntity(baby);
         }

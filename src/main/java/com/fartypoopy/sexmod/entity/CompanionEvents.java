@@ -68,7 +68,7 @@ public final class CompanionEvents {
             }
             copy.setGoblinTamed(true);
             copy.setGoblinCarrier(player.getUUID());
-            copy.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+            copy.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
             to.addFreshEntity(copy);
             copy.setGoblinState(GoblinBehavior.SHOULDER);
             old.setGoblinCarrier(null);
@@ -178,7 +178,7 @@ public final class CompanionEvents {
             }
             net.minecraft.world.entity.AgeableMob baby = event.getChild();
             baby.setAge(-24000);
-            baby.moveTo(this.self.getX(), this.self.getY(), this.self.getZ(), 0.0F, 0.0F);
+            baby.snapTo(this.self.getX(), this.self.getY(), this.self.getZ(), 0.0F, 0.0F);
             serverLevel.addFreshEntity(baby);
             serverLevel.broadcastEntityEvent(baby, (byte) 12);
         }
@@ -273,7 +273,7 @@ public final class CompanionEvents {
             return;
         }
         event.setSpawnCancelled(true);
-        galath.moveTo(event.getX(), event.getY(), event.getZ(), level.random.nextFloat() * 360.0F, 0.0F);
+        galath.snapTo(event.getX(), event.getY(), event.getZ(), level.random.nextFloat() * 360.0F, 0.0F);
         galath.setPersistenceRequired();
         level.addFreshEntity(galath);
         GalathBindingData.get(level.getServer()).addSpawn(pos, false);

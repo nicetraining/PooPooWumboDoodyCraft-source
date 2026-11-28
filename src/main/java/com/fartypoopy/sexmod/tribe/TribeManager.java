@@ -70,7 +70,7 @@ public final class TribeManager {
             if (kobold == null) {
                 continue;
             }
-            kobold.moveTo(pos.x + OFFSETS[i][0], pos.y, pos.z + OFFSETS[i][1], random.nextFloat() * 360.0F, 0.0F);
+            kobold.snapTo(pos.x + OFFSETS[i][0], pos.y, pos.z + OFFSETS[i][1], random.nextFloat() * 360.0F, 0.0F);
             tribe.members.put(kobold.getUUID(), kobold.blockPosition());
             if (i == 0) {
                 tribe.leader = kobold.getUUID();

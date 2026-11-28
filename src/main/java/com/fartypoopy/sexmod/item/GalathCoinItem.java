@@ -159,7 +159,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
                 }
                 CompanionEntity galath = ModEntities.get(CompanionKind.GALATH).create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (galath != null) {
-                    galath.moveTo(front.x, front.y, front.z, player.getYRot() + 180.0F, 0.0F);
+                    galath.snapTo(front.x, front.y, front.z, player.getYRot() + 180.0F, 0.0F);
                     galath.markSummonedByGalathCoin();
                     galath.setMaster(player.getUUID());
                     // original f_(world, player, ...): the owner's stored name (gy) is given to the new Galath

@@ -124,7 +124,7 @@ public final class GalathMorning {
         if (galath == null) {
             return;
         }
-        galath.moveTo(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
+        galath.snapTo(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
         galath.markSummonedByGalathCoin();
         galath.setMaster(player.getUUID());
         level.addFreshEntity(galath);

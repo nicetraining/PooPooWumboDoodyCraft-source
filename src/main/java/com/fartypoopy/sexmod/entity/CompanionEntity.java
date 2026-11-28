@@ -2148,7 +2148,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (allie == null) {
             return false;
         }
-        allie.moveTo(pos.x, pos.y, pos.z, Mth.wrapDegrees(player.getYRot() + 180.0F), player.getXRot());
+        allie.snapTo(pos.x, pos.y, pos.z, Mth.wrapDegrees(player.getYRot() + 180.0F), player.getXRot());
         allie.entityData.set(DATA_ALLIE_USES, usesAfter);
         allie.setMaster(player.getUUID());
         allie.setNoGravity(true);
@@ -5917,7 +5917,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                         self.noPhysics = true;
                         net.minecraft.world.phys.Vec3 look = this.rideVehicle.getLookAngle();
                         net.minecraft.world.phys.Vec3 at = master.position().subtract(look.x * 0.5D, 0.0D, look.z * 0.5D);
-                        self.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+                        self.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
                         self.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
                         self.setAction(CompanionAction.RIDE);
                     }

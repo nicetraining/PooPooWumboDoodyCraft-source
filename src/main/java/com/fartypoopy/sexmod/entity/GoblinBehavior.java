@@ -122,7 +122,7 @@ public final class GoblinBehavior {
                 player.displayClientMessage(Component.literal("get a bit closer..."), true);
                 return;
             }
-            this.k.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+            this.k.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
             this.k.setGoblinCarrier(player.getUUID());
             this.setState(CATCH);
             this.k.getNavigation().stop();
@@ -319,7 +319,7 @@ public final class GoblinBehavior {
         }
         this.k.getNavigation().stop();
         this.k.setDeltaMovement(Vec3.ZERO);
-        this.k.moveTo(carrier.getX(), carrier.getY(), carrier.getZ(), carrier.getYRot(), 0.0F);
+        this.k.snapTo(carrier.getX(), carrier.getY(), carrier.getZ(), carrier.getYRot(), 0.0F);
         this.k.yBodyRot = carrier.getYRot();
         this.k.yHeadRot = carrier.getYRot();
         return true;
@@ -442,7 +442,7 @@ public final class GoblinBehavior {
             // original m(): while nobody is with her she stays on the throne
             this.k.getNavigation().stop();
             if (this.k.position().distanceToSqr(this.thronePos) > 1.0E-4D) {
-                this.k.moveTo(this.thronePos.x, this.thronePos.y, this.thronePos.z, this.throneRot, 0.0F);
+                this.k.snapTo(this.thronePos.x, this.thronePos.y, this.thronePos.z, this.throneRot, 0.0F);
             }
             this.k.setYRot(this.throneRot);
             this.k.yBodyRot = this.throneRot;
@@ -482,7 +482,7 @@ public final class GoblinBehavior {
             return;
         }
         Vec3 behind = best.position().add(Vec3.directionFromRotation(0.0F, best.getYHeadRot() + 180.0F).scale(0.2D));
-        robber.moveTo(behind.x, behind.y, behind.z, best.getYHeadRot(), 0.0F);
+        robber.snapTo(behind.x, behind.y, behind.z, best.getYHeadRot(), 0.0F);
         robber.goblin().queenId = this.k.getUUID();
         robber.setGoblinItem(stolen);
         robber.setGoblinModel(GoblinModel.withBodyColor(robber.getRandom(), GoblinModel.bodyColorIndex(this.k.goblinModel())));
@@ -557,7 +557,7 @@ public final class GoblinBehavior {
                 }
                 guard.goblin().queenId = this.k.getUUID();
                 guard.setGoblinModel(GoblinModel.withBodyColor(guard.getRandom(), colour));
-                guard.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+                guard.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
                 level.addFreshEntity(guard);
                 this.guards.add(guard.getUUID());
                 alive.add(guard);
@@ -568,11 +568,11 @@ public final class GoblinBehavior {
         this.breedStage = 1;
         this.breedTicks = 0;
         this.setState(JUMP);
-        this.k.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+        this.k.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
         for (int i = 0; i < alive.size(); i++) {
             CompanionEntity guard = alive.get(i);
             guard.goblin().setState(i == 0 ? JUMP_A : JUMP_B);
-            guard.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+            guard.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
             guard.noPhysics = true;
             guard.setNoGravity(true);
         }
@@ -597,9 +597,9 @@ public final class GoblinBehavior {
             return;
         }
         this.k.getNavigation().stop();
-        this.k.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+        this.k.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
         for (CompanionEntity guard : guards) {
-            guard.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+            guard.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
         }
         if (++this.breedTicks < JUMP_TICKS) {
             return;
@@ -619,7 +619,7 @@ public final class GoblinBehavior {
             guard.noPhysics = true;
             guard.setNoGravity(true);
             guard.setGoblinPhase(0);
-            guard.moveTo(spot.x, spot.y, spot.z, this.throneRot, 0.0F);
+            guard.snapTo(spot.x, spot.y, spot.z, this.throneRot, 0.0F);
         }
     }
 
@@ -667,7 +667,7 @@ public final class GoblinBehavior {
         for (int i = 0; i < guards.size() && i < 2; i++) {
             CompanionEntity guard = guards.get(i);
             Vec3 at = this.thronePos.add(rotate(stands[i], yaw));
-            guard.moveTo(at.x, at.y, at.z, 0.0F, 0.0F); // original: b(0.0F), whatever way the throne faces
+            guard.snapTo(at.x, at.y, at.z, 0.0F, 0.0F); // original: b(0.0F), whatever way the throne faces
             guard.noPhysics = false;
             guard.setNoGravity(false);
             guard.goblin().setState(AWAIT_PICK_UP);
@@ -731,7 +731,7 @@ public final class GoblinBehavior {
             this.release();
             return;
         }
-        this.k.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
+        this.k.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180.0F, 0.0F);
         this.k.noPhysics = false;
         this.k.setNoGravity(false);
         this.k.setGoblinCarrier(null);
