@@ -29,3 +29,7 @@ yet.
 reworked its renderer), so look closely at armour colours, Kobold tints, transparency, jiggle and custom models. The
 payment arm now uses the player's own arm in a forward pose instead of a separately drawn arm. Built from branch
 `port/1.21.11`. Not on the website yet.
+
+`NeoJenny-neoforge-26.3-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 26.3**. Needs NeoForge 26.3.0.118 or newer for
+26.3 and Java 25; GeckoLib 5.5.7 is bundled. Galath bindings and Kobold tribes saved by an older version are not carried
+over into a 26.3 world (the saved-data files were renamed). Built from branch `port/26.3`. Not on the website yet.
