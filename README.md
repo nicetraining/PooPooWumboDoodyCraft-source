@@ -23,3 +23,9 @@ yet.
 `NeoJenny-neoforge-1.21.8-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21.8** (built for 1.21.8 only; 1.21.6 and
 1.21.7 are untested). Needs NeoForge 21.8.57 or newer for 1.21.8; GeckoLib 5.2.2 is bundled. Built from branch
 `port/1.21.8`. Not on the website yet.
+
+`NeoJenny-neoforge-1.21.11-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21.11**. Needs NeoForge 21.11.48 or newer for
+1.21.11; GeckoLib 5.4.6 is bundled. The girls are drawn by the mod's own bone walk on this version (GeckoLib 5.4
+reworked its renderer), so look closely at armour colours, Kobold tints, transparency, jiggle and custom models. The
+payment arm now uses the player's own arm in a forward pose instead of a separately drawn arm. Built from branch
+`port/1.21.11`. Not on the website yet.
