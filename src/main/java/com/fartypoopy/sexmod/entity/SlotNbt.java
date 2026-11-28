@@ -17,20 +17,20 @@ final class SlotNbt {
     private SlotNbt() {
     }
 
-    static ListTag save(Container container, HolderLookup.Provider registries) {
+    static ListTag save(Container container) {
         ListTag list = new ListTag();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
             if (!stack.isEmpty()) {
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) slot);
-                list.add(stack.save(registries, entry));
+                list.add(stack.save(entry));
             }
         }
         return list;
     }
 
-    static void load(SimpleContainer container, ListTag list, HolderLookup.Provider registries) {
+    static void load(SimpleContainer container, ListTag list) {
         boolean slotted = true;
         for (Tag tag : list) {
             if (!(tag instanceof CompoundTag entry) || !entry.contains("Slot")) {
@@ -39,7 +39,7 @@ final class SlotNbt {
             }
         }
         if (!slotted) {
-            container.fromTag(list, registries);
+            container.fromTag(list);
             return;
         }
         container.clearContent();
@@ -47,7 +47,7 @@ final class SlotNbt {
             CompoundTag entry = list.getCompound(index);
             int slot = entry.getByte("Slot") & 255;
             if (slot < container.getContainerSize()) {
-                ItemStack.parse(registries, entry).ifPresent(stack -> container.setItem(slot, stack));
+                container.setItem(slot, ItemStack.of(entry));
             }
         }
     }

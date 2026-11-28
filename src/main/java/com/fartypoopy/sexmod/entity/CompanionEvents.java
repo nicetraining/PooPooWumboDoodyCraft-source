@@ -3,13 +3,12 @@ package com.fartypoopy.sexmod.entity;
 import com.fartypoopy.sexmod.FapCraft;
 import net.neoforged.bus.api.SubscribeEvent;
 import com.fartypoopy.sexmod.data.GalathBindingData;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /** Damage rules that apply to companions from outside their own class. */
 @EventBusSubscriber(modid = FapCraft.MOD_ID)
@@ -95,23 +94,23 @@ public final class CompanionEvents {
      * once (adults only; the effect is dropped from every animal), and a villager gets a one-off breeding goal.
      */
     @SubscribeEvent
-    public static void onAnimalTick(EntityTickEvent.Post event) {
+    public static void onAnimalTick(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent event) {
         if (event.getEntity().level().isClientSide) {
             return;
         }
         if (event.getEntity() instanceof net.minecraft.world.entity.npc.Villager villager
-                && villager.hasEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT)) {
+                && villager.hasEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT.get())) {
             villager.goalSelector.addGoal(2, new VillagerBreedGoal(villager));
-            villager.removeEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT);
+            villager.removeEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT.get());
         }
         if (event.getEntity() instanceof net.minecraft.world.entity.animal.Animal animal
-                && animal.hasEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT)) {
+                && animal.hasEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT.get())) {
             if (animal.getAge() >= 0) {
                 animal.setAge(0);
                 animal.resetLove();
                 animal.setInLove(animal.level().getNearestPlayer(animal, 30.0D));
             }
-            animal.removeEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT);
+            animal.removeEffect(com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT.get());
         }
     }
 
@@ -248,7 +247,7 @@ public final class CompanionEvents {
 
     /** Original CheckSpawn hijack: a natural Wither Skeleton or Blaze may become the wild Galath boss instead. */
     @SubscribeEvent
-    public static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
+    public static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
         var mob = event.getEntity();
         if (!(mob instanceof net.minecraft.world.entity.monster.WitherSkeleton)
                 && !(mob instanceof net.minecraft.world.entity.monster.Blaze)) {
@@ -260,8 +259,8 @@ public final class CompanionEvents {
                 || type == net.minecraft.world.entity.MobSpawnType.TRIGGERED || type == net.minecraft.world.entity.MobSpawnType.DISPENSER) {
             return;
         }
-        if (!(event.getLevel().getLevel() instanceof net.minecraft.server.level.ServerLevel level)
-                || level.dimension() != net.minecraft.world.level.Level.NETHER) {
+        net.minecraft.server.level.ServerLevel level = event.getLevel().getLevel();
+        if (level == null || level.dimension() != net.minecraft.world.level.Level.NETHER) {
             return;
         }
         var pos = mob.blockPosition();

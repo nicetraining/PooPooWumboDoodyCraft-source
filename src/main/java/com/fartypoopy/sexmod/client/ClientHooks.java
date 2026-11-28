@@ -49,7 +49,7 @@ public final class ClientHooks {
     }
 
     /** A baked animation of this kind's animation file (null until GeckoLib has loaded it). */
-    public static software.bernie.geckolib.animation.Animation bakedAnimation(
+    public static software.bernie.geckolib.core.animation.Animation bakedAnimation(
             com.fartypoopy.sexmod.entity.CompanionKind kind, String name) {
         var baked = software.bernie.geckolib.cache.GeckoLibCache.getBakedAnimations().get(kind.animationResource());
         if (baked == null || baked.getAnimation(name) == null) {

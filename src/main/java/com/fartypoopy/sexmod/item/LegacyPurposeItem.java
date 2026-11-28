@@ -24,7 +24,7 @@ public class LegacyPurposeItem extends Item {
     @Override
     public void appendHoverText(
             ItemStack stack,
-            TooltipContext context,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context,
             List<Component> tooltip,
             TooltipFlag flag
     ) {

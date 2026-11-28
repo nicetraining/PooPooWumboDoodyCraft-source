@@ -21,17 +21,17 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.ArrayDeque;
 import java.util.List;
@@ -63,7 +63,10 @@ public final class TribeEvents {
     }
 
     @SubscribeEvent
-    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+    public static void onServerTick(net.neoforged.neoforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         if (event.getServer().getTickCount() % 100 == 0) {
             pruneGhosts(event.getServer());
         }
@@ -162,14 +165,14 @@ public final class TribeEvents {
 
     /** A bed a Kobold is sleeping in cannot be used. */
     @SubscribeEvent
-    public static void onSleep(CanPlayerSleepEvent event) {
+    public static void onSleep(PlayerSleepInBedEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel level)) {
             return;
         }
         BlockPos pos = event.getPos();
         for (Tribe tribe : TribeData.get(level.getServer()).all()) {
             if (tribe.bedAssigned(pos)) {
-                event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+                event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
                 return;
             }
         }

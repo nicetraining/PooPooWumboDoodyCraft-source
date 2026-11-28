@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -23,7 +23,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
-import software.bernie.geckolib.util.RenderUtil;
+import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -89,8 +89,8 @@ public final class CustomModelRender {
     /** Capture the pose a model on this bone hangs from (original em.a(String, false): parents, then the bone without moving back). */
     public static void capture(PoseStack poseStack, GeoBone bone, List<String> models, List<Attachment> into) {
         poseStack.pushPose();
-        RenderUtil.prepMatrixForBone(poseStack, bone);
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        RenderUtils.prepMatrixForBone(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         for (String model : models) {
             into.add(new Attachment(new Matrix4f(poseStack.last().pose()), new Matrix3f(poseStack.last().normal()), model));
         }
@@ -151,7 +151,7 @@ public final class CustomModelRender {
 
     private static void drawBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight) {
         poseStack.pushPose();
-        RenderUtil.prepMatrixForBone(poseStack, bone);
+        RenderUtils.prepMatrixForBone(poseStack, bone);
         if (!bone.isHidden()) {
             for (GeoCube cube : bone.getCubes()) {
                 poseStack.pushPose();
@@ -168,9 +168,9 @@ public final class CustomModelRender {
     }
 
     private static void drawCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight) {
-        RenderUtil.translateToPivotPoint(poseStack, cube);
-        RenderUtil.rotateMatrixAroundCube(poseStack, cube);
-        RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+        RenderUtils.translateToPivotPoint(poseStack, cube);
+        RenderUtils.rotateMatrixAroundCube(poseStack, cube);
+        RenderUtils.translateAwayFromPivotPoint(poseStack, cube);
         Matrix3f normalMatrix = poseStack.last().normal();
         Matrix4f poseMatrix = new Matrix4f(poseStack.last().pose());
         for (GeoQuad quad : cube.quads()) {
@@ -178,7 +178,7 @@ public final class CustomModelRender {
                 continue;
             }
             Vector3f normal = normalMatrix.transform(new Vector3f(quad.normal()));
-            RenderUtil.fixInvertedFlatCube(cube, normal);
+            RenderUtils.fixInvertedFlatCube(cube, normal);
             int colour = tintToModel == null ? 0xFFFFFFFF : LightTint.tint(0xFFFFFFFF, normal, tintToModel, tintLight);
             for (GeoVertex vertex : quad.vertices()) {
                 Vector3f position = vertex.position();

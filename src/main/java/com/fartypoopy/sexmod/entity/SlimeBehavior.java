@@ -59,8 +59,8 @@ final class SlimeBehavior {
             }
         }
 
-        if (this.slime.hasEffect(ModPotions.HORNY_EFFECT) && state == IDLE && this.slime.slimeBirth() == -1) {
-            this.slime.removeEffect(ModPotions.HORNY_EFFECT);
+        if (this.slime.hasEffect(ModPotions.HORNY_EFFECT.get()) && state == IDLE && this.slime.slimeBirth() == -1) {
+            this.slime.removeEffect(ModPotions.HORNY_EFFECT.get());
             this.slime.setSlimeHorny(2);
             horny = 2;
             if (!this.slime.isNude()) {

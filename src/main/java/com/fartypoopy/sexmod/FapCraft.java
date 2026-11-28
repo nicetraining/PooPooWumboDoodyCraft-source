@@ -49,13 +49,13 @@ public final class FapCraft {
     private static void registerAnimationVariables() {
         for (String name : ANIMATION_VARIABLES) {
             // easing names stay 0 (what 1.12 and GeckoLib 4.9.2 read them as); the renderers set the model variables
-            software.bernie.geckolib.loading.math.MathParser.setVariable(name, () -> 0.0D);
+            com.fartypoopy.sexmod.compat.GeoMath.setVariable(name, () -> 0.0D);
         }
     }
 
     public FapCraft(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        net.neoforged.fml.ModLoadingContext.get().registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
+        net.neoforged.fml.ModLoadingContext.get().registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             registerAnimationVariables();
         }
@@ -67,21 +67,25 @@ public final class FapCraft {
         ModSounds.register(modEventBus);
         com.fartypoopy.sexmod.worldgen.ModStructures.register(modEventBus);
 
-        modEventBus.addListener(com.fartypoopy.sexmod.network.CompanionActionPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.OpenSceneMenuPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.TransitionPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.SceneControlPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.GalathFlightPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.GalathEscapePayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.TribeCommandPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.TribeMarkersPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.TribeUiPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.GoblinWheelPayload::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.CustomModelNetwork::register);
-        modEventBus.addListener(com.fartypoopy.sexmod.network.PlayerFormNetwork::register);
+        modEventBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent event) -> {
+            var payloads = new com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent(event);
+            com.fartypoopy.sexmod.network.CompanionActionPayload.register(payloads);
+            com.fartypoopy.sexmod.network.OpenSceneMenuPayload.register(payloads);
+            com.fartypoopy.sexmod.network.TransitionPayload.register(payloads);
+            com.fartypoopy.sexmod.network.SceneControlPayload.register(payloads);
+            com.fartypoopy.sexmod.network.GalathFlightPayload.register(payloads);
+            com.fartypoopy.sexmod.network.GalathEscapePayload.register(payloads);
+            com.fartypoopy.sexmod.network.TribeCommandPayload.register(payloads);
+            com.fartypoopy.sexmod.network.TribeMarkersPayload.register(payloads);
+            com.fartypoopy.sexmod.network.TribeUiPayload.register(payloads);
+            com.fartypoopy.sexmod.network.GoblinWheelPayload.register(payloads);
+            com.fartypoopy.sexmod.network.CustomModelNetwork.register(payloads);
+            com.fartypoopy.sexmod.network.PlayerFormNetwork.register(payloads);
+        });
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
-        NeoForge.EVENT_BUS.addListener(ModPotions::registerBrewingRecipes);
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                event.enqueueWork(ModPotions::registerBrewingRecipes));
 
         LOGGER.info("Loading FapCraft compatibility port for Minecraft 1.21.1");
     }

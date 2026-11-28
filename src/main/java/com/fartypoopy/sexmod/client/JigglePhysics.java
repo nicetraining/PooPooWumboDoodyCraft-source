@@ -16,17 +16,17 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationProcessor;
-import software.bernie.geckolib.animation.keyframe.BoneAnimation;
-import software.bernie.geckolib.animation.keyframe.Keyframe;
-import software.bernie.geckolib.animation.keyframe.KeyframeStack;
+import software.bernie.geckolib.core.animation.Animation;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationProcessor;
+import software.bernie.geckolib.core.keyframe.BoneAnimation;
+import software.bernie.geckolib.core.keyframe.Keyframe;
+import software.bernie.geckolib.core.keyframe.KeyframeStack;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
-import software.bernie.geckolib.loading.math.MathValue;
+import software.bernie.geckolib.core.molang.expressions.MolangValue;
 
 /**
  * Jiggle physics for every girl, built like the body-physics mods of other games (CBP / CBPC, PhysBones).
@@ -291,12 +291,12 @@ final class JigglePhysics {
         return parts;
     }
 
-    private static boolean changes(KeyframeStack<Keyframe<MathValue>> stack) {
-        for (List<Keyframe<MathValue>> axis : List.of(stack.xKeyframes(), stack.yKeyframes(), stack.zKeyframes())) {
+    private static boolean changes(KeyframeStack<Keyframe<com.eliotlash.mclib.math.IValue>> stack) {
+        for (List<Keyframe<com.eliotlash.mclib.math.IValue>> axis : List.of(stack.xKeyframes(), stack.yKeyframes(), stack.zKeyframes())) {
             Double first = null;
-            for (Keyframe<MathValue> frame : axis) {
-                for (MathValue value : List.of(frame.startValue(), frame.endValue())) {
-                    if (value.isMutable()) {
+            for (Keyframe<com.eliotlash.mclib.math.IValue> frame : axis) {
+                for (com.eliotlash.mclib.math.IValue value : List.of(frame.startValue(), frame.endValue())) {
+                    if (!(value instanceof MolangValue molang) || !molang.isConstant()) {
                         return true;
                     }
                     double v = value.get();
@@ -349,10 +349,10 @@ final class JigglePhysics {
     /** Marks the sampled bones for matrix tracking; called while the pose is built, before they are drawn. */
     static void track(AnimationProcessor<?> processor) {
         for (String name : SOFT.keySet()) {
-            mark(processor.getBone(name));
+            mark((GeoBone) processor.getBone(name));
         }
         for (String name : LINKS.keySet()) {
-            mark(processor.getBone(name));
+            mark((GeoBone) processor.getBone(name));
         }
     }
 
@@ -375,7 +375,7 @@ final class JigglePhysics {
         Vector3f euler = new Vector3f();
         for (Map.Entry<String, LinkState> entry : state.links.entrySet()) {
             LinkState link = entry.getValue();
-            GeoBone bone = processor.getBone(entry.getKey());
+            GeoBone bone = (GeoBone) processor.getBone(entry.getKey());
             if (bone == null || bone.isHidden() || !link.placed) {
                 continue;
             }
@@ -517,7 +517,7 @@ final class JigglePhysics {
         Vector4f centre = new Vector4f();
 
         for (Map.Entry<String, Soft> entry : SOFT.entrySet()) {
-            GeoBone bone = processor.getBone(entry.getKey());
+            GeoBone bone = (GeoBone) processor.getBone(entry.getKey());
             if (bone == null || !bone.isTrackingMatrices()) {
                 continue;
             }
@@ -549,7 +549,7 @@ final class JigglePhysics {
         }
 
         for (Map.Entry<String, Link> entry : LINKS.entrySet()) {
-            GeoBone bone = processor.getBone(entry.getKey());
+            GeoBone bone = (GeoBone) processor.getBone(entry.getKey());
             if (bone == null || !bone.isTrackingMatrices()) {
                 continue;
             }

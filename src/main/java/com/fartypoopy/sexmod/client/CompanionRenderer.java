@@ -160,7 +160,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
      * of the model. GeckoLib 3 (the original) reset them each pass, so the marks are cleared once the entity is drawn.
      */
     private void clearBoneMarks() {
-        for (software.bernie.geckolib.cache.object.GeoBone bone : this.getGeoModel().getAnimationProcessor().getRegisteredBones()) {
+        for (software.bernie.geckolib.cache.object.GeoBone bone : com.fartypoopy.sexmod.compat.GeoCompat.bones(this.getGeoModel().getAnimationProcessor())) {
             bone.resetStateChanges();
         }
     }
@@ -565,15 +565,15 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             // original d_.a(String, r, g, b): the material picks a 72 pixel wide strip of the texture, leather is dyed
             var material = armour.getMaterial();
             int strip = 0;
-            if (material.is(net.minecraft.world.item.ArmorMaterials.LEATHER)) {
+            if (material == net.minecraft.world.item.ArmorMaterials.LEATHER) {
                 strip = 4;
-                int dye = net.minecraft.world.item.component.DyedItemColor.getOrDefault(entity.getItemBySlot(armourSlot), -6265536);
+                int dye = (entity.getItemBySlot(armourSlot).getItem() instanceof net.minecraft.world.item.DyeableLeatherItem leather ? leather.getColor(entity.getItemBySlot(armourSlot)) : -6265536);
                 renderColor = (renderColor & 0xFF000000) | (dye & 0xFFFFFF);
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.CHAIN) || material.is(net.minecraft.world.item.ArmorMaterials.IRON)) {
+            } else if (material == net.minecraft.world.item.ArmorMaterials.CHAIN || material == net.minecraft.world.item.ArmorMaterials.IRON) {
                 strip = 2;
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.GOLD)) {
+            } else if (material == net.minecraft.world.item.ArmorMaterials.GOLD) {
                 strip = 1;
-            } else if (material.is(net.minecraft.world.item.ArmorMaterials.NETHERITE)) {
+            } else if (material == net.minecraft.world.item.ArmorMaterials.NETHERITE) {
                 strip = 5; // not in the original (pre-netherite): a recoloured diamond strip added to the textures
             }
             if (strip != 0) {
@@ -609,13 +609,13 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
             if (slot != null && entity.getItemBySlot(slot).getItem() instanceof net.minecraft.world.item.ArmorItem armour) {
                 var material = armour.getMaterial();
                 float shift = -0.1875F;
-                if (material.is(net.minecraft.world.item.ArmorMaterials.GOLD)) {
+                if (material == net.minecraft.world.item.ArmorMaterials.GOLD) {
                     shift = -0.15625F;
-                } else if (material.is(net.minecraft.world.item.ArmorMaterials.IRON) || material.is(net.minecraft.world.item.ArmorMaterials.CHAIN)) {
+                } else if (material == net.minecraft.world.item.ArmorMaterials.IRON || material == net.minecraft.world.item.ArmorMaterials.CHAIN) {
                     shift = -0.125F;
-                } else if (material.is(net.minecraft.world.item.ArmorMaterials.LEATHER)) {
+                } else if (material == net.minecraft.world.item.ArmorMaterials.LEATHER) {
                     shift = -0.09375F;
-                    int dye = net.minecraft.world.item.component.DyedItemColor.getOrDefault(entity.getItemBySlot(slot), -6265536);
+                    int dye = (entity.getItemBySlot(slot).getItem() instanceof net.minecraft.world.item.DyeableLeatherItem leather ? leather.getColor(entity.getItemBySlot(slot)) : -6265536);
                     int r = ((renderColor >> 16) & 0xFF) * ((dye >> 16) & 0xFF) / 255;
                     int g = ((renderColor >> 8) & 0xFF) * ((dye >> 8) & 0xFF) / 255;
                     int b = (renderColor & 0xFF) * (dye & 0xFF) / 255;
@@ -897,14 +897,15 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
 
     @Override
     protected void renderNameTag(CompanionEntity entity, net.minecraft.network.chat.Component displayName, PoseStack poseStack,
-                                 MultiBufferSource bufferSource, int packedLight, float partialTick) {
+                                 MultiBufferSource bufferSource, int packedLight) {
+        float partialTick = Minecraft.getInstance().getFrameTime();
         if (entity.isPlayerForm()) {
             // original dm: the label at y + i() (+ the usual half block), a quarter lower while she sneaks
             Player owner = FormRenderExtras.owner(entity);
             poseStack.pushPose();
             poseStack.translate(0.0F, FormRenderExtras.nameTagHeight(entity, partialTick) - entity.getBbHeight()
                     - (owner != null && owner.isCrouching() ? 0.25F : 0.0F), 0.0F);
-            super.renderNameTag(entity, owner != null ? owner.getDisplayName() : displayName, poseStack, bufferSource, packedLight, partialTick);
+            super.renderNameTag(entity, owner != null ? owner.getDisplayName() : displayName, poseStack, bufferSource, packedLight);
             poseStack.popPose();
             return;
         }
@@ -915,7 +916,7 @@ public final class CompanionRenderer extends GeoEntityRenderer<CompanionEntity> 
         }
         poseStack.pushPose();
         poseStack.translate(0.0F, labelOffset(entity), 0.0F);
-        super.renderNameTag(entity, displayName, poseStack, bufferSource, packedLight, partialTick);
+        super.renderNameTag(entity, displayName, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }
 

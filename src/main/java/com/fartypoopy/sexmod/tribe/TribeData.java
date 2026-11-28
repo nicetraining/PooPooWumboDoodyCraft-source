@@ -78,7 +78,7 @@ public final class TribeData extends SavedData {
         return pos.getX() + "|" + pos.getY() + "|" + pos.getZ();
     }
 
-    public static TribeData load(CompoundTag root, HolderLookup.Provider registries) {
+    public static TribeData load(CompoundTag root) {
         TribeData data = new TribeData();
         for (Tag raw : root.getList("Tribes", Tag.TAG_COMPOUND)) {
             CompoundTag tag = (CompoundTag) raw;
@@ -136,7 +136,7 @@ public final class TribeData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag root, HolderLookup.Provider registries) {
+    public CompoundTag save(CompoundTag root) {
         ListTag list = new ListTag();
         for (Tribe tribe : this.tribes.values()) {
             CompoundTag tag = new CompoundTag();

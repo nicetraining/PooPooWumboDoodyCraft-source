@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.UseAnim;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.RenderUtil;
+import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -223,7 +223,7 @@ final class FormRenderExtras {
             return false;
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         UseAnim use = stack.getUseAnimation();
         int side = offhand ? 1 : 0;
         if (use == UseAnim.BOW) {
@@ -254,7 +254,7 @@ final class FormRenderExtras {
             elytraModel = new ElytraModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         apply(poseStack, table.elytra());
         poseStack.translate(0.0F, 0.0F, 0.125F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);

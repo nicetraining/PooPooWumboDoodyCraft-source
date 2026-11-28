@@ -17,12 +17,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Optional;
@@ -59,12 +59,12 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_AGE, 0);
-        builder.define(DATA_COLOR, DEFAULT_COLOR);
-        builder.define(DATA_TRIBE, Optional.empty());
-        builder.define(DATA_OWNER, Optional.empty());
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_AGE, 0);
+        this.entityData.define(DATA_COLOR, DEFAULT_COLOR);
+        this.entityData.define(DATA_TRIBE, Optional.empty());
+        this.entityData.define(DATA_OWNER, Optional.empty());
     }
 
     public int hatchAge() {
@@ -72,7 +72,7 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void setHatchAge(int age) {
-        this.entityData.set(DATA_AGE, Math.clamp(age, 0, MAX_HATCH_AGE));
+        this.entityData.set(DATA_AGE, net.minecraft.util.Mth.clamp(age, 0, MAX_HATCH_AGE));
     }
 
     public String eggColor() {
@@ -149,7 +149,7 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
                     (this.random.nextBoolean() ? 1 : -1) * this.random.nextFloat(),
                     (this.random.nextBoolean() ? 1 : -1) * this.random.nextFloat(), 1.0D);
         }
-        level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.5F, 1.0F);
+        level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.5F, 1.0F);
         if (tribe.master != null) {
             net.minecraft.server.level.ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
             if (owner != null) {

@@ -31,6 +31,7 @@ repositories {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
             includeGroup('software.bernie.geckolib')
+            includeGroup('com.eliotlash.mclib')
         }
     }
 }
@@ -110,6 +111,8 @@ dependencies {
     // For all intends and purposes: You can treat this dependency as if it is a normal library you would use.
     implementation "net.neoforged:neoforge:${neo_version}"
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // GeckoLib 4.4 (Minecraft 1.20.4) keeps its Molang maths in mclib, which it bundles itself
+    compileOnly "com.eliotlash.mclib:mclib:20"
     // GeckoLib ships inside the mod jar (NeoForge jar-in-jar), pinned to the tested version: a newer GeckoLib once
     // refused 132 of the original's animations (4.9.3, easing names in keyframe vectors). Players need no separate
     // GeckoLib jar; another one in the mods folder must be this exact version, or NeoForge reports the conflict.
@@ -161,7 +164,7 @@ tasks.withType(ProcessResources).configureEach {
     ]
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/neoforge.mods.toml']) {
+    filesMatching(['META-INF/mods.toml']) {
         expand replaceProperties
     }
 }
@@ -209,4 +212,9 @@ idea {
 // show every compile error at once (porting between Minecraft versions)
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '5000']
+}
+
+// Minecraft 1.20.4 runs on Java 17: the mod's classes must load there
+tasks.named('compileJava', JavaCompile) {
+    options.release = 17
 }

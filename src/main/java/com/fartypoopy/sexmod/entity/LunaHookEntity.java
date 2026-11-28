@@ -73,7 +73,7 @@ public final class LunaHookEntity extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData() {
     }
 
     @Override
@@ -296,7 +296,7 @@ public final class LunaHookEntity extends Projectile {
                 .withParameter(LootContextParams.KILLER_ENTITY, luna) // 1.20.6: required for fishing loot (the fisher)
                 .withLuck(luck)
                 .create(LootContextParamSets.FISHING);
-        List<ItemStack> loot = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING).getRandomItems(params);
+        List<ItemStack> loot = level.getServer().getLootData().getLootTable(BuiltInLootTables.FISHING).getRandomItems(params);
         this.catchable = 9999;
         return loot;
     }

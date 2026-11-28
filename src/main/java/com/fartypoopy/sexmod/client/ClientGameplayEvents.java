@@ -10,8 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
@@ -54,7 +53,10 @@ public final class ClientGameplayEvents {
     }
 
     @SubscribeEvent
-    public static void prepareFirstPersonSceneCamera(RenderFrameEvent.Pre event) {
+    public static void prepareFirstPersonSceneCamera(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+            return;
+        }
         restorePlayerAfterSceneCamera();
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -146,7 +148,7 @@ public final class ClientGameplayEvents {
             // 0.05 ahead of the eye (EntityRenderer.orientCamera translate(0, 0, 0.05)); 1.21 dropped it, which puts
             // the view 0.05 behind where the scenes were made for: looking down showed the inside of the neck
             // (measured side by side: the player's body drawn 1.28x larger in 1.12). Restored while in a scene.
-            float partial = event.getPartialTick();
+            float partial = event.renderTickTime;
             Vec3 nudge = player.getViewVector(partial).scale(0.06D) // measured: 0.058 (ground) to 0.065 (body)
                     .add(sceneCameraOffset(companion, player.getViewYRot(partial)));
             cameraPlayer = player;
@@ -167,7 +169,7 @@ public final class ClientGameplayEvents {
                     // every scene not facing 180 degrees); only move it onto her interpolated position. Not world minus
                     // her position: the world one was taken at her position of the frame she was last drawn in, so after
                     // each tick the view was a tick of her movement off - in flight it flicked, a boost threw it blocks away
-                    float partial = event.getPartialTick();
+                    float partial = event.renderTickTime;
                     Vec3 base = companion.getPosition(partial);
                     org.joml.Vector3d local = bone.getLocalPosition();
                     position = new org.joml.Vector3d(local.x + base.x, local.y + base.y, local.z + base.z);
@@ -190,7 +192,10 @@ public final class ClientGameplayEvents {
     }
 
     @SubscribeEvent
-    public static void restoreFirstPersonSceneCamera(RenderFrameEvent.Post event) {
+    public static void restoreFirstPersonSceneCamera(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         restorePlayerAfterSceneCamera();
     }
 
@@ -232,7 +237,7 @@ public final class ClientGameplayEvents {
             boolean jump = event.getInput().jumping;
             if (jump && !lastRideJump && FlightHud.canBoost()) {
                 FlightHud.consume();
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToServer(
                         new com.fartypoopy.sexmod.network.GalathFlightPayload(mount.getId(), 1, 0.0F, 0.0F, 0.0F));
             }
             lastRideJump = jump;
@@ -309,26 +314,32 @@ public final class ClientGameplayEvents {
     private static Vec3 heldFrom;
 
     @SubscribeEvent
-    public static void holdPartnerBefore(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre event) {
-        if (!event.getEntity().level().isClientSide()) {
+    public static void holdPartnerBefore(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+            return;
+        }
+        if (!event.player.level().isClientSide()) {
             return; // the integrated server fires these too, on its own thread
         }
         Minecraft minecraft = Minecraft.getInstance();
-        heldFrom = heldInScene && event.getEntity() == minecraft.player && !event.getEntity().isPassenger()
-                ? event.getEntity().position() : null;
+        heldFrom = heldInScene && event.player == minecraft.player && !event.player.isPassenger()
+                ? event.player.position() : null;
     }
 
     @SubscribeEvent
-    public static void holdPartnerAfter(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (!event.getEntity().level().isClientSide()) {
+    public static void holdPartnerAfter(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
+        if (!event.player.level().isClientSide()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 from = heldFrom;
-        if (from != null && heldInScene && event.getEntity() == minecraft.player) {
-            event.getEntity().setPos(from.x, from.y, from.z);
-            event.getEntity().setDeltaMovement(Vec3.ZERO);
-            event.getEntity().fallDistance = 0.0F;
+        if (from != null && heldInScene && event.player == minecraft.player) {
+            event.player.setPos(from.x, from.y, from.z);
+            event.player.setDeltaMovement(Vec3.ZERO);
+            event.player.fallDistance = 0.0F;
         }
         heldFrom = null;
     }
@@ -337,7 +348,10 @@ public final class ClientGameplayEvents {
 
     /** Original ev.ac(): Allie's wish menu cannot be dismissed, it comes back until a wish is chosen. */
     @SubscribeEvent
-    public static void reopenAllieMenu(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+    public static void reopenAllieMenu(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
@@ -368,7 +382,7 @@ public final class ClientGameplayEvents {
 
     /** Original: the whole HUD is hidden while the lamp is being rubbed. */
     @SubscribeEvent
-    public static void hideHudWhileRubbing(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+    public static void hideHudWhileRubbing(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null
                 && minecraft.player.getPersistentData().getBoolean(com.fartypoopy.sexmod.item.AlliesLampItem.IN_USE_KEY)) {
@@ -385,12 +399,12 @@ public final class ClientGameplayEvents {
         boolean shift = input.shiftKeyDown;
         boolean jump = input.jumping;
         if (shift != lastShift) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
+            com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
                     companion.getId(), shift ? com.fartypoopy.sexmod.network.SceneControlPayload.FAST
                     : com.fartypoopy.sexmod.network.SceneControlPayload.SLOW));
         }
         if (jump && !lastJump && SceneHud.isFull()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
+            com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
                     companion.getId(), com.fartypoopy.sexmod.network.SceneControlPayload.FINISH));
         }
         lastShift = shift;

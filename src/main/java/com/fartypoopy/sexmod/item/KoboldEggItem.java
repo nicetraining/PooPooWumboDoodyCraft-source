@@ -3,11 +3,9 @@ package com.fartypoopy.sexmod.item;
 import com.fartypoopy.sexmod.entity.KoboldEggEntity;
 import com.fartypoopy.sexmod.registry.ModEntities;
 import com.fartypoopy.sexmod.tribe.KoboldColor;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 
 import java.util.UUID;
 
@@ -22,7 +20,7 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
         consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.KoboldEggItemRenderer::new));
     }
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public KoboldEggItem(Properties properties) {
@@ -31,11 +29,11 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
 
     /** Original c7.registerControllers: none, the item model is static. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 
@@ -52,8 +50,7 @@ public final class KoboldEggItem extends LegacyPurposeItem implements software.b
             return;
         }
         ItemStack stack = event.getItemStack();
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        CompoundTag tag = data == null ? new CompoundTag() : data.copyTag();
+        CompoundTag tag = stack.hasTag() ? stack.getTag().copy() : new CompoundTag();
         egg.setEggColor(KoboldColor.byName(tag.getString("tribeColor")).name());
         if (tag.contains("tribeID", net.minecraft.nbt.Tag.TAG_STRING)) {
             try {

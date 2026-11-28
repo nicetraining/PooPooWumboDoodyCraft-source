@@ -177,7 +177,7 @@ public final class GoblinBehavior {
             return;
         }
         if (player instanceof ServerPlayer sp) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.fartypoopy.sexmod.network.TransitionPayload());
+            com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToPlayer(sp, new com.fartypoopy.sexmod.network.TransitionPayload());
         }
         this.pendingScene = scene;
         this.pendingTicks = SCENE_FADE;
@@ -240,7 +240,7 @@ public final class GoblinBehavior {
                 if (this.stateTicks >= CATCH_BJ_END) {
                     this.setState(CATCH_BJ_IDLE);
                     if (carrier instanceof ServerPlayer sp) {
-                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.fartypoopy.sexmod.network.OpenSceneMenuPayload(
+                        com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToPlayer(sp, new com.fartypoopy.sexmod.network.OpenSceneMenuPayload(
                                 this.k.getId(), List.of(CompanionScene.GOBLIN_USE_HER.serializedName(),
                                 CompanionScene.GOBLIN_TAKE_BACK.serializedName())));
                     }

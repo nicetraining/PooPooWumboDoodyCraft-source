@@ -18,12 +18,11 @@ import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
-import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -383,15 +382,18 @@ public final class PlayerForms {
 
     /** Original co.a(PlayerTickEvent): after 100 ticks of the potion the player is offered the girls. */
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    public static void onPlayerTick(net.neoforged.neoforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
             return;
         }
-        MobEffectInstance effect = player.getEffect(ModPotions.HORNY_EFFECT);
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        MobEffectInstance effect = player.getEffect(ModPotions.HORNY_EFFECT.get());
         if (effect == null || effect.getDuration() > PICKER_AT) {
             return;
         }
-        player.removeEffect(ModPotions.HORNY_EFFECT);
+        player.removeEffect(ModPotions.HORNY_EFFECT.get());
         Map<String, String> specifics = new java.util.HashMap<>();
         for (CompanionKind kind : new CompanionKind[] {CompanionKind.KOBOLD, CompanionKind.GOBLIN}) {
             String value = player.getPersistentData().getString(SPECIFIC_KEY + kind.name());
@@ -470,9 +472,9 @@ public final class PlayerForms {
 
     /** Original fu (PlayerSleepInBed): a sneaking player with a form does not go to sleep (the bed is for her scenes). */
     @SubscribeEvent
-    public static void onSleep(CanPlayerSleepEvent event) {
+    public static void onSleep(PlayerSleepInBedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.isShiftKeyDown() && formOf(player) != null) {
-            event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+            event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
         }
     }
 

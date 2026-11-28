@@ -10,9 +10,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 /**
  * Original gb: the escape minigame while the wild Galath drains you. A key (W, A, S or D) lights up, changes every
@@ -63,7 +62,10 @@ public final class EscapeHud {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         if (!active) {
             return;
         }

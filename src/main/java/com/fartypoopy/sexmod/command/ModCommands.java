@@ -13,7 +13,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Arrays;
@@ -32,7 +32,7 @@ public final class ModCommands {
                     var versions = new com.fartypoopy.sexmod.network.CustomModelNetwork.Versions(
                             com.fartypoopy.sexmod.custommodel.CustomModels.versions());
                     for (var player : context.getSource().getServer().getPlayerList().getPlayers()) {
-                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, versions);
+                        com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToPlayer(player, versions);
                     }
                     return 1;
                 }));

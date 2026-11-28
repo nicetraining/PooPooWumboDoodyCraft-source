@@ -55,8 +55,7 @@ public final class GalathBindingData extends SavedData {
     }
 
     private static GalathBindingData load(
-            CompoundTag tag,
-            HolderLookup.Provider registries
+            CompoundTag tag
     ) {
         GalathBindingData data = new GalathBindingData();
         ListTag bindings = tag.getList(BINDINGS_TAG, Tag.TAG_COMPOUND);
@@ -206,8 +205,7 @@ public final class GalathBindingData extends SavedData {
 
     @Override
     public CompoundTag save(
-            CompoundTag tag,
-            HolderLookup.Provider registries
+            CompoundTag tag
     ) {
         ListTag bindings = new ListTag();
 

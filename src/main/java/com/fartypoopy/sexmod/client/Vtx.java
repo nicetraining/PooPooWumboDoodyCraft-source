@@ -26,7 +26,7 @@ public final class Vtx {
     }
 
     public Vtx addVertex(PoseStack.Pose pose, float x, float y, float z) {
-        this.out.vertex(pose, x, y, z);
+        this.out.vertex(pose.pose(), x, y, z);
         return this;
     }
 
@@ -72,7 +72,7 @@ public final class Vtx {
     }
 
     public Vtx setNormal(PoseStack.Pose pose, float x, float y, float z) {
-        this.out.normal(pose, x, y, z);
+        this.out.normal(pose.normal(), x, y, z);
         return this;
     }
 

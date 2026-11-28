@@ -1,12 +1,12 @@
 package com.fartypoopy.sexmod.network;
 
 import com.fartypoopy.sexmod.FapCraft;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.fartypoopy.sexmod.network.compat.RegistryFriendlyByteBuf;
+import com.fartypoopy.sexmod.network.compat.StreamCodec;
+import com.fartypoopy.sexmod.network.compat.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent;
+import com.fartypoopy.sexmod.network.compat.IPayloadContext;
 
 /** Server to client: play the screen wipe (the original's transition screen) and lock movement while it runs. */
 public record TransitionPayload() implements CustomPacketPayload {

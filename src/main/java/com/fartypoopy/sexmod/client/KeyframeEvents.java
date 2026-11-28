@@ -130,7 +130,7 @@ public final class KeyframeEvents {
                 net.minecraft.world.phys.Vec3 impulse = new net.minecraft.world.phys.Vec3(strafe, 0.0D, forward)
                         .xRot(-local.getXRot() * ((float) Math.PI / 180.0F))
                         .yRot(-local.getYRot() * ((float) Math.PI / 180.0F));
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToServer(
                         new com.fartypoopy.sexmod.network.GalathFlightPayload(
                                 girl.getId(), 0, (float) impulse.x, (float) impulse.y, (float) impulse.z));
             }

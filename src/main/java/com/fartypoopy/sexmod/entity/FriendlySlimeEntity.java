@@ -27,9 +27,9 @@ public class FriendlySlimeEntity extends Slime {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_AGE, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_AGE, 0);
     }
 
     @Override

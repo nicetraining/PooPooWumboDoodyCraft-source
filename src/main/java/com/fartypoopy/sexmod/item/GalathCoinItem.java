@@ -38,7 +38,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     private static final String DEACTIVATION = "sexmod:galath_coin_deactivation_time";
     private static final String DE_SUMMONING = "sexmod:galath_coin_de_summoning_animation_time";
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public GalathCoinItem(Properties properties) {
@@ -48,13 +48,13 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
 
     /** Original cc predicate: the summon animation plays once while a summon or a dismissal is running, else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "controller", 0, state -> {
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !running()) {
                 state.getController().forceAnimationReset();
-                return software.bernie.geckolib.animation.PlayState.STOP;
+                return software.bernie.geckolib.core.object.PlayState.STOP;
             }
-            return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
+            return state.setAndContinue(software.bernie.geckolib.core.animation.RawAnimation.begin().thenPlay("animation.galath_coin.summon"));
         }));
     }
 
@@ -65,7 +65,7 @@ public final class GalathCoinItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 

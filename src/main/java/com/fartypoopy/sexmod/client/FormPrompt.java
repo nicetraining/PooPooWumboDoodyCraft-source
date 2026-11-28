@@ -9,10 +9,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientChatEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 /**
  * Original w: a player-girl request shows up in chat ("&lt;name&gt; asked you for a &lt;action&gt;"); typing the accept word
@@ -49,7 +48,10 @@ public final class FormPrompt {
     }
 
     @SubscribeEvent
-    public static void onTick(ClientTickEvent.Post event) {
+    public static void onTick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         if (pending == null) {
             return;
         }

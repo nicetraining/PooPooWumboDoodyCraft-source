@@ -107,17 +107,17 @@ public final class FapCraftGameTests {
                             expression = expression.replace("query.anim_time", "0"); // queries are client-only too
                             for (String name : FapCraft.ANIMATION_VARIABLES) {
                                 // the variables exactly as the client has them (registered by name, read as 0 here)
-                                software.bernie.geckolib.loading.math.MathParser.setVariable(name, () -> 0.0D);
+                                com.fartypoopy.sexmod.compat.GeoMath.setVariable(name, () -> 0.0D);
                             }
                             try {
-                                software.bernie.geckolib.loading.math.MathParser.parseJson(
+                                com.fartypoopy.sexmod.compat.GeoMath.parseJson(
                                         new com.google.gson.JsonPrimitive(expression));
                             } catch (Exception e) {
                                 StringBuilder why = new StringBuilder();
                                 for (Throwable t = e; t != null; t = t.getCause()) {
                                     why.append(" <- ").append(t);
-                                    if (t instanceof software.bernie.geckolib.util.CompoundException compound) {
-                                        why.append(compound.getLocalizedMessage());
+                                    if (false) {
+                                        // GeckoLib 4.4 has no compound exception: the cause chain says it all
                                     }
                                 }
                                 bad.add(where + ": '" + value.getAsString() + "'" + why);
@@ -290,7 +290,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void equipmentMenusMatchTheOriginal(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity luna = spawnKind(helper, CompanionKind.LUNA);
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
 
@@ -360,7 +360,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void actionCostsAreChargedLikeTheOriginal(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity luna = spawnKind(helper, CompanionKind.LUNA);
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
 
@@ -394,7 +394,7 @@ public final class FapCraftGameTests {
             helper.fail("a stranger pays a wild Kobold");
         }
         kobold.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT, 200));
+                com.fartypoopy.sexmod.registry.ModPotions.HORNY_EFFECT.get(), 200));
         if (!CompanionActions.costFor(kobold, player, CompanionScene.KOBOLD_ANAL).isEmpty()) {
             helper.fail("a Kobold under the horny effect is free");
         }
@@ -412,7 +412,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void actionPanelListsMatchTheOriginal(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
         CompanionEntity luna = spawnKind(helper, CompanionKind.LUNA);
@@ -460,7 +460,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void masterIsTransientAndGirlIdSurvives(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         jenny.setMaster(player.getUUID());
         if (!jenny.isMaster(player) || !jenny.isFollowing()) {
@@ -530,9 +530,7 @@ public final class FapCraftGameTests {
     public static void alliesLampIsInTheOriginalChestPools(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         for (String table : List.of("simple_dungeon", "abandoned_mineshaft", "woodland_mansion", "desert_pyramid")) {
-            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                    new net.minecraft.resources.ResourceLocation("chests/" + table));
-            var loot = server.reloadableRegistries().getLootTable(key);
+            var loot = server.getLootData().getLootTable(new net.minecraft.resources.ResourceLocation("chests/" + table));
             boolean found = false;
             for (String name : List.of("main", "pool1", "pool2", "pool3")) {
                 var pool = loot.getPool(name);
@@ -633,6 +631,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void goHomeThrowsAPearlAndTeleports(GameTestHelper helper) {
+        floor(helper, 8); // 1.20.4: relative y 0 is the structure block's layer, so home (y 1) needs ground under it
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         net.minecraft.core.BlockPos home = helper.absolutePos(new net.minecraft.core.BlockPos(5, 1, 5));
         jenny.setHome(home);
@@ -658,7 +657,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void clothingToggleFollowsTheOriginal(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         CompanionEntity ellie = spawnKind(helper, CompanionKind.ELLIE);
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
@@ -703,7 +702,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void biaTalkLeadsToSecondMenu(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
         if (!CompanionActions.actionsFor(bia, player).equals(
                 List.of(CompanionScene.BIA_STRIP, CompanionScene.BIA_TALK, CompanionScene.BIA_HEADPAT))) {
@@ -724,7 +723,7 @@ public final class FapCraftGameTests {
 
     @GameTest(template = "empty")
     public static void biaWalksToABedBeforeTheScene(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity bia = spawnKind(helper, CompanionKind.BIA);
 
         if (bia.beginBedWalk(helper.getLevel(), player, CompanionScene.BIA_ANAL) || bia.isBedWalking()) {
@@ -763,7 +762,7 @@ public final class FapCraftGameTests {
     // Own batch that runs first: Jenny searches 22 blocks for beds and would find beds left by other tests.
     @GameTest(template = "empty", batch = "a_first")
     public static void jennyWalksToABedForDoggy(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
 
         boolean strangerBed = false; // other tests' arenas sit a few blocks away and some of them place beds
@@ -957,6 +956,9 @@ public final class FapCraftGameTests {
     private static void floor(GameTestHelper helper, int size) {
         for (int x = -1; x <= size; x++) {
             for (int z = -1; z <= size; z++) {
+                if (x == 0 && z == 0) {
+                    continue; // 1.20.4: relative 0,0,0 is the test's structure block, which the runner needs to finish
+                }
                 helper.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
             }
         }
@@ -2046,7 +2048,7 @@ public final class FapCraftGameTests {
             helper.fail("a named wild tribe can be claimed");
         }
         for (CompanionEntity member : members) {
-            if (!member.isMaster(helper.makeMockPlayer(GameType.SURVIVAL)) && !member.masterId().equals(java.util.Optional.of(player))) {
+            if (!member.isMaster(helper.makeMockSurvivalPlayer()) && !member.masterId().equals(java.util.Optional.of(player))) {
                 helper.fail("claiming makes the player the owner of every member");
             }
             if (!"Reds".equals(member.tribeName())) {
@@ -2069,8 +2071,8 @@ public final class FapCraftGameTests {
                 new net.minecraft.core.BlockPos(0, 1, 0), java.util.Set.of(new net.minecraft.core.BlockPos(2, 1, 0)),
                 net.minecraft.core.Direction.EAST));
         var data = com.fartypoopy.sexmod.tribe.TribeData.get(server);
-        var saved = data.save(new CompoundTag(), level.registryAccess());
-        var loaded = com.fartypoopy.sexmod.tribe.TribeData.load(saved, level.registryAccess());
+        var saved = data.save(new CompoundTag());
+        var loaded = com.fartypoopy.sexmod.tribe.TribeData.load(saved);
         var copy = loaded.tribe(tribe.id);
         if (copy == null || copy.color != tribe.color || !player.equals(copy.master) || copy.memberCount() != 4
                 || copy.beds.size() != 2 || copy.chests.size() != 1 || copy.tasks.size() != 1
@@ -2294,7 +2296,7 @@ public final class FapCraftGameTests {
         egg.setHatchAge(com.fartypoopy.sexmod.entity.KoboldEggEntity.MAX_HATCH_AGE - 1);
         helper.runAfterDelay(30, () -> {
             var hatched = com.fartypoopy.sexmod.tribe.TribeManager.loadedMembers(level.getServer(), tribe);
-            if (hatched.size() != 1 || !hatched.get(0).isMaster(helper.makeMockPlayer(GameType.SURVIVAL)) && !hatched.get(0).masterId().equals(java.util.Optional.of(owner))
+            if (hatched.size() != 1 || !hatched.get(0).isMaster(helper.makeMockSurvivalPlayer()) && !hatched.get(0).masterId().equals(java.util.Optional.of(owner))
                     || egg.isAlive() || hatched.get(0).bodyColor() != com.fartypoopy.sexmod.tribe.KoboldColor.SILVER) {
                 helper.fail("a hatched egg is a new member of the tribe, owned by its master (members " + hatched.size() + ", eggAlive " + egg.isAlive() + ", eggTicks " + egg.tickCount + ", masters " + hatched.stream().map(h -> h.masterId().toString() + "/" + h.bodyColor()).toList() + ")");
                 return;

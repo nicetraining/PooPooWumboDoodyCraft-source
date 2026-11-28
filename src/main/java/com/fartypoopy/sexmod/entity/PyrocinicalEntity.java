@@ -51,9 +51,9 @@ public class PyrocinicalEntity extends Mob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_HIT_TICK, -1);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_HIT_TICK, -1);
     }
 
     /** Client only: the local player's tick count when they hit her (original al.a), or -1. */

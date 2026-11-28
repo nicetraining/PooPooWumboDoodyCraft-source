@@ -18,9 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
@@ -223,7 +222,10 @@ public final class FluidStreams {
 
     /** Original ga.a(ClientTickEvent) (start phase): every drop moves. */
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Pre event) {
+    public static void tick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.isPaused()) {
             return;

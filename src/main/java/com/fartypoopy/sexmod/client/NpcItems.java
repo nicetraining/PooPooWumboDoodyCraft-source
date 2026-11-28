@@ -12,14 +12,13 @@ import com.fartypoopy.sexmod.tribe.KoboldBehavior;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.RenderUtil;
+import software.bernie.geckolib.util.RenderUtils;
 
 /**
  * The items the original NPC renderers draw at a bone, at the parent's matrix moved to the bone's pivot (p.a) and before
@@ -80,7 +79,8 @@ final class NpcItems {
             stack = new ItemStack(ModItems.LUNA_ROD.get());
             ItemStack stored = girl.lunaStoredRod();
             if (!stored.isEmpty()) {
-                stack.set(DataComponents.ENCHANTMENTS, stored.get(DataComponents.ENCHANTMENTS));
+                net.minecraft.world.item.enchantment.EnchantmentHelper.setEnchantments(
+                        net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantments(stored), stack);
             }
         }
         if (stack == null || stack.isEmpty()) {
@@ -94,7 +94,7 @@ final class NpcItems {
         }
         poseStack.pushPose();
         try {
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            RenderUtils.translateToPivotPoint(poseStack, bone);
             if (stack.getItem() instanceof BowItem) {
                 poseStack.mulPose(Axis.XP.rotationDegrees(bowAngle));
             } else if (action == CompanionAction.ATTACK && girl.attackCycle == 0) {
@@ -159,7 +159,7 @@ final class NpcItems {
         }
         poseStack.pushPose();
         try {
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            RenderUtils.translateToPivotPoint(poseStack, bone);
             if (weaponBone) {
                 poseStack.translate(-0.01F, 0.0F, 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(120.0F));
@@ -185,7 +185,7 @@ final class NpcItems {
         float angle = girl.kind() == CompanionKind.GOBLIN && !(stack.getItem() instanceof BlockItem) && stack.getMaxStackSize() != 1
                 ? 180.0F : -90.0F;
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         poseStack.scale(scale, scale, scale);
         poseStack.mulPose(Axis.XP.rotationDegrees(angle));
         render(girl, stack, poseStack, buffers, light);
@@ -208,7 +208,7 @@ final class NpcItems {
         ItemStack single = stack.copyWithCount(1);
         for (int index = 0; index < stack.getCount(); index++) {
             poseStack.pushPose();
-            RenderUtil.translateToPivotPoint(poseStack, bone);
+            RenderUtils.translateToPivotPoint(poseStack, bone);
             poseStack.mulPose(Axis.ZP.rotationDegrees(bone.getRotX() + 2.5F));
             poseStack.mulPose(Axis.YP.rotationDegrees(bone.getRotY()));
             poseStack.mulPose(Axis.XP.rotationDegrees(bone.getRotZ()));
@@ -236,7 +236,7 @@ final class NpcItems {
             return false;
         }
         poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.scale(girl.lunaItemScale, girl.lunaItemScale, girl.lunaItemScale);
         render(girl, caught, poseStack, buffers, light);

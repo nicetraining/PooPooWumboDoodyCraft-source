@@ -72,11 +72,11 @@ public final class CompanionActions {
         if (scene.isClothingToggle() && companion.isNude()) {
             return ItemStack.EMPTY; // dressing up is free
         }
-        if (scene.kind() == CompanionKind.JENNY && companion.hasEffect(ModPotions.HORNY_EFFECT)) {
+        if (scene.kind() == CompanionKind.JENNY && companion.hasEffect(ModPotions.HORNY_EFFECT.get())) {
             return ItemStack.EMPTY; // a horny Jenny asks for nothing
         }
         if (scene.kind() == CompanionKind.KOBOLD
-                && (companion.isMaster(player) || companion.hasEffect(ModPotions.HORNY_EFFECT))) {
+                && (companion.isMaster(player) || companion.hasEffect(ModPotions.HORNY_EFFECT.get()))) {
             return ItemStack.EMPTY;
         }
         return costOf(scene);

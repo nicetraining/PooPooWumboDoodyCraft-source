@@ -6,9 +6,9 @@ import com.fartypoopy.sexmod.registry.ModEntities;
 import com.fartypoopy.sexmod.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 // NeoForge 21.0 (1.21) does not route events by type: mod-bus subscribers must say so
@@ -83,18 +83,18 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
-    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+    public static void registerGuiLayers(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll(
                 new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "transition"),
-                (graphics, delta) -> { if (overlayShown()) TransitionOverlay.render(graphics, delta); });
+                (gui, graphics, delta, width, height) -> { if (overlayShown()) TransitionOverlay.render(graphics, delta); });
         event.registerAboveAll(
                 new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "scene_hud"),
-                (graphics, delta) -> { if (overlayShown()) SceneHud.render(graphics, delta); });
+                (gui, graphics, delta, width, height) -> { if (overlayShown()) SceneHud.render(graphics, delta); });
         event.registerAboveAll(
                 new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "flight_hud"),
-                (graphics, delta) -> { if (overlayShown()) FlightHud.render(graphics, delta); });
+                (gui, graphics, delta, width, height) -> { if (overlayShown()) FlightHud.render(graphics, delta); });
         event.registerAboveAll(
                 new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "escape_hud"),
-                (graphics, delta) -> { if (overlayShown()) EscapeHud.render(graphics, delta); });
+                (gui, graphics, delta, width, height) -> { if (overlayShown()) EscapeHud.render(graphics, delta); });
     }
 }

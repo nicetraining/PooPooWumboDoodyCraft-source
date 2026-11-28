@@ -2,15 +2,15 @@ package com.fartypoopy.sexmod.network;
 
 import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.fartypoopy.sexmod.network.compat.RegistryFriendlyByteBuf;
+import com.fartypoopy.sexmod.network.compat.ByteBufCodecs;
+import com.fartypoopy.sexmod.network.compat.StreamCodec;
+import com.fartypoopy.sexmod.network.compat.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent;
+import com.fartypoopy.sexmod.network.compat.IPayloadContext;
 
 /**
  * Client to server: the original's in-scene keys. Holding sneak = fast (0 slow / 1 fast is sent on change),

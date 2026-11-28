@@ -58,7 +58,7 @@ public final class GirlArmour {
         float thorns = 0.0F;
         var random = girl.getRandom();
         for (ItemStack stack : worn) {
-            damage -= level(girl, stack, Enchantments.PROTECTION) * 0.04F * damage;
+            damage -= level(girl, stack, Enchantments.ALL_DAMAGE_PROTECTION) * 0.04F * damage;
             int thornLevel = level(girl, stack, Enchantments.THORNS);
             thorns += random.nextFloat() < 0.15F * thornLevel ? random.nextFloat() * 4.0F + 1.0F : 0.0F;
             thorns = Math.min(4.0F, thorns);
@@ -69,7 +69,7 @@ public final class GirlArmour {
                 damage -= level(girl, stack, Enchantments.BLAST_PROTECTION) * 0.08F * damage;
             }
             if (source.is(DamageTypeTags.IS_FALL)) {
-                damage -= level(girl, stack, Enchantments.FEATHER_FALLING) * 0.12F * damage;
+                damage -= level(girl, stack, Enchantments.FALL_PROTECTION) * 0.12F * damage;
             }
             if (source.is(DamageTypeTags.IS_PROJECTILE)) {
                 damage -= level(girl, stack, Enchantments.PROJECTILE_PROTECTION) * 0.08F * damage;
@@ -86,10 +86,10 @@ public final class GirlArmour {
     }
 
     /** gu's table: {armour, toughness} per slot and material; anything else counts 3 armour, 0 toughness. */
-    private static int[] values(EquipmentSlot slot, Holder<ArmorMaterial> material) {
-        int column = material.is(ArmorMaterials.LEATHER) ? 0 : material.is(ArmorMaterials.GOLD) ? 1
-                : material.is(ArmorMaterials.CHAIN) ? 2 : material.is(ArmorMaterials.IRON) ? 3
-                : material.is(ArmorMaterials.DIAMOND) ? 4 : -1;
+    private static int[] values(EquipmentSlot slot, ArmorMaterial material) {
+        int column = material == ArmorMaterials.LEATHER ? 0 : material == ArmorMaterials.GOLD ? 1
+                : material == ArmorMaterials.CHAIN ? 2 : material == ArmorMaterials.IRON ? 3
+                : material == ArmorMaterials.DIAMOND ? 4 : -1;
         if (column < 0) {
             return new int[] {3, 0};
         }

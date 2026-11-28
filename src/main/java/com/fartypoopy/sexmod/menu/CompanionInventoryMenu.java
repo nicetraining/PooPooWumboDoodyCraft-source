@@ -2,7 +2,7 @@ package com.fartypoopy.sexmod.menu;
 
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.registry.ModMenus;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +28,7 @@ public final class CompanionInventoryMenu extends AbstractContainerMenu {
     private final int companionEntityId;
     private final Player viewingPlayer;
 
-    public CompanionInventoryMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf data) {
+    public CompanionInventoryMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory, readCompanion(playerInventory, data));
     }
 
@@ -152,7 +152,7 @@ public final class CompanionInventoryMenu extends AbstractContainerMenu {
         return original;
     }
 
-    private static OpenedCompanion readCompanion(Inventory playerInventory, RegistryFriendlyByteBuf data) {
+    private static OpenedCompanion readCompanion(Inventory playerInventory, FriendlyByteBuf data) {
         int entityId = data.readVarInt();
         Entity entity = playerInventory.player.level().getEntity(entityId);
         return new OpenedCompanion(entityId, entity instanceof CompanionEntity companion ? companion : null);

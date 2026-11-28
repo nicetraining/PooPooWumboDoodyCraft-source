@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -299,7 +299,7 @@ public final class WardrobeScreen extends Screen {
         girl.yHeadRot = girl.getYRot();
         girl.yHeadRotO = girl.getYRot();
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(0.25F));
-        InventoryScreen.renderEntityInInventory(graphics, x, y, 90.0F, new Vector3f(), pose, null, girl);
+        InventoryScreen.renderEntityInInventory(graphics, x, y, 90, new Vector3f(), pose, null, girl);
         girl.yBodyRot = bodyRot;
         girl.setYRot(yRot);
         girl.setXRot(xRot);

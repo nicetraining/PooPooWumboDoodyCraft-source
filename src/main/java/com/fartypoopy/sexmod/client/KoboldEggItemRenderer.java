@@ -6,9 +6,7 @@ import com.fartypoopy.sexmod.item.KoboldEggItem;
 import com.fartypoopy.sexmod.tribe.KoboldColor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.component.CustomData;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
@@ -46,8 +44,8 @@ public class KoboldEggItemRenderer extends GeoItemRenderer<KoboldEggItem> {
         if (bone.getName().equals("shell")) {
             colour = alphaBits | 0xDFCE9B;
         } else if (bone.getName().equals("colorSpots")) {
-            CustomData data = this.currentItemStack == null ? null : this.currentItemStack.get(DataComponents.CUSTOM_DATA);
-            colour = alphaBits | KoboldColor.byName(data == null ? "" : data.copyTag().getString("tribeColor")).mainRgb();
+            net.minecraft.nbt.CompoundTag data = this.currentItemStack == null ? null : this.currentItemStack.getTag();
+            colour = alphaBits | KoboldColor.byName(data == null ? "" : data.getString("tribeColor")).mainRgb();
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, ColorArgs.r(colour), ColorArgs.g(colour), ColorArgs.b(colour), ColorArgs.a(colour));

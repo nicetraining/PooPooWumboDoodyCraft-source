@@ -16,9 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.loading.json.raw.Model;
 import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
@@ -112,7 +112,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
         File geo = new File(folder, name + ".geo.json");
         try {
             JsonObject json = GsonHelper.parse(Files.readString(geo.toPath(), StandardCharsets.UTF_8));
-            Model model = KeyFramesAdapter.GEO_GSON.fromJson(json, Model.class);
+            Model model = software.bernie.geckolib.util.JsonUtil.GEO_GSON.fromJson(json, Model.class);
             MODELS.put(name, BakedModelFactory.getForNamespace(FapCraft.MOD_ID).constructGeoModel(GeometryTree.fromModel(model)));
         } catch (Exception exception) {
             return String.format("The geo model for the custom model '%s' at '%s' appears to be corrupted. Try replacing it.", name, geo.getPath());

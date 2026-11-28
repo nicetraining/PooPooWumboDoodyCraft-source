@@ -254,7 +254,7 @@ public final class LunaFishing {
         this.k.setFishCaught(caught);
         this.k.setFishCast(false);
         if (!caught.isEmpty()) {
-            this.k.setFishState(caught.has(net.minecraft.core.component.DataComponents.FOOD) ? EAT : THROW_AWAY);
+            this.k.setFishState(caught.isEdible() ? EAT : THROW_AWAY);
             this.stateTicks = 0;
         }
     }

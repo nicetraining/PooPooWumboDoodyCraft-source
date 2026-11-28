@@ -24,7 +24,7 @@ public final class GalathPart extends PartEntity<CompanionEntity> {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData() {
     }
 
     @Override

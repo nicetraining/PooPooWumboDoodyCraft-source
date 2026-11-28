@@ -25,8 +25,8 @@ final class BeeBehavior {
     }
 
     void tick(ServerLevel level) {
-        if (this.bee.hasEffect(ModPotions.HORNY_EFFECT) && this.seek < SEEK_AT && !this.bee.isInScene()) {
-            this.bee.removeEffect(ModPotions.HORNY_EFFECT);
+        if (this.bee.hasEffect(ModPotions.HORNY_EFFECT.get()) && this.seek < SEEK_AT && !this.bee.isInScene()) {
+            this.bee.removeEffect(ModPotions.HORNY_EFFECT.get());
             this.seek = 6.9420184E7F; // forces the seek phase at once
         }
         this.seekPartner(level);

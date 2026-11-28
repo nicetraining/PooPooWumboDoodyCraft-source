@@ -17,7 +17,7 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
         consumer.accept(com.fartypoopy.sexmod.client.ClientModEvents.itemExtensions(com.fartypoopy.sexmod.client.DragonStaffRenderer::new));
     }
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public DragonStaffItem(Properties properties) {
@@ -26,11 +26,11 @@ public final class DragonStaffItem extends LegacyPurposeItem implements software
 
     /** Original hy.registerControllers: none, the staff geo is static. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 

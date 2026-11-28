@@ -84,7 +84,7 @@ public final class TribeManager {
 
     /** Original ff.a(world, uuid, size): max health 10 - 25 * size. */
     public static CompanionEntity newKobold(ServerLevel level, UUID tribeId, float size, KoboldColor color) {
-        CompanionEntity kobold = ModEntities.get(CompanionKind.KOBOLD).create(level, null, BlockPos.ZERO, MobSpawnType.SPAWN_EGG, false, false);
+        CompanionEntity kobold = ModEntities.get(CompanionKind.KOBOLD).create(level, null, null, BlockPos.ZERO, MobSpawnType.SPAWN_EGG, false, false);
         if (kobold == null) {
             return null;
         }
@@ -175,7 +175,7 @@ public final class TribeManager {
         }
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(tribe.master);
         if (owner != null) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(owner,
+            com.fartypoopy.sexmod.network.compat.PacketDistributor.sendToPlayer(owner,
                     new com.fartypoopy.sexmod.network.TribeMarkersPayload(add, new ArrayList<>(blocks)));
         }
     }

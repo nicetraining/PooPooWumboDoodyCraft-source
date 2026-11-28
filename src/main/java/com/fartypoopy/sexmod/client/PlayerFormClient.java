@@ -26,13 +26,12 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
 
@@ -73,7 +72,10 @@ public final class PlayerFormClient {
     }
 
     @SubscribeEvent
-    public static void onTick(ClientTickEvent.Post event) {
+    public static void onTick(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         FormRenderExtras.tickSway(); // original dv$a
         Minecraft minecraft = Minecraft.getInstance();
         FORMS.clear();
@@ -159,7 +161,7 @@ public final class PlayerFormClient {
     @SubscribeEvent
     public static void onSize(EntityEvent.Size event) {
         if (event.getEntity() == Minecraft.getInstance().player && appliedEye > 0.0F) {
-            event.setNewSize(event.getNewSize().withEyeHeight(appliedEye));
+            event.setNewEyeHeight(appliedEye);
         }
     }
 
@@ -344,7 +346,10 @@ public final class PlayerFormClient {
      * on the shoulder).
      */
     @SubscribeEvent
-    public static void holdCarriedGoblin(ClientTickEvent.Pre event) {
+    public static void holdCarriedGoblin(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         Player me = minecraft.player;
         CompanionEntity form = localForm();
@@ -391,7 +396,10 @@ public final class PlayerFormClient {
      * girl-player chooses anal or doggy as soon as she stands at the bed.
      */
     @SubscribeEvent
-    public static void askEllieFollowUp(ClientTickEvent.Post event) {
+    public static void askEllieFollowUp(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         CompanionEntity form = localForm();
         Minecraft minecraft = Minecraft.getInstance();
         boolean ellie = form != null && form.kind() == CompanionKind.ELLIE && form.formWait() == 2;
@@ -413,7 +421,10 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderTickEvent): in first person the girl-player looks out of her form's girlCam bone. */
     @SubscribeEvent
-    public static void girlCamPre(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+    public static void girlCamPre(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.START) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         CompanionEntity form = localForm();
@@ -445,7 +456,10 @@ public final class PlayerFormClient {
     }
 
     @SubscribeEvent
-    public static void girlCamPost(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+    public static void girlCamPost(net.neoforged.neoforge.event.TickEvent.RenderTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         Player player = Minecraft.getInstance().player;
         if (savedPosition != null && player != null) {
             player.setPos(savedPosition.x, savedPosition.y, savedPosition.z);

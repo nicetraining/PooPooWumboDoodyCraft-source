@@ -10,7 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -88,8 +87,6 @@ public final class ModEntities {
                     "friendly_slime",
                     () -> EntityType.Builder.<FriendlySlimeEntity>of(FriendlySlimeEntity::new, MobCategory.CREATURE)
                             .sized(0.52F, 0.52F)
-                            .eyeHeight(0.325F)
-                            .spawnDimensionsScale(4.0F)
                             .clientTrackingRange(4)
                             .updateInterval(1)
                             .build(FapCraft.MOD_ID + ":friendly_slime")
@@ -186,14 +183,14 @@ public final class ModEntities {
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(
                 PYROCINICAL.get(),
-                SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 com.fartypoopy.sexmod.entity.PyrocinicalEntity::checkSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         COMPANIONS.values().forEach(holder -> event.register(
                 holder.get(),
-                SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 CompanionEntity::checkNaturalSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE

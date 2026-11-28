@@ -6,17 +6,17 @@ import com.fartypoopy.sexmod.custommodel.CustomModels;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.fartypoopy.sexmod.network.compat.RegistryFriendlyByteBuf;
+import com.fartypoopy.sexmod.network.compat.ByteBufCodecs;
+import com.fartypoopy.sexmod.network.compat.StreamCodec;
+import com.fartypoopy.sexmod.network.compat.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent;
+import com.fartypoopy.sexmod.network.compat.IPayloadContext;
 
 import java.io.File;
 import java.io.IOException;
@@ -64,7 +64,7 @@ public final class CustomModelNetwork {
         public static final Type<SetModelCode> TYPE = new Type<>(new ResourceLocation(FapCraft.MOD_ID, "set_model_code"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SetModelCode> CODEC = StreamCodec.composite(
                 ByteBufCodecs.stringUtf8(4096), SetModelCode::code,
-                UUIDUtil.STREAM_CODEC, SetModelCode::girl,
+                ByteBufCodecs.UUID_CODEC, SetModelCode::girl,
                 ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(64)), SetModelCode::values,
                 SetModelCode::new);
 

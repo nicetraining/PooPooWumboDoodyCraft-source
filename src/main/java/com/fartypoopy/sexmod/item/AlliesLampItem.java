@@ -3,7 +3,6 @@ package com.fartypoopy.sexmod.item;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +39,7 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     public static final String IN_USE_KEY = "sexmodAllieInUse";
     private static final String TICKS_KEY = "sexmodAllieInUseTicks";
 
-    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache cache =
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public AlliesLampItem(Properties properties) {
@@ -51,13 +49,13 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
 
     /** Original ap predicate: while the player rubs the lamp it plays animation.lamp.rub (and holds its last frame), else nothing. */
     @Override
-    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "controller", 0, state -> {
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "controller", 0, state -> {
             if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !rubbing()) {
                 state.getController().forceAnimationReset();
-                return software.bernie.geckolib.animation.PlayState.STOP;
+                return software.bernie.geckolib.core.object.PlayState.STOP;
             }
-            return state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
+            return state.setAndContinue(software.bernie.geckolib.core.animation.RawAnimation.begin().thenPlayAndHold("animation.lamp.rub"));
         }));
     }
 
@@ -67,17 +65,16 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     }
 
     @Override
-    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
 
     public static int uses(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data == null ? 0 : data.copyTag().getInt(USES_KEY);
+        return stack.hasTag() ? stack.getTag().getInt(USES_KEY) : 0;
     }
 
     private static void setUses(ItemStack stack, int uses) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(USES_KEY, uses));
+        stack.getOrCreateTag().putInt(USES_KEY, uses);
     }
 
     private static boolean busy(Level level, Player player) {
@@ -159,13 +156,13 @@ public final class AlliesLampItem extends LegacyPurposeItem implements software.
     @Override
     public void appendHoverText(
             ItemStack stack,
-            TooltipContext context,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context,
             List<Component> tooltip,
             TooltipFlag flag
     ) {
         super.appendHoverText(stack, context, tooltip, flag);
         // Original: nothing on a fresh lamp, then "2 wishes left", "1 wish left", "no wishes left".
-        if (stack.get(DataComponents.CUSTOM_DATA) == null) {
+        if (!stack.hasTag()) {
             return;
         }
         int left = MAX_WISHES - uses(stack);

@@ -238,10 +238,8 @@ public final class KoboldBehavior {
             if (tribe != null && player != null) {
                 net.minecraft.world.item.ItemStack egg = new net.minecraft.world.item.ItemStack(
                         com.fartypoopy.sexmod.registry.ModItems.KOBOLD_EGG_ITEM.get());
-                net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, egg, tag -> {
-                    tag.putString("tribeID", tribe.toString());
-                    tag.putString("tribeColor", this.k.bodyColor().name());
-                });
+                egg.getOrCreateTag().putString("tribeID", tribe.toString());
+                egg.getOrCreateTag().putString("tribeColor", this.k.bodyColor().name());
                 player.getInventory().add(egg); // like the original: nothing drops when the inventory is full
             }
         }

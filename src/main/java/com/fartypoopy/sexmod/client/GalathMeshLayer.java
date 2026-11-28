@@ -163,7 +163,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
             position = new Vector3f(position).add(dir);
         }
         poseStack.pushPose();
-        poseStack.mulPose(bone.getModelSpaceMatrix());
+        poseStack.mulPoseMatrix(bone.getModelSpaceMatrix());
         Matrix4f pose = poseStack.last().pose();
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.debugQuads());
         link(consumer, pose, base, rings[0]);
@@ -246,10 +246,10 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
         double armPitch = distance * 5.0D - 20.0D + pitchAngle - 110.0D;
         double armYaw = yaw + 80.0F;
         double bodyYaw = yaw + 90.0F;
-        software.bernie.geckolib.loading.math.MathParser.setVariable("pitch", () -> pitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armpitch", () -> armPitch);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("armyaw", () -> armYaw);
-        software.bernie.geckolib.loading.math.MathParser.setVariable("yaw", () -> bodyYaw);
+        com.fartypoopy.sexmod.compat.GeoMath.setVariable("pitch", () -> pitch);
+        com.fartypoopy.sexmod.compat.GeoMath.setVariable("armpitch", () -> armPitch);
+        com.fartypoopy.sexmod.compat.GeoMath.setVariable("armyaw", () -> armYaw);
+        com.fartypoopy.sexmod.compat.GeoMath.setVariable("yaw", () -> bodyYaw);
     }
 
     private static net.minecraft.world.phys.Vec3 world(CompanionEntity entity, float partialTick, Vector3f local) {
@@ -266,7 +266,7 @@ public final class GalathMeshLayer extends GeoRenderLayer<CompanionEntity> {
             return;
         }
         poseStack.pushPose();
-        poseStack.mulPose(bone.getModelSpaceMatrix());
+        poseStack.mulPoseMatrix(bone.getModelSpaceMatrix());
         poseStack.scale(1.5F, 1.0F, 2.0F);
         poseStack.translate(0.0F, 0.0F, 0.05F);
         poseStack.mulPose(Axis.XP.rotationDegrees(110.0F));

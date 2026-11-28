@@ -20,9 +20,9 @@ public final class ModStructures {
             DeferredRegister.create(Registries.STRUCTURE_PIECE, FapCraft.MOD_ID);
 
     public static final DeferredHolder<StructureType<?>, StructureType<GirlHouseStructure>> GIRL_HOUSE =
-            TYPES.register("girl_house", () -> () -> GirlHouseStructure.CODEC);
+            TYPES.register("girl_house", () -> () -> GirlHouseStructure.CODEC.codec());
     public static final DeferredHolder<StructureType<?>, StructureType<GoblinLairStructure>> GOBLIN_LAIR =
-            TYPES.register("goblin_lair", () -> () -> GoblinLairStructure.CODEC);
+            TYPES.register("goblin_lair", () -> () -> GoblinLairStructure.CODEC.codec());
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> GIRL_HOUSE_PIECE =
             PIECES.register("girl_house", () -> (StructurePieceType.ContextlessType) GirlHouseStructure.Piece::new);

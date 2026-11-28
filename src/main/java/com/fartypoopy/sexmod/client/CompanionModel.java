@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -67,18 +67,17 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
 
     /** Runs before the controllers process this frame (original: Molang values set in the predicate / cv before super). */
     @Override
-    public void applyMolangQueries(AnimationState<CompanionEntity> animationState, double animTime) {
-        super.applyMolangQueries(animationState, animTime);
-        CompanionEntity entity = animationState.getAnimatable();
+    public void applyMolangQueries(CompanionEntity entity, double animTime) {
+        super.applyMolangQueries(entity, animTime);
         if (entity.kind() == CompanionKind.KOBOLD) {
             // original ff / e7 predicate: "size" = 0.25 - body size bends 16 Kobold animations ("-102.75 + size * 30")
             double size = 0.25D - entity.koboldSize();
-            software.bernie.geckolib.loading.math.MathParser.setVariable("size", () -> size);
+            com.fartypoopy.sexmod.compat.GeoMath.setVariable("size", () -> size);
         } else if (entity.kind() == CompanionKind.GALATH
                 && GalathMeshLayer.playing(entity).equals("animation.galath.masterbate")) {
             // original cb.k() before super.setLivingAnimations: aim pitch / armpitch / armyaw / yaw at the viewer
             GalathMeshLayer.aimAtViewer(entity, this.getBakedModel(this.getModelResource(entity)),
-                    animationState.getPartialTick());
+                    net.minecraft.client.Minecraft.getInstance().getFrameTime());
         }
     }
 
@@ -95,12 +94,12 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             main.transitionLength(entity.mainHoldTicks());
         }
 
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
+        for (GeoBone bone : com.fartypoopy.sexmod.compat.GeoCompat.bones(this.getAnimationProcessor())) {
             bone.setHidden(false);
             bone.setChildrenHidden(false);
         }
 
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
+        for (GeoBone bone : com.fartypoopy.sexmod.compat.GeoCompat.bones(this.getAnimationProcessor())) {
             if (shouldHide(entity, bone.getName())) {
                 bone.setHidden(true);
                 bone.setChildrenHidden(true);
@@ -191,7 +190,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             var controller = manager == null ? null : manager.getAnimationControllers().get("main");
             GeoBone body2 = this.bone("body2");
             if (controller != null && body2 != null
-                    && controller.getAnimationState() == software.bernie.geckolib.animation.AnimationController.State.TRANSITIONING) {
+                    && controller.getAnimationState() == software.bernie.geckolib.core.animation.AnimationController.State.TRANSITIONING) {
                 body2.setPosX(0.0F);
                 body2.setPosY(-0.53F);
                 body2.setPosZ(-40.05F);
@@ -369,7 +368,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
         var controller = kobold.getAnimatableInstanceCache().getManagerForId(kobold.getId()).getAnimationControllers().get("main");
-        if (controller == null || controller.getAnimationState() != software.bernie.geckolib.animation.AnimationController.State.TRANSITIONING) {
+        if (controller == null || controller.getAnimationState() != software.bernie.geckolib.core.animation.AnimationController.State.TRANSITIONING) {
             return;
         }
         GeoBone body = this.bone("body");
@@ -515,7 +514,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     GeoBone bone(String name) {
-        for (GeoBone bone : this.getAnimationProcessor().getRegisteredBones()) {
+        for (GeoBone bone : com.fartypoopy.sexmod.compat.GeoCompat.bones(this.getAnimationProcessor())) {
             if (bone.getName().equals(name)) {
                 return bone;
             }

@@ -15,11 +15,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.fartypoopy.sexmod.network.compat.PacketDistributor;
 
 import java.util.List;
 
@@ -131,7 +130,10 @@ public final class WandClient {
 
     /** Original a$b.a(KeyInputEvent). */
     @SubscribeEvent
-    public static void onKey(ClientTickEvent.Post event) {
+    public static void onKey(net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         while (CUSTOMISE.consumeClick()) {
             if (minecraft.player == null || !modelsReady()) {

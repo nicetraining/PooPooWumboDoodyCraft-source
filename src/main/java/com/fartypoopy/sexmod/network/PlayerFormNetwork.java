@@ -4,13 +4,13 @@ import com.fartypoopy.sexmod.FapCraft;
 import com.fartypoopy.sexmod.entity.CompanionKind;
 import com.fartypoopy.sexmod.entity.PlayerForms;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.fartypoopy.sexmod.network.compat.ByteBufCodecs;
+import com.fartypoopy.sexmod.network.compat.StreamCodec;
+import com.fartypoopy.sexmod.network.compat.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.fartypoopy.sexmod.network.compat.RegisterPayloadHandlersEvent;
+import com.fartypoopy.sexmod.network.compat.IPayloadContext;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -73,7 +73,7 @@ public final class PlayerFormNetwork {
         }
     }
 
-    private static final StreamCodec<ByteBuf, java.util.UUID> UUID_CODEC = net.minecraft.core.UUIDUtil.STREAM_CODEC.cast();
+    private static final StreamCodec<ByteBuf, java.util.UUID> UUID_CODEC = com.fartypoopy.sexmod.network.compat.ByteBufCodecs.UUID_CODEC.cast();
 
     /** Original g4 (client to server): ask the other player for an action of the girl's form. */
     public record Request(String action, java.util.UUID male, java.util.UUID girl, boolean toGirl) implements CustomPacketPayload {
