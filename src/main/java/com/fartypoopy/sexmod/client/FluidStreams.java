@@ -254,8 +254,8 @@ public final class FluidStreams {
 
     /** Original ga.a(RenderWorldLastEvent) / ep.a(...): lighting off, no culling, plain white polygons. */
     @SubscribeEvent
-    public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || STREAMS.isEmpty()) {
+    public static void render(RenderLevelStageEvent.AfterParticles event) {
+        if (STREAMS.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

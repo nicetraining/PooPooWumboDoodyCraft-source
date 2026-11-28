@@ -28,11 +28,11 @@ public final class TribeCommands {
     }
 
     public static void handle(ServerPlayer player, TribeCommandPayload payload) {
-        ServerLevel level = player.serverLevel();
-        TribeData data = TribeData.get(player.server);
+        ServerLevel level = player.level();
+        TribeData data = TribeData.get(player.level().getServer());
         if (payload.op() == TribeCommandPayload.CLAIM) {
             try {
-                TribeManager.claim(player.server, player.getUUID(), player.getGameProfile().getName(), player.position(),
+                TribeManager.claim(player.level().getServer(), player.getUUID(), player.getGameProfile().getName(), player.position(),
                         UUID.fromString(payload.a()), payload.b());
             } catch (IllegalArgumentException ignored) {
                 // bad uuid
@@ -60,7 +60,7 @@ public final class TribeCommands {
     public static void sendUi(ServerPlayer player, ServerLevel level, Tribe tribe) {
         List<int[]> members = new ArrayList<>();
         Set<UUID> seen = new java.util.HashSet<>();
-        for (CompanionEntity member : TribeManager.loadedMembers(player.server, tribe)) {
+        for (CompanionEntity member : TribeManager.loadedMembers(player.level().getServer(), tribe)) {
             seen.add(member.getUUID());
             members.add(entry(member.blockPosition(), member.bodyColor().woolMeta()));
         }
@@ -104,7 +104,7 @@ public final class TribeCommands {
             return;
         }
         for (UUID worker : new ArrayList<>(task.workers)) {
-            CompanionEntity kobold = TribeManager.find(player.server, worker);
+            CompanionEntity kobold = TribeManager.find(player.level().getServer(), worker);
             if (kobold != null && kobold.koboldBehavior() != null) {
                 kobold.koboldBehavior().releaseFromTask(tribe);
             }

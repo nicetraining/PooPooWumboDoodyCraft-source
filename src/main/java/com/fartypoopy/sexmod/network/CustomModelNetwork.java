@@ -54,7 +54,7 @@ public final class CustomModelNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(SetModelCode.TYPE, SetModelCode.CODEC, CustomModelNetwork::handleSetModelCode);
-        registrar.playBidirectional(Versions.TYPE, Versions.CODEC, CustomModelNetwork::handleVersions);
+        registrar.playBidirectional(Versions.TYPE, Versions.CODEC, CustomModelNetwork::handleVersions, CustomModelNetwork::handleVersions);
         registrar.playToServer(RequestModels.TYPE, RequestModels.CODEC, CustomModelNetwork::handleRequest);
         registrar.playToClient(ModelFile.TYPE, ModelFile.CODEC, CustomModelNetwork::handleFile);
     }
@@ -129,7 +129,7 @@ public final class CustomModelNetwork {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            CompanionEntity girl = findGirl(player.server, payload.girl());
+            CompanionEntity girl = findGirl(player.level().getServer(), payload.girl());
             if (girl != null) {
                 applyFromWand(player, girl, payload.code(), payload.values());
             }

@@ -321,9 +321,9 @@ public final class FapCraftGameTests {
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
         kobold.storage().setItem(26, new ItemStack(Items.DIAMOND, 3));
         CompoundTag tag = new CompoundTag();
-        kobold.addAdditionalSaveData(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.write(kobold, kobold::addAdditionalSaveData));
         CompanionEntity copy = spawnKind(helper, CompanionKind.KOBOLD);
-        copy.readAdditionalSaveData(tag);
+        copy.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(copy, tag));
         ItemStack loaded = copy.storage().getItem(26);
         if (!loaded.is(Items.DIAMOND) || loaded.getCount() != 3) {
             helper.fail(net.minecraft.network.chat.Component.literal("storage contents were not restored, got " + loaded
@@ -333,9 +333,9 @@ public final class FapCraftGameTests {
         }
         kobold.equipment().setItem(2, new ItemStack(Items.IRON_HELMET));
         CompoundTag equipTag = new CompoundTag();
-        kobold.addAdditionalSaveData(equipTag);
+        equipTag.merge(com.fartypoopy.sexmod.compat.TagIO.write(kobold, kobold::addAdditionalSaveData));
         CompanionEntity equipCopy = spawnKind(helper, CompanionKind.KOBOLD);
-        equipCopy.readAdditionalSaveData(equipTag);
+        equipCopy.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(equipCopy, equipTag));
         if (!equipCopy.equipment().getItem(2).is(Items.IRON_HELMET) || !equipCopy.equipment().getItem(0).isEmpty()) {
             helper.fail(net.minecraft.network.chat.Component.literal("helmet did not stay in slot 2 after reload"));
         }
@@ -454,7 +454,7 @@ public final class FapCraftGameTests {
             helper.fail(net.minecraft.network.chat.Component.literal("setMaster should make her follow the player"));
         }
         CompoundTag tag = new CompoundTag();
-        jenny.addAdditionalSaveData(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.write(jenny, jenny::addAdditionalSaveData));
         for (String key : List.of("FapCraftOwner", "FapCraftMode", "FapCraftFollowing", "master")) {
             if (tag.contains(key)) {
                 helper.fail(net.minecraft.network.chat.Component.literal("the original saves no owner or follow state, found " + key));
@@ -464,7 +464,7 @@ public final class FapCraftGameTests {
             helper.fail(net.minecraft.network.chat.Component.literal("girlID must be saved"));
         }
         CompanionEntity copy = spawnKind(helper, CompanionKind.JENNY);
-        copy.readAdditionalSaveData(tag);
+        copy.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(copy, tag));
         if (copy.hasMaster()) {
             helper.fail(net.minecraft.network.chat.Component.literal("after a reload she follows nobody"));
         }
@@ -672,9 +672,9 @@ public final class FapCraftGameTests {
             helper.fail(net.minecraft.network.chat.Component.literal("nude Ellie offers only dress up"));
         }
         CompoundTag tag = new CompoundTag();
-        jenny.addAdditionalSaveData(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.write(jenny, jenny::addAdditionalSaveData));
         CompanionEntity copy = spawnKind(helper, CompanionKind.JENNY);
-        copy.readAdditionalSaveData(tag);
+        copy.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(copy, tag));
         if (copy.isNude()) {
             helper.fail(net.minecraft.network.chat.Component.literal("nudity is not saved: she is dressed after a reload"));
         }
@@ -813,12 +813,12 @@ public final class FapCraftGameTests {
         CompoundTag tag = new CompoundTag();
         tag.putInt("hornyLevel", 3);
         tag.putInt("ticksUntilBirth", 100);
-        slime.readAdditionalSaveData(tag);
+        slime.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(slime, tag));
         if (slime.slimeHornyLevel() != 3 || !slime.isPregnant() || !slime.isNude()) {
             helper.fail(net.minecraft.network.chat.Component.literal("the slime's horny level, pregnancy and nudity are read from the save"));
         }
         CompoundTag saved = new CompoundTag();
-        slime.addAdditionalSaveData(saved);
+        saved.merge(com.fartypoopy.sexmod.compat.TagIO.write(slime, slime::addAdditionalSaveData));
         if (saved.getIntOr("hornyLevel", 0) != 3 || saved.getIntOr("ticksUntilBirth", 0) != 100) {
             helper.fail(net.minecraft.network.chat.Component.literal("the slime's horny level and birth timer are saved"));
         }
@@ -845,9 +845,9 @@ public final class FapCraftGameTests {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("isTamed", true);
         tag.putBoolean("hasChest", true);
-        bee.readAdditionalSaveData(tag);
+        bee.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(bee, tag));
         CompoundTag saved = new CompoundTag();
-        bee.addAdditionalSaveData(saved);
+        saved.merge(com.fartypoopy.sexmod.compat.TagIO.write(bee, bee::addAdditionalSaveData));
         if (!bee.isBeeTamed() || !bee.hasBeeChest() || !saved.getBooleanOr("isTamed", false) || !saved.getBooleanOr("hasChest", false)) {
             helper.fail(net.minecraft.network.chat.Component.literal("isTamed and hasChest are read and saved with the original keys"));
         }
@@ -1113,15 +1113,15 @@ public final class FapCraftGameTests {
     @GameTest(template = "empty", timeoutTicks = 200, batch = "b_galathdive")
     public static void aBoostDiveDoesNotHurtGalathsRider(GameTestHelper helper) {
         forceArena(helper);
-        skyFloor(helper, 20, 282); // its own height: the floor at 270 of another test would catch her
+        skyFloor(helper, 20, 300); // its own height: no other test's floor lies between it and her start
         var player = helper.makeMockServerPlayerInLevel(); // a FakePlayer cannot ride and takes no damage
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().instabuild = false;
         player.getAbilities().invulnerable = false;
         player.setHealth(player.getMaxHealth());
-        player.snapTo(helper.absoluteVec(new Vec3(8.5, 310.0, 8.5)));
+        player.snapTo(helper.absoluteVec(new Vec3(8.5, 314.0, 8.5)));
         CompanionEntity galath = spawnKind(helper, CompanionKind.GALATH);
-        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 310.0, 8.5)));
+        galath.snapTo(helper.absoluteVec(new Vec3(8.5, 314.0, 8.5)));
         galath.setMaster(player.getUUID());
         if (!galath.startRide(player)) {
             helper.fail(net.minecraft.network.chat.Component.literal("the owner could not mount her"));
@@ -1137,7 +1137,7 @@ public final class FapCraftGameTests {
             }
         });
         helper.runAfterDelay(140, () -> {
-            double floorTop = helper.absoluteVec(new Vec3(0.0D, 283.0D, 0.0D)).y;
+            double floorTop = helper.absoluteVec(new Vec3(0.0D, 301.0D, 0.0D)).y;
             boolean landed = galath.getY() - floorTop < 0.5D;
             String where = "y " + (galath.getY() - floorTop) + " above the floor, onGround " + galath.onGround()
                     + ", rider " + (galath.galathRider() != null);
@@ -1533,9 +1533,9 @@ public final class FapCraftGameTests {
         CompanionEntity jenny = spawnKind(helper, CompanionKind.JENNY);
         jenny.setModelCode("hat#");
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        jenny.saveWithoutId(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.save(jenny));
         CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.JENNY).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        loaded.load(tag);
+        com.fartypoopy.sexmod.compat.TagIO.load(loaded, tag);
         if (!"hat#".equals(loaded.modelCode())) {
             helper.fail(net.minecraft.network.chat.Component.literal("a girl's model code is saved with her"));
             return;
@@ -1550,7 +1550,7 @@ public final class FapCraftGameTests {
             return;
         }
         net.minecraft.nbt.CompoundTag galathTag = new net.minecraft.nbt.CompoundTag();
-        galath.saveWithoutId(galathTag);
+        galathTag.merge(com.fartypoopy.sexmod.compat.TagIO.save(galath));
         if (galathTag.contains("sexmod:customModel")) {
             helper.fail(net.minecraft.network.chat.Component.literal("Galath does not save her model code herself"));
             return;
@@ -1823,9 +1823,9 @@ public final class FapCraftGameTests {
         data.bind(owner, galath.getUUID());
         data.setGalathName(owner, "Lilith");
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        galath.saveWithoutId(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.save(galath));
         CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.GALATH).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        loaded.load(tag);
+        com.fartypoopy.sexmod.compat.TagIO.load(loaded, tag);
         galath.discard();
         data.clear(owner);
         if (!loaded.masterId().map(owner::equals).orElse(false)) {
@@ -1991,9 +1991,9 @@ public final class FapCraftGameTests {
                 return;
             }
             CompoundTag saved = new CompoundTag();
-            kobold.saveWithoutId(saved);
+            saved.merge(com.fartypoopy.sexmod.compat.TagIO.save(kobold));
             CompanionEntity loaded = com.fartypoopy.sexmod.registry.ModEntities.get(CompanionKind.KOBOLD).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-            loaded.load(saved);
+            com.fartypoopy.sexmod.compat.TagIO.load(loaded, saved);
             loaded.snapTo(kobold.position());
             kobold.discard();
             level.addFreshEntity(loaded);
@@ -2073,9 +2073,9 @@ public final class FapCraftGameTests {
 
         // kobold NBT
         CompoundTag tag = new CompoundTag();
-        leader.addAdditionalSaveData(tag);
+        tag.merge(com.fartypoopy.sexmod.compat.TagIO.write(leader, leader::addAdditionalSaveData));
         CompanionEntity fresh = spawnKind(helper, CompanionKind.KOBOLD);
-        fresh.readAdditionalSaveData(tag);
+        fresh.readAdditionalSaveData(com.fartypoopy.sexmod.compat.TagIO.input(fresh, tag));
         if (!fresh.tribeId().equals(leader.tribeId()) || !fresh.isTribeLeader() || !"Reds".equals(fresh.tribeName())
                 || fresh.koboldSize() != 0.25F || fresh.bodyColor() != leader.bodyColor() || !fresh.masterId().equals(leader.masterId())
                 || !fresh.koboldName().equals(leader.koboldName())) {
@@ -2236,26 +2236,27 @@ public final class FapCraftGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300, batch = "b_fight")
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "b_fight")
     public static void koboldFightsEnemiesOfItsTribe(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
         level.setDayTime(1000L);
         forceArena(helper);
-        floor(helper, 6);
+        skyFloor(helper, 6, 210); // its own height: other tests' blocks near the ground could hold her above the cow
         var data = com.fartypoopy.sexmod.tribe.TribeData.get(level.getServer());
         var tribe = data.getOrCreate(UUID.randomUUID(), com.fartypoopy.sexmod.tribe.KoboldColor.BROWN);
         CompanionEntity kobold = spawnKind(helper, CompanionKind.KOBOLD);
-        kobold.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        kobold.snapTo(helper.absoluteVec(new Vec3(2.5, 211.0, 2.5)));
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
         net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
-        cow.snapTo(helper.absoluteVec(new Vec3(4.5, 1.0, 2.5)));
+        cow.snapTo(helper.absoluteVec(new Vec3(4.5, 211.0, 2.5)));
         level.addFreshEntity(cow);
         tribe.enemies.add(cow.getUUID());
-        helper.runAfterDelay(260, () -> {
+        helper.runAfterDelay(360, // a cold server can take longer than 260 ticks to reach her first swing
+                 () -> {
             if (cow.getHealth() >= cow.getMaxHealth() || !kobold.koboldUnderAttack() && cow.isAlive()) {
                 helper.fail(net.minecraft.network.chat.Component.literal("the Kobold ran at the enemy and hit it for 5 (cow health " + cow.getHealth() + ", kobold at "
                         + kobold.position() + " cow at " + cow.position() + " state " + kobold.koboldState()

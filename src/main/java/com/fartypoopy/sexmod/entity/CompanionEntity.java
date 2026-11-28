@@ -1498,7 +1498,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
      * that y per girl; 0.4 x width in front of her, as in 1.21.
      */
     @Override
-    protected Vec3 getLeashOffset() {
+    public Vec3 getLeashOffset() {
         double shift = switch (this.kind) {
             case JENNY -> -0.15D;
             case ELLIE -> 0.05D;
@@ -2136,7 +2136,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
      * facing them, and plays the speech for the first wish, a later wish, or the sand phobia scene.
      */
     public static boolean summonAllie(ServerPlayer player, int usesAfter) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         for (CompanionEntity other : level.getEntitiesOfClass(CompanionEntity.class,
                 player.getBoundingBox().inflate(64.0D), entity -> entity.kind() == CompanionKind.ALLIE)) {
             if (other.isMaster(player)) {
@@ -2363,7 +2363,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                             player, new com.fartypoopy.sexmod.network.GalathEscapePayload(this.getId()));
                     // original h8 RAPE: a look packet turns the player to her yaw + 180 (as a byte angle), pitch byte -14
                     float yaw = Mth.floor((this.getYRot() + 180.0F) * 256.0F / 360.0F) * 360.0F / 256.0F;
-                    player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(),
+                    player.teleportTo(player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(),
                             Mth.wrapDegrees(yaw), -14.0F * 360.0F / 256.0F, true);
                 }
             }
@@ -4289,7 +4289,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             double herYaw = Math.toRadians(this.approachYaw);
             double gap = this.kind == CompanionKind.JENNY ? 1.0D : 0.65D;
             Vec3 front = this.approachTarget.add(-Math.sin(herYaw) * gap, 0.0D, Math.cos(herYaw) * gap);
-            player.teleportTo(player.serverLevel(), front.x, front.y, front.z, java.util.Set.of(),
+            player.teleportTo(player.level(), front.x, front.y, front.z, java.util.Set.of(),
                     Mth.wrapDegrees(this.approachYaw + 180.0F), player.getXRot(), true);
             player.setDeltaMovement(Vec3.ZERO);
             this.approachDone = true;
@@ -4886,8 +4886,14 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
+        this.writeTag(tag);
+        output.store(tag);
+    }
+
+    private void writeTag(CompoundTag tag) {
         if (this.isInScene()) {
             // scenes are not saved, so neither is the frozen state a scene puts her in (else she reloads unable to move)
             tag.putBoolean("NoAI", this.scenePreviousNoAi);
@@ -4972,8 +4978,12 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readTag(com.fartypoopy.sexmod.compat.TagIO.whole(input));
+    }
+
+    private void readTag(CompoundTag tag) {
 
         if (tag.contains("girlID")) {
             try {
@@ -5108,10 +5118,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             );
         } else if (tag.contains("inventory")) {
             CompoundTag legacyInventory = tag.getCompoundOrEmpty("inventory");
-            this.equipment.fromTag(
-                    legacyInventory.getListOrEmpty("Items"),
-                    this.registryAccess()
-            );
+            SlotNbt.load(this.equipment, legacyInventory.getListOrEmpty("Items"), this.registryAccess());
         } else {
             // original e2.readEntityFromNBT: deserializeNBT of the missing "inventory" compound empties the handler, so a
             // /summon-ed girl (NBT always read) has no sword and bow; a naturally spawned or egg-spawned one keeps them

@@ -36,7 +36,7 @@ public final class NameTribeScreen extends Screen {
         if (name.isEmpty()) {
             return;
         }
-        PacketDistributor.sendToServer(new TribeCommandPayload(TribeCommandPayload.CLAIM, BlockPos.ZERO, this.tribeId.toString(), name));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TribeCommandPayload(TribeCommandPayload.CLAIM, BlockPos.ZERO, this.tribeId.toString(), name));
         this.onClose();
     }
 
@@ -44,7 +44,7 @@ public final class NameTribeScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         // original: drawHoveringText("Name Tribe", w/2 - 39, h/2 - 10), a tooltip box above the field
-        graphics.renderTooltip(this.font, Component.literal("Name Tribe"), this.width / 2 - 39, this.height / 2 - 10);
+        graphics.setTooltipForNextFrame(this.font, Component.literal("Name Tribe"), this.width / 2 - 39, this.height / 2 - 10);
     }
 
     @Override

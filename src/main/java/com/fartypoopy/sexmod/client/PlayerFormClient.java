@@ -143,7 +143,7 @@ public final class PlayerFormClient {
         }
         if (busy && event.getInput().keyPresses.jump() && leaveCooldown == 0) {
             leaveCooldown = 20;
-            PacketDistributor.sendToServer(new PlayerFormNetwork.Leave()); // original ei.i(): ResetGirl
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Leave()); // original ei.i(): ResetGirl
         }
         CompanionEntity own = localForm();
         if (wasStripping || busy || own != null && com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(own)) {
@@ -169,7 +169,7 @@ public final class PlayerFormClient {
             return;
         }
         CompanionEntity form = formOf(player.getUUID());
-        if (form == null || drawingPickerPlayer) {
+        if (form == null || drawingPickerPlayer || GuiEntities.picker(event.getRenderState())) {
             return;
         }
         event.setCanceled(true);
@@ -311,14 +311,14 @@ public final class PlayerFormClient {
             }
             UUID male = minecraft.player.getUUID();
             minecraft.setScreen(new CompanionActionScreen(theirs, com.fartypoopy.sexmod.entity.PlayerForms.actions(theirs.kind()),
-                    action -> PacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, male, target.getUUID(), true))));
+                    action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, male, target.getUUID(), true))));
             return;
         }
         if (mine != null && theirs == null) {
             event.setCanceled(true);
             UUID girl = minecraft.player.getUUID();
             minecraft.setScreen(new CompanionActionScreen(mine, com.fartypoopy.sexmod.entity.PlayerForms.actions(mine.kind()),
-                    action -> PacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, target.getUUID(), girl, false))));
+                    action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, target.getUUID(), girl, false))));
         }
     }
 
@@ -404,7 +404,7 @@ public final class PlayerFormClient {
             askedFollowUp = true;
             minecraft.setScreen(new CompanionActionScreen(form, ellie ? java.util.List.of("action.names.cowgirl", "action.names.missionary")
                     : java.util.List.of("anal", "doggy"),
-                    action -> PacketDistributor.sendToServer(new PlayerFormNetwork.FollowUp(action))));
+                    action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.FollowUp(action))));
         }
     }
 
@@ -556,11 +556,8 @@ public final class PlayerFormClient {
 
     /** Original e_.a(RenderWorldLastEvent): while busy in first person she still sees her own form. */
     @SubscribeEvent
-    public static void renderOwnForm(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
-        if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
+    public static void renderOwnForm(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterEntities event) {
+                Minecraft minecraft = Minecraft.getInstance();
         CompanionEntity form = localForm();
         if (form == null || !ownFormBusy() || !minecraft.options.getCameraType().isFirstPerson()
                 || com.fartypoopy.sexmod.entity.PlayerForms.goblinCarried(form)) {
@@ -605,7 +602,7 @@ public final class PlayerFormClient {
             }
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); // original: view from the front
-            PacketDistributor.sendToServer(new PlayerFormNetwork.Strip());
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Strip());
             minecraft.setScreen(null);
         }).bounds((int) (screen.width * 0.5D - 35.0D), (int) (screen.height * 0.87D), 70, 20).build());
     }

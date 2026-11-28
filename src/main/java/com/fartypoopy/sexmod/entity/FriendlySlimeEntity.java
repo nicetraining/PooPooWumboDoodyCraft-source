@@ -101,14 +101,24 @@ public class FriendlySlimeEntity extends Slime {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
+        this.writeTag(tag);
+        output.store(tag);
+    }
+
+    private void writeTag(CompoundTag tag) {
         tag.putInt("ageInTicks", this.ageInTicks());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readTag(com.fartypoopy.sexmod.compat.TagIO.whole(input));
+    }
+
+    private void readTag(CompoundTag tag) {
         this.entityData.set(DATA_AGE, tag.getIntOr("ageInTicks", 0));
     }
 }

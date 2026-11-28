@@ -121,7 +121,7 @@ public final class CompanionActionScreen extends Screen {
         // waits in her talk, ends the scene
         if (this.labels == null && (this.companion.kind() == com.fartypoopy.sexmod.entity.CompanionKind.KOBOLD
                 || (this.companion.kind() == com.fartypoopy.sexmod.entity.CompanionKind.BIA && !this.chose))) {
-            PacketDistributor.sendToServer(new CompanionActionPayload(this.companion.getId(), CompanionActionPayload.CLOSE));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.companion.getId(), CompanionActionPayload.CLOSE));
         }
     }
 
@@ -147,7 +147,7 @@ public final class CompanionActionScreen extends Screen {
 
     private void choose(String action) {
         this.chose = true;
-        PacketDistributor.sendToServer(new CompanionActionPayload(this.companion.getId(), action));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.companion.getId(), action));
         this.onClose();
     }
 
@@ -202,12 +202,12 @@ public final class CompanionActionScreen extends Screen {
         if (this.showFixed) {
             int panelX = (int) Mth.lerp(this.slideIn, -30.0F, 120.0F) - 113;
             if (this.expand > 0.0F) {
-                graphics.blit(RenderType::guiTextured, TEXTURE, panelX, 60, 0, 0, 32, 130, 256, 256);
+                graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, panelX, 60, 0, 0, 32, 130, 256, 256);
                 for (int index = 0; index < FIXED_ACTIONS.length; index++) {
                     Button button = this.fixedButtons[index];
                     if (button.visible) {
                         int iconX = this.hoverWidth[index] + 17 + (int) Mth.lerp(this.expand, 0.0F, 23.0F);
-                        graphics.blit(RenderType::guiTextured, TEXTURE, iconX, button.getY() + 2, ICON_U[index], 0, 16, 16, 256, 256);
+                        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, iconX, button.getY() + 2, ICON_U[index], 0, 16, 16, 256, 256);
                     }
                 }
             }
@@ -231,7 +231,7 @@ public final class CompanionActionScreen extends Screen {
                 int textX = x - 12;
                 int textY = y + 4;
                 net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(
-                        graphics, textX, textY, this.font.width(text), 8, 0, null);
+                        graphics, textX, textY, this.font.width(text), 8, null);
                 graphics.drawString(this.font, text, textX, textY, 0xFFFFFFFF);
                 graphics.renderItem(cost, x, y);
             }

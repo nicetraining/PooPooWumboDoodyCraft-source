@@ -75,7 +75,7 @@ public final class PlayerForms {
     }
 
     public static CompanionEntity formOf(ServerPlayer player) {
-        return formOf(player.server, player.getUUID());
+        return formOf(player.level().getServer(), player.getUUID());
     }
 
     /** Original b_$a: drop the current form, then (unless the player picked themself) create the new one. */
@@ -84,14 +84,14 @@ public final class PlayerForms {
         if (old != null && (old.kind() == CompanionKind.BEE || old.kind() == CompanionKind.ALLIE)) {
             allowFlight(player, false); // original e9.y() / e5.y(); the Galath form has no y() and leaves flight on
         }
-        removeForms(player.server, player.getUUID());
+        removeForms(player.level().getServer(), player.getUUID());
         if (kind == null || !hasForm(kind)) {
             return;
         }
         if (kind == CompanionKind.BEE || kind == CompanionKind.ALLIE || kind == CompanionKind.GALATH) {
             allowFlight(player, true); // original e9.B() / e5.B() / er.B()
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         CompanionEntity form = ModEntities.get(kind).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (form == null) {
             return;
@@ -201,7 +201,7 @@ public final class PlayerForms {
         }
         if (owner.level() != level) {
             // original fu (respawn) / dimension change: the form goes where her player is
-            form.teleport(new TeleportTransition(owner.serverLevel(), owner.position(), Vec3.ZERO, owner.getYRot(), 0.0F,
+            form.teleport(new TeleportTransition(owner.level(), owner.position(), Vec3.ZERO, owner.getYRot(), 0.0F,
                     TeleportTransition.DO_NOTHING));
             return;
         }
@@ -557,8 +557,8 @@ public final class PlayerForms {
         if (!sender.getUUID().equals(toGirl ? male : girl)) {
             return;
         }
-        ServerPlayer girlPlayer = sender.server.getPlayerList().getPlayer(girl);
-        ServerPlayer malePlayer = sender.server.getPlayerList().getPlayer(male);
+        ServerPlayer girlPlayer = sender.level().getServer().getPlayerList().getPlayer(girl);
+        ServerPlayer malePlayer = sender.level().getServer().getPlayerList().getPlayer(male);
         if (girlPlayer == null) {
             FapCraft.LOGGER.info("Sex prompt invalid -> female player not found");
             return;
@@ -584,8 +584,8 @@ public final class PlayerForms {
                 || accepter.level().getGameTime() > request.expires()) {
             return;
         }
-        ServerPlayer girlPlayer = accepter.server.getPlayerList().getPlayer(girl);
-        ServerPlayer malePlayer = accepter.server.getPlayerList().getPlayer(male);
+        ServerPlayer girlPlayer = accepter.level().getServer().getPlayerList().getPlayer(girl);
+        ServerPlayer malePlayer = accepter.level().getServer().getPlayerList().getPlayer(male);
         CompanionEntity form = girlPlayer == null ? null : formOf(girlPlayer);
         if (form == null || malePlayer == null || form.isInScene() || form.formWait() != 0) {
             return;
@@ -823,7 +823,7 @@ public final class PlayerForms {
                 || form.goblinState() != GoblinBehavior.NULL || form.goblinCarrier().isPresent()) {
             return;
         }
-        if (GoblinBehavior.carries(carrier.serverLevel(), carrier)) {
+        if (GoblinBehavior.carries(carrier.level(), carrier)) {
             carrier.displayClientMessage(net.minecraft.network.chat.Component.literal("you are already carrying a Goblin"), true);
             return;
         }

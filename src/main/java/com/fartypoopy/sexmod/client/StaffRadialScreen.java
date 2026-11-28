@@ -96,15 +96,15 @@ public final class StaffRadialScreen extends Screen {
     /** One quadrant: base tile, its icon and (when toggled on) the red overlay, scaled about the screen centre. */
     private void quadrant(GuiGraphics graphics, int cx, int cy, float growth, float x, float y, int iconU, int iconV, int overlayU, int overlayV) {
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(cx, cy, 0.0F);
-        pose.scale(1.0F + growth * 0.5F, 1.0F + growth * 0.5F, 1.0F);
-        graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, 0, 0, 64, 64, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, iconU, iconV, 64, 64, 256, 256);
+        pose.pushMatrix();
+        pose.translate(cx, cy);
+        pose.scale(1.0F + growth * 0.5F, 1.0F + growth * 0.5F);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) x, (int) y, 0, 0, 64, 64, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) x, (int) y, iconU, iconV, 64, 64, 256, 256);
         if (overlayU >= 0) {
-            graphics.blit(RenderType::guiTextured, TEXTURE, (int) x, (int) y, overlayU, overlayV, 64, 64, 256, 256);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) x, (int) y, overlayU, overlayV, 64, 64, 256, 256);
         }
-        pose.popPose();
+        pose.popMatrix();
     }
 
     @Override
@@ -129,11 +129,11 @@ public final class StaffRadialScreen extends Screen {
             boolean chest = this.state.getBlock() instanceof ChestBlock;
             boolean bed = this.state.getBlock() instanceof BedBlock;
             if (chest || bed) {
-                PacketDistributor.sendToServer(TribeCommandPayload.of(TribeCommandPayload.REGISTER, this.target));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(TribeCommandPayload.of(TribeCommandPayload.REGISTER, this.target));
             }
         }
         if (this.follow == largest) {
-            PacketDistributor.sendToServer(new TribeCommandPayload(TribeCommandPayload.FOLLOW, BlockPos.ZERO, TribeClient.follow() ? "0" : "1", ""));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TribeCommandPayload(TribeCommandPayload.FOLLOW, BlockPos.ZERO, TribeClient.follow() ? "0" : "1", ""));
         }
         if (this.compass == largest) {
             TribeClient.toggleCompass();
@@ -141,10 +141,10 @@ public final class StaffRadialScreen extends Screen {
         if (this.work == largest) {
             if (this.state.is(BlockTags.LOGS)) {
                 int op = TribeClient.isMarked(this.target) ? TribeCommandPayload.CANCEL : TribeCommandPayload.FELL;
-                PacketDistributor.sendToServer(TribeCommandPayload.of(op, this.target));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(TribeCommandPayload.of(op, this.target));
             } else if (this.mineStart != null) {
                 int op = TribeClient.isMarked(this.target) ? TribeCommandPayload.CANCEL : TribeCommandPayload.MINE;
-                PacketDistributor.sendToServer(new TribeCommandPayload(op, op == TribeCommandPayload.CANCEL ? this.target : this.mineStart,
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TribeCommandPayload(op, op == TribeCommandPayload.CANCEL ? this.target : this.mineStart,
                         this.face.getName(), ""));
             }
         }

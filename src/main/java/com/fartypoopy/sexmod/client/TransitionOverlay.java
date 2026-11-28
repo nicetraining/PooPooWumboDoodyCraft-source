@@ -60,15 +60,15 @@ public final class TransitionOverlay {
         }
 
         int scroll = Math.floorMod((int) (progress * 1.5D), 256);
-        graphics.pose().pushPose();
-        graphics.pose().scale(zoom, zoom, 1.0F);
-        graphics.pose().translate((float) offset, 0.0F, 0.0F);
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(zoom, zoom);
+        graphics.pose().translate((float) offset, 0.0F);
         for (int row = 0; row < 3; row++) {
             strip(graphics, STRIP, 0, row * 256, scroll);
             strip(graphics, STRIP_MIRRORED, 600, row * 256, scroll);
         }
         graphics.fill(200, 0, 600, 768, 0xFF000000);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
 
         if (progress > 69.0D) {
             active = false;
@@ -78,9 +78,9 @@ public final class TransitionOverlay {
 
     /** One 256x256 tile whose texture rows scroll downwards, wrapping around inside the texture. */
     private static void strip(GuiGraphics graphics, ResourceLocation texture, int x, int y, int scroll) {
-        graphics.blit(RenderType::guiTextured, texture, x, y, 0, scroll, 256, 256 - scroll, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, 0, scroll, 256, 256 - scroll, 256, 256);
         if (scroll > 0) {
-            graphics.blit(RenderType::guiTextured, texture, x, y + 256 - scroll, 0, 0, 256, scroll, 256, 256);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y + 256 - scroll, 0, 0, 256, scroll, 256, 256);
         }
     }
 }

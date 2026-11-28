@@ -38,8 +38,8 @@ public class AlliesLampRenderer extends GeoItemRenderer<AlliesLampItem> {
     }
 
     @Override
-    public void addRenderData(AlliesLampItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    public void addRenderData(AlliesLampItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override

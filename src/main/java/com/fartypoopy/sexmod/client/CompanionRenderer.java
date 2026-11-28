@@ -30,6 +30,9 @@ public final class CompanionRenderer<R extends net.minecraft.client.renderer.ent
 
     /** Her body yaw as the renderer turns her, after the tweaks the render makes to it (GeckoLib 5 reads it from the state). */
     private static void refreshYaw(software.bernie.geckolib.renderer.base.GeoRenderState state, CompanionEntity entity, float partialTick) {
+        if (state instanceof net.minecraft.client.renderer.entity.state.EntityRenderState captured && GuiEntities.inGui(captured)) {
+            return; // a screen drew her: her entity has its own yaw back by now, the state keeps the screen's
+        }
         state.addGeckolibData(software.bernie.geckolib.constant.DataTickets.ENTITY_BODY_YAW,
                 net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
     }
@@ -96,6 +99,16 @@ public final class CompanionRenderer<R extends net.minecraft.client.renderer.ent
     @Override
     public void render(R renderState, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
+        boolean wasPicker = PlayerFormClient.drawingPickerPlayer;
+        PlayerFormClient.drawingPickerPlayer = wasPicker || GuiEntities.picker(renderState);
+        try {
+            this.renderCaptured(renderState, poseStack, bufferSource, packedLight);
+        } finally {
+            PlayerFormClient.drawingPickerPlayer = wasPicker;
+        }
+    }
+
+    private void renderCaptured(R renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         CompanionEntity entity = renderState.getGeckolibData(COMPANION);
         float partialTick = renderState.partialTick;
         if (entity == null) {

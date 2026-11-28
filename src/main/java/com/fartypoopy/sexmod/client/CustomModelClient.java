@@ -151,7 +151,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
 
     /** Original br.a(): ask the server which models it has. */
     public static void requestServerModels() {
-        PacketDistributor.sendToServer(new CustomModelNetwork.Versions(Map.of()));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CustomModelNetwork.Versions(Map.of()));
     }
 
     /** Original g6$a (client side): request every model that is missing or older than the server's. */
@@ -170,7 +170,7 @@ public final class CustomModelClient implements CustomModels.ClientSide {
             }
         });
         if (!wanted.isEmpty()) {
-            PacketDistributor.sendToServer(new CustomModelNetwork.RequestModels(wanted));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CustomModelNetwork.RequestModels(wanted));
         }
     }
 

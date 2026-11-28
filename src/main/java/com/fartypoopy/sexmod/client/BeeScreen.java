@@ -44,11 +44,11 @@ public final class BeeScreen extends Screen {
         this.followButton = this.addRenderableWidget(Button.builder(this.followLabel(), ignored -> this.toggleFollow())
                 .bounds(0, 30, 1, 20).build());
         this.homeButton = this.addRenderableWidget(Button.builder(Component.translatable("action.names.gohome"), ignored -> {
-            PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_gohome"));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_gohome"));
             this.onClose();
         }).bounds(0, 30, 1, 20).build());
         this.setHomeButton = this.addRenderableWidget(Button.builder(Component.empty(), ignored -> {
-            PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_sethome"));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_sethome"));
             this.onClose();
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.displayClientMessage(Component.translatable("bee.dialogue.home"), false);
@@ -61,7 +61,7 @@ public final class BeeScreen extends Screen {
     }
 
     private void toggleFollow() {
-        PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), this.following ? "bee_stop" : "bee_follow"));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), this.following ? "bee_stop" : "bee_follow"));
         if (this.minecraft != null && this.minecraft.player != null) {
             this.minecraft.player.displayClientMessage(Component.translatable(
                     this.following ? "bee.dialogue.sad" : "bee.dialogue.exited"), false);
@@ -83,8 +83,8 @@ public final class BeeScreen extends Screen {
         this.setHomeButton.setX(this.width / 2 - 10);
         this.setHomeButton.setY(59 - rise);
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderType::guiTextured, TEXTURE, this.width / 2 - 7, 61 - rise, 32, 0, 15, 15, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, this.width / 2 - 20, 20, this.bee.hasBeeChest() ? 0 : 40, 130, 40, 40, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.width / 2 - 7, 61 - rise, 32, 0, 15, 15, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.width / 2 - 20, 20, this.bee.hasBeeChest() ? 0 : 40, 130, 40, 40, 256, 256);
     }
 
     @Override
@@ -93,7 +93,7 @@ public final class BeeScreen extends Screen {
                 && mouseX >= this.width / 2.0D - 20 && mouseX <= this.width / 2.0D + 20
                 && mouseY >= 20 && mouseY <= 60) {
             // original ch.mouseClicked: the chest screen from the server replaces this one; the click still goes on
-            PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_chest"));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), "bee_chest"));
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }

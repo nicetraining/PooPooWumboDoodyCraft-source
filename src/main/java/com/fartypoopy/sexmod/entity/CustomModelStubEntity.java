@@ -54,7 +54,13 @@ public class CustomModelStubEntity extends LivingEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
+        this.writeTag(tag);
+        output.store(tag);
+    }
+
+    private void writeTag(CompoundTag tag) {
     }
 }

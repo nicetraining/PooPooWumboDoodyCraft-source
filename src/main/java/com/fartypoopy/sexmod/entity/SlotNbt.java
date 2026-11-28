@@ -24,7 +24,7 @@ final class SlotNbt {
             if (!stack.isEmpty()) {
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) slot);
-                list.add(stack.save(registries, entry));
+                list.add(com.fartypoopy.sexmod.compat.TagIO.saveStack(stack, registries, entry));
             }
         }
         return list;
@@ -39,7 +39,11 @@ final class SlotNbt {
             }
         }
         if (!slotted) {
-            container.fromTag(list, registries);
+            // the compact format of SimpleContainer.createTag: the stacks in order, each into the next free slot
+            container.clearContent();
+            for (int index = 0; index < list.size(); index++) {
+                com.fartypoopy.sexmod.compat.TagIO.parseStack(registries, list.getCompoundOrEmpty(index)).ifPresent(container::addItem);
+            }
             return;
         }
         container.clearContent();
@@ -47,7 +51,7 @@ final class SlotNbt {
             CompoundTag entry = list.getCompoundOrEmpty(index);
             int slot = entry.getByteOr("Slot", (byte) 0) & 255;
             if (slot < container.getContainerSize()) {
-                ItemStack.parse(registries, entry).ifPresent(stack -> container.setItem(slot, stack));
+                com.fartypoopy.sexmod.compat.TagIO.parseStack(registries, entry).ifPresent(stack -> container.setItem(slot, stack));
             }
         }
     }

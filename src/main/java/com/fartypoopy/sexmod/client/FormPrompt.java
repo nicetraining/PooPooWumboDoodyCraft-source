@@ -71,7 +71,7 @@ public final class FormPrompt {
         }
         String message = event.getMessage().toLowerCase(java.util.Locale.ROOT);
         if (message.equals(I18n.get("genderswap.sexpromt.accept").toLowerCase(java.util.Locale.ROOT))) {
-            PacketDistributor.sendToServer(new PlayerFormNetwork.Accept(pending.girl(), pending.male(), pending.action()));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Accept(pending.girl(), pending.male(), pending.action()));
             pending = null;
             event.setCanceled(true);
         } else if (message.equals(I18n.get("genderswap.sexpromt.decline").toLowerCase(java.util.Locale.ROOT))) {

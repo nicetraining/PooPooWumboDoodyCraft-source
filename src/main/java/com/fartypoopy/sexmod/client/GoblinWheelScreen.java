@@ -52,9 +52,9 @@ public final class GoblinWheelScreen extends Screen {
         this.bottom = Mth.clamp(this.bottom + (mouseY > cy ? delta : -delta), 0.0F, 1.0F);
 
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(cx, cy, 0.0F);
-        pose.scale(scale, scale, scale);
+        pose.pushMatrix();
+        pose.translate(cx, cy);
+        pose.scale(scale, scale);
         // left tile: grows towards the mouse
         this.tile(graphics, 1.0F + this.left * 0.5F, -62.0F + offset - this.left * 15.0F, offset - 32.0F, 64, 128);
         // right hub shrinks away as the mouse moves right; the two sub-tiles take its place
@@ -65,17 +65,17 @@ public final class GoblinWheelScreen extends Screen {
             float bottomScale = this.right + this.bottom * 0.5F;
             this.tile(graphics, bottomScale, -2.0F - offset + this.bottom * 5.0F, -offset + this.bottom * 5.0F / 2.0F, 192, 128);
         }
-        pose.popPose();
+        pose.popMatrix();
     }
 
     private void tile(GuiGraphics graphics, float scale, float x, float y, int iconU, int iconV) {
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.scale(scale, scale, 1.0F);
-        pose.translate(x, y, 0.0F);
-        graphics.blit(RenderType::guiTextured, TEXTURE, 0, 0, 0, 0, 64, 64, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, 0, 0, iconU, iconV, 64, 64, 256, 256);
-        pose.popPose();
+        pose.pushMatrix();
+        pose.scale(scale, scale);
+        pose.translate(x, y);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 0, 0, 64, 64, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, iconU, iconV, 64, 64, 256, 256);
+        pose.popMatrix();
     }
 
     @Override
@@ -100,7 +100,7 @@ public final class GoblinWheelScreen extends Screen {
             return;
         }
         int op = this.left > 0.0F ? 0 : this.top > this.bottom ? 1 : 2;
-        PacketDistributor.sendToServer(new GoblinWheelPayload(this.goblin.getId(), op));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GoblinWheelPayload(this.goblin.getId(), op));
     }
 
     @Override

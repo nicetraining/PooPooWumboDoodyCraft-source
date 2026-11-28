@@ -83,11 +83,11 @@ public final class FlightHud {
         int centre = width / 2;
         int top = height - 70;
 
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        graphics.blit(RenderType::guiTextured, TEXTURE, centre - 64, top, 0, 77, 128, 41, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre - 1.5F * 23 + 1.0F), top + 3, 23, 2, 20, 31, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, centre - 11 + 1, top + 3, 23, 2, 20, 31, 256, 256);
-        graphics.blit(RenderType::guiTextured, TEXTURE, centre + 11 + 1, top + 3, 23, 2, 20, 31, 256, 256);
+        int tint = net.minecraft.util.ARGB.white(alpha);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, centre - 64, top, 0, 77, 128, 41, 256, 256, tint);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) (centre - 1.5F * 23 + 1.0F), top + 3, 23, 2, 20, 31, 256, 256, tint);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, centre - 11 + 1, top + 3, 23, 2, 20, 31, 256, 256, tint);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, centre + 11 + 1, top + 3, 23, 2, 20, 31, 256, 256, tint);
 
         // per-wing animation: a spent wing slides away and fades (150 ms), a regained one flies back in (500 ms)
         float spend = (float) Math.sin(Math.min(1.0F, (now - lastUse) / 150.0F) * Math.PI / 2.0D);
@@ -95,7 +95,6 @@ public final class FlightHud {
         wing(graphics, 1, -1.5F * 23, regain, spend, centre, top, alpha);
         wing(graphics, 2, -23 / 2.0F, regain, spend, centre, top, alpha);
         wing(graphics, 3, 23 / 2.0F, regain, spend, centre, top, alpha);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private static final float[] SPENT_SHIFT = {-14.25F, -15.5F, -16.875F};
@@ -106,13 +105,13 @@ public final class FlightHud {
         float regained = charges == index ? regainFlash : 0.0F;
         float scale = 1.0F + spent * 0.075F + regained * -0.15F;
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.scale(scale, scale, scale);
-        pose.translate(spent * SPENT_SHIFT[index - 1] + regained * REGAIN_SHIFT[index - 1], spent * -11.25F + regained * 37.5F, 0.0F);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.max(0.0F, alpha - spent - regained));
-        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre + offset), top, 0, 0, 23, 36, 256, 256);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float) Math.sin(Math.PI * spent) * 0.5F);
-        graphics.blit(RenderType::guiTextured, TEXTURE, (int) (centre + offset), top, 0, 36, 23, 36, 256, 256);
-        pose.popPose();
+        pose.pushMatrix();
+        pose.scale(scale, scale);
+        pose.translate(spent * SPENT_SHIFT[index - 1] + regained * REGAIN_SHIFT[index - 1], spent * -11.25F + regained * 37.5F);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) (centre + offset), top, 0, 0, 23, 36, 256, 256,
+                net.minecraft.util.ARGB.white(Math.max(0.0F, alpha - spent - regained)));
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, (int) (centre + offset), top, 0, 36, 23, 36, 256, 256,
+                net.minecraft.util.ARGB.white((float) Math.sin(Math.PI * spent) * 0.5F));
+        pose.popMatrix();
     }
 }

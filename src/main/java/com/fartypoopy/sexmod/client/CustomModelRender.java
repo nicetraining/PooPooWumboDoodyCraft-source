@@ -81,7 +81,7 @@ public final class CustomModelRender {
             String code = CustomModels.toCode(kept);
             if (!code.equals(STRIPPED.get(girl.getId()))) {
                 STRIPPED.put(girl.getId(), code);
-                PacketDistributor.sendToServer(new CustomModelNetwork.SetModelCode(code, girl.getUUID(), List.of()));
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CustomModelNetwork.SetModelCode(code, girl.getUUID(), List.of()));
             }
         }
     }

@@ -36,7 +36,7 @@ public final class CompanionInventoryScreen extends AbstractContainerScreen<Comp
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int u = this.menu.hasRodSlot() ? 80 : 33;
         int v = this.menu.hasRodSlot() ? 142 : 16;
-        graphics.blit(RenderType::guiTextured, TEXTURE, this.width / 2 - 88, this.height / 2 - 7 - 24, u, v, 176, 114, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.width / 2 - 88, this.height / 2 - 7 - 24, u, v, 176, 114, 256, 256);
     }
 
     @Override

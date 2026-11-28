@@ -202,7 +202,7 @@ public final class WandClient {
             return 0;
         }
         List<Integer> parsed = values.isEmpty() ? List.of() : CustomModels.parseValues(values);
-        PacketDistributor.sendToServer(new CustomModelNetwork.SetModelCode(code, girl.getUUID(), parsed));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CustomModelNetwork.SetModelCode(code, girl.getUUID(), parsed));
         String kind = girl.kind().name().toLowerCase(java.util.Locale.ROOT);
         minecraft.player.displayClientMessage(Component.literal(girl.isPlayerForm()
                 ? "applied model code to your player-" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1)
@@ -211,7 +211,7 @@ public final class WandClient {
     }
 
     /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
-    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
     public static final class ModBus {
         private ModBus() {
         }

@@ -103,8 +103,8 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
     }
 
     @Override
-    public void addRenderData(DragonStaffItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    public void addRenderData(DragonStaffItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override

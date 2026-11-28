@@ -166,8 +166,14 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
+        this.writeTag(tag);
+        output.store(tag);
+    }
+
+    private void writeTag(CompoundTag tag) {
         this.tribeId().ifPresent(tribe -> tag.putString("tribeID", tribe.toString()));
         tag.putString("egg_color", this.eggColor());
         tag.putInt("eggAge", this.hatchAge());
@@ -175,8 +181,12 @@ public final class KoboldEggEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readTag(com.fartypoopy.sexmod.compat.TagIO.whole(input));
+    }
+
+    private void readTag(CompoundTag tag) {
         this.setTribeId(readUuid(tag, "tribeID").orElse(null));
         if (tag.contains("egg_color")) {
             this.setEggColor(tag.getStringOr("egg_color", ""));

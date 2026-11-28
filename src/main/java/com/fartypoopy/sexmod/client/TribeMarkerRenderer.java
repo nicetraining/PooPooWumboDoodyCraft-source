@@ -28,8 +28,8 @@ public final class TribeMarkerRenderer {
     }
 
     @SubscribeEvent
-    public static void onRender(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || TribeClient.marked().isEmpty()) {
+    public static void onRender(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        if (TribeClient.marked().isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

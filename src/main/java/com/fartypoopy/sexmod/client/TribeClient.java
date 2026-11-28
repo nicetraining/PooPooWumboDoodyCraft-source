@@ -71,7 +71,7 @@ public final class TribeClient {
     }
 
     public static void request() {
-        PacketDistributor.sendToServer(TribeCommandPayload.of(TribeCommandPayload.REQUEST, BlockPos.ZERO));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(TribeCommandPayload.of(TribeCommandPayload.REQUEST, BlockPos.ZERO));
     }
 
     @SubscribeEvent

@@ -232,7 +232,7 @@ public final class ClientGameplayEvents {
             boolean jump = event.getInput().keyPresses.jump();
             if (jump && !lastRideJump && FlightHud.canBoost()) {
                 FlightHud.consume();
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                         new com.fartypoopy.sexmod.network.GalathFlightPayload(mount.getId(), 1, 0.0F, 0.0F, 0.0F));
             }
             lastRideJump = jump;
@@ -394,12 +394,12 @@ public final class ClientGameplayEvents {
         boolean shift = input.keyPresses.shift();
         boolean jump = input.keyPresses.jump();
         if (shift != lastShift) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
                     companion.getId(), shift ? com.fartypoopy.sexmod.network.SceneControlPayload.FAST
                     : com.fartypoopy.sexmod.network.SceneControlPayload.SLOW));
         }
         if (jump && !lastJump && SceneHud.isFull()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.fartypoopy.sexmod.network.SceneControlPayload(
                     companion.getId(), com.fartypoopy.sexmod.network.SceneControlPayload.FINISH));
         }
         lastShift = shift;

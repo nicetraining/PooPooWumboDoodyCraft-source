@@ -46,7 +46,7 @@ public final class GoblinWheelKey {
     }
 
     /** NeoForge 21.0 (1.21) does not route events by type: the mod-bus event goes through its own subscriber. */
-    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = FapCraft.MOD_ID, value = Dist.CLIENT)
     public static final class ModBus {
         private ModBus() {
         }

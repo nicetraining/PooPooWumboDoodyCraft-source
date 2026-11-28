@@ -45,8 +45,8 @@ public class GalathCoinRenderer extends GeoItemRenderer<GalathCoinItem> {
     }
 
     @Override
-    public void addRenderData(GalathCoinItem animatable, ItemStack stack, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
-        renderState.addGeckolibData(ItemStackTicket.STACK, stack);
+    public void addRenderData(GalathCoinItem animatable, software.bernie.geckolib.renderer.GeoItemRenderer.RenderData data, software.bernie.geckolib.renderer.base.GeoRenderState renderState) {
+        renderState.addGeckolibData(ItemStackTicket.STACK, data.itemStack());
     }
 
     @Override

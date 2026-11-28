@@ -244,7 +244,7 @@ public final class TribeEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        Tribe tribe = TribeData.get(player.server).ofMaster(player.getUUID());
+        Tribe tribe = TribeData.get(player.level().getServer()).ofMaster(player.getUUID());
         if (tribe != null) {
             List<BlockPos> marked = TribeManager.allMarked(tribe);
             if (!marked.isEmpty()) {

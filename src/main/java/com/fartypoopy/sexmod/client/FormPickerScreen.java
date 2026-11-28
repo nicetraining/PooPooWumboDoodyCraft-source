@@ -78,7 +78,7 @@ public final class FormPickerScreen extends Screen {
             return;
         }
         CompanionKind kind = this.kinds.get(this.index);
-        PacketDistributor.sendToServer(new PlayerFormNetwork.Choose(kind == null ? "" : kind.name()));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Choose(kind == null ? "" : kind.name()));
         var player = Minecraft.getInstance().player;
         if (player != null && !player.getAbilities().mayfly) {
             player.getAbilities().mayfly = player.getAbilities().instabuild;
@@ -114,13 +114,8 @@ public final class FormPickerScreen extends Screen {
         entity.setXRot(0.0F);
         entity.yHeadRot = entity.getYRot();
         entity.yHeadRotO = entity.getYRot();
-        PlayerFormClient.drawingPickerPlayer = true;
-        try {
-            InventoryScreen.renderEntityInInventory(graphics, this.width / 2.0F, this.height / 2.0F + 20.0F, 30.0F,
-                    new Vector3f(), new Quaternionf().rotateZ((float) Math.PI), null, entity);
-        } finally {
-            PlayerFormClient.drawingPickerPlayer = false;
-        }
+        GuiEntities.draw(graphics, this.width / 2.0F, this.height / 2.0F + 20.0F, 45, 75, 30.0F,
+                new Vector3f(), new Quaternionf().rotateZ((float) Math.PI), null, entity, true);
         entity.yBodyRot = bodyRot;
         entity.setYRot(yRot);
         entity.setXRot(xRot);
