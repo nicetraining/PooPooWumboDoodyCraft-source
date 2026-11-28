@@ -149,7 +149,7 @@ public final class ClientGameplayEvents {
             // 0.05 ahead of the eye (EntityRenderer.orientCamera translate(0, 0, 0.05)); 1.21 dropped it, which puts
             // the view 0.05 behind where the scenes were made for: looking down showed the inside of the neck
             // (measured side by side: the player's body drawn 1.28x larger in 1.12). Restored while in a scene.
-            float partial = event.getPartialTick();
+            float partial = (float) event.getPartialTick();
             Vec3 nudge = player.getViewVector(partial).scale(0.06D) // measured: 0.058 (ground) to 0.065 (body)
                     .add(sceneCameraOffset(companion, player.getViewYRot(partial)));
             cameraPlayer = player;
@@ -170,7 +170,7 @@ public final class ClientGameplayEvents {
                     // every scene not facing 180 degrees); only move it onto her interpolated position. Not world minus
                     // her position: the world one was taken at her position of the frame she was last drawn in, so after
                     // each tick the view was a tick of her movement off - in flight it flicked, a boost threw it blocks away
-                    float partial = event.getPartialTick();
+                    float partial = (float) event.getPartialTick();
                     Vec3 base = companion.getPosition(partial);
                     org.joml.Vector3d local = bone.getLocalPosition();
                     position = new org.joml.Vector3d(local.x + base.x, local.y + base.y, local.z + base.z);

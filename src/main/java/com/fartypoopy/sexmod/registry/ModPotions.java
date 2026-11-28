@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -54,7 +55,10 @@ public final class ModPotions {
         POTIONS.register(modEventBus);
     }
 
-    // 26.1 made brewing data-driven: the mixes are data/sexmod/recipe/horny_*.json
+    public static void registerBrewingRecipes(RegisterBrewingRecipesEvent event) {
+        LEGACY_RED_FLOWERS.forEach(flower ->
+                event.getBuilder().addMix(Potions.MUNDANE, flower, HORNY_POTION));
+    }
 
     private static final class MarkerEffect extends MobEffect {
         private MarkerEffect(MobEffectCategory category, int color) {

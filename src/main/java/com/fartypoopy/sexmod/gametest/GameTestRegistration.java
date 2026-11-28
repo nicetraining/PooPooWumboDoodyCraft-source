@@ -74,7 +74,7 @@ public final class GameTestRegistration {
                     event.registerEnvironment(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, "batch_" + batch.toLowerCase(Locale.ROOT))));
             Identifier id = Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, name(method));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id),
-                    new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, test.template()),
+                    new TestData<>(environment, Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, test.template()),
                             test.timeoutTicks(), 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }

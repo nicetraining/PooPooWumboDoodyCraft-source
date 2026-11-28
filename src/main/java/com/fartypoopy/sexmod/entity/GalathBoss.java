@@ -769,7 +769,7 @@ public final class GalathBoss {
         if (n >= 32 && n < 54) {
             this.lockPos = target.position().add(rotate(new Vec3(0.0D, 0.0D, 1.5D), this.lockYaw + 180.0F));
             target.hurtTime = 0;
-            target.setInvulnerableTime(0);
+            target.invulnerableTime = 0;
             if (n == 36 || n == 40) {
                 target.hurt(galathSource(this.self), 5.0F);
             }

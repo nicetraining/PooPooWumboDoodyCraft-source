@@ -33,7 +33,7 @@ public final class OriginalStructures {
 
     /** Places a template at {@code pos}; with a clip box only the part inside it (one chunk during world generation). */
     public static boolean place(ServerLevelAccessor level, String name, BlockPos pos, Rotation rotation, BoundingBox clip) {
-        var template = level.getLevel().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, name));
+        var template = level.getLevel().getStructureManager().get(Identifier.fromNamespaceAndPath(FapCraft.MOD_ID, name));
         if (template.isEmpty()) {
             return false;
         }

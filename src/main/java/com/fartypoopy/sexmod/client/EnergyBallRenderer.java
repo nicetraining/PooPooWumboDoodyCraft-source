@@ -64,7 +64,7 @@ public final class EnergyBallRenderer extends EntityRenderer<EnergyBallEntity, E
             back = front;
         }
         poseStack.pushPose();
-        poseStack.rotate(EntityDraw.cameraOrientation());
+        poseStack.mulPose(EntityDraw.cameraOrientation());
         poseStack.scale((float) size, (float) size, (float) size);
         collector.submitCustomGeometry(poseStack, TYPE, (pose, consumer) -> quad(consumer, pose, front, 0.0F));
         poseStack.scale(0.75F, 0.75F, 0.75F);

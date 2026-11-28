@@ -432,7 +432,7 @@ public final class WardrobeScreen extends Screen {
                 return true;
             }
             if (inside(mouseX, mouseY, buttonX, girlY - 60, 20, 20)) {
-                com.mojang.blaze3d.Blaze3D.openPath(new File(CustomModels.folder()).toPath());
+                net.minecraft.util.Util.getPlatform().openPath(new File(CustomModels.folder()).toPath());
                 return true;
             }
             if (inside(mouseX, mouseY, buttonX, girlY - 80, 20, 20)) {

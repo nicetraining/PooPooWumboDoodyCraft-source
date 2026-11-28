@@ -282,7 +282,7 @@ public final class PlayerForms {
             form.setAction(CompanionAction.BOW);
         } else if (!bow && action == CompanionAction.BOW) {
             form.setAction(CompanionAction.NONE);
-        } else if (action == CompanionAction.NONE && owner.isSwinging()) {
+        } else if (action == CompanionAction.NONE && owner.swinging) {
             form.setAction(CompanionAction.ATTACK);
             form.attackAnimTicks = 10;
         } else if (action == CompanionAction.ATTACK && --form.attackAnimTicks <= 0) {

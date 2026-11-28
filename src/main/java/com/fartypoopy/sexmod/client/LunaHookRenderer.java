@@ -23,7 +23,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
     /** The line runs to Luna, so the hook is drawn even when its own box is off screen (1.12 ignoreFrustumCheck). */
     @Override
     public boolean shouldRender(LunaHookEntity hook, net.minecraft.client.renderer.culling.Frustum frustum,
-                                double camX, double camY, double camZ, float partialTicks) {
+                                double camX, double camY, double camZ) {
         return true;
     }
 
@@ -82,7 +82,7 @@ public final class LunaHookRenderer extends EntityRenderer<LunaHookEntity, Entit
         }
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.rotate(camera.orientation);
+        poseStack.mulPose(camera.orientation);
         if (!caught.isEmpty()) {
             poseStack.pushPose();
             poseStack.scale(2.0F, 2.0F, 2.0F);

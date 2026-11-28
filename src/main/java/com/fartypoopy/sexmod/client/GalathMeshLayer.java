@@ -288,7 +288,7 @@ public final class GalathMeshLayer<R extends com.geckolib.renderer.base.GeoRende
         poseStack.mulPose(bone.getModelSpaceMatrix());
         poseStack.scale(1.5F, 1.0F, 2.0F);
         poseStack.translate(0.0F, 0.0F, 0.05F);
-        poseStack.rotate(Axis.XP.rotationDegrees(110.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(110.0F));
         com.fartypoopy.sexmod.client.geo.Draw.item(entity, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
                 net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, bufferSource, packedLight);
         poseStack.popPose();
@@ -494,9 +494,9 @@ public final class GalathMeshLayer<R extends com.geckolib.renderer.base.GeoRende
         poseStack.pushPose();
         poseStack.translate(origin.x, origin.y, origin.z);
         float time = entity.level().getGameTime() + partialTick;
-        poseStack.rotate(Axis.XP.rotationDegrees((float) (Math.sin(time * 0.2D) * 5.0D)));
-        poseStack.rotate(Axis.YP.rotationDegrees(time * 3.0F));
-        poseStack.rotate(Axis.ZP.rotationDegrees((float) (Math.cos(time * 0.2D) * 5.0D)));
+        poseStack.mulPose(Axis.XP.rotationDegrees((float) (Math.sin(time * 0.2D) * 5.0D)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(time * 3.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.cos(time * 0.2D) * 5.0D)));
         Matrix4f pose = poseStack.last().pose();
         // a line strip before 1.21.9; drawn as its segments now (lines carry a normal and a width)
         VertexConsumer ring = bufferSource.getBuffer(RenderTypes.lines());

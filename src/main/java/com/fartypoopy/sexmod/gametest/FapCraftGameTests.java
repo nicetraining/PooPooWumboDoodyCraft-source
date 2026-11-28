@@ -493,7 +493,7 @@ public final class FapCraftGameTests {
             helper.fail(net.minecraft.network.chat.Component.literal("downed at 1 HP, got " + jenny.getHealth()));
         }
         float before = jenny.getHealth();
-        jenny.setInvulnerableTime(0);
+        jenny.invulnerableTime = 0;
         jenny.hurt(jenny.damageSources().generic(), 5.0F);
         if (jenny.getHealth() != before) {
             helper.fail(net.minecraft.network.chat.Component.literal("a downed girl takes no damage"));
@@ -559,7 +559,7 @@ public final class FapCraftGameTests {
         jenny.equipment().setItem(3, new ItemStack(Items.DIAMOND_CHESTPLATE)); // her slot 3 is the chest (mirrored)
         jenny.setHealth(jenny.getMaxHealth());
         float before = jenny.getHealth();
-        jenny.setInvulnerableTime(0);
+        jenny.invulnerableTime = 0;
         boolean hit = jenny.hurtServer((net.minecraft.server.level.ServerLevel) jenny.level(), jenny.damageSources().cactus(), 5.0F); // generic bypasses armour, as in 1.12
         // gu: armour 8, toughness 3 -> 5 * (1 - max(8 / 5, 8 - 20 / 11) / 25)
         float expected = 5.0F * (1.0F - Math.max(8.0F / 5.0F, 8.0F - 20.0F / 11.0F) / 25.0F);
@@ -2423,7 +2423,7 @@ public final class FapCraftGameTests {
     public static void originalStructuresLoadAndPlace(GameTestHelper helper) {
         var level = helper.getLevel();
         forceArena(helper);
-        var manager = level.getStructureTemplateManager();
+        var manager = level.getStructureManager();
         StringBuilder report = new StringBuilder();
         int at = 0;
         for (String name : List.of("goblin", "bia", "jenny", "ellie", "luna", "ssa")) {

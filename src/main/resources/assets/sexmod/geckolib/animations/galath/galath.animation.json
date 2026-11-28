@@ -67088,9 +67088,6 @@
 			"animation_length": 20.29167,
 			"bones": {
 				"body": {
-					"relative_to": {
-						"rotation": "entity"
-					},
 					"rotation": {
 						"0.0": {
 							"vector": [-45, 0, 0]

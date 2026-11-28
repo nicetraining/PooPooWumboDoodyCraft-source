@@ -109,11 +109,11 @@ final class FormRenderExtras {
             switch ((int) op[0]) {
                 case 0 -> {
                     if (op[2] != 0.0F) {
-                        poseStack.rotate(Axis.XP.rotationDegrees(op[1] * Math.signum(op[2])));
+                        poseStack.mulPose(Axis.XP.rotationDegrees(op[1] * Math.signum(op[2])));
                     } else if (op[3] != 0.0F) {
-                        poseStack.rotate(Axis.YP.rotationDegrees(op[1] * Math.signum(op[3])));
+                        poseStack.mulPose(Axis.YP.rotationDegrees(op[1] * Math.signum(op[3])));
                     } else if (op[4] != 0.0F) {
-                        poseStack.rotate(Axis.ZP.rotationDegrees(op[1] * Math.signum(op[4])));
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(op[1] * Math.signum(op[4])));
                     }
                 }
                 case 1 -> poseStack.translate(op[1], op[2], op[3]);
@@ -266,7 +266,7 @@ final class FormRenderExtras {
             wings = humanoid;
         }
         buffers.submitModel(elytraModel, wings, poseStack, RenderTypes.armorCutoutNoCull(ELYTRA), packedLight,
-                OverlayTexture.NO_OVERLAY, -1, null, 0);
+                OverlayTexture.NO_OVERLAY, 0, null);
         poseStack.popPose();
         return true;
     }

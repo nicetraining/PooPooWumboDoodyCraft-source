@@ -44,7 +44,6 @@ public final class Recorder {
         float nx, ny, nz;
         boolean hasNormal;
         Float lineWidth;
-        Float uv3U, uv3V;
     }
 
     private static final class Recording implements VertexConsumer {
@@ -68,9 +67,6 @@ public final class Recorder {
                 }
                 if (v.hasNormal) {
                     consumer.setNormal(v.nx, v.ny, v.nz);
-                }
-                if (v.uv3U != null) {
-                    consumer.setUv3(v.uv3U, v.uv3V);
                 }
                 if (v.lineWidth != null) {
                     consumer.setLineWidth(v.lineWidth);
@@ -128,13 +124,6 @@ public final class Recorder {
             this.current.ny = y;
             this.current.nz = z;
             this.current.hasNormal = true;
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setUv3(float u, float v) {
-            this.current.uv3U = u;
-            this.current.uv3V = v;
             return this;
         }
 

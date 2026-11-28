@@ -54,7 +54,7 @@ public final class FapCraft {
     }
 
     public FapCraft(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, Config.SPEC);
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
         if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             registerAnimationVariables();
@@ -83,6 +83,7 @@ public final class FapCraft {
         modEventBus.addListener(com.fartypoopy.sexmod.network.PlayerFormNetwork::register);
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
+        NeoForge.EVENT_BUS.addListener(ModPotions::registerBrewingRecipes);
 
         LOGGER.info("Loading FapCraft compatibility port for Minecraft 1.21.1");
     }

@@ -41,7 +41,7 @@ public class FriendlySlimeEntity extends Slime {
     }
 
     @Override
-    protected boolean canDealDamage() {
+    protected boolean isDealsDamage() {
         return false;
     }
 

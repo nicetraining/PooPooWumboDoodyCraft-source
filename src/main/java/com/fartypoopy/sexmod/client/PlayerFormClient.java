@@ -285,7 +285,7 @@ public final class PlayerFormClient {
         poseStack.translate(0.44F, 1.3F, 1.0F);
         poseStack.scale(2.8F, 2.8F, 2.8F); // original render scale 0.175 instead of 1/16
         event.getSubmitNodeCollector().submitModelPart(arm(form.kind()), poseStack, RenderTypes.entityCutout(armTexture(form)),
-                event.getLightCoords(), OverlayTexture.NO_OVERLAY, null, armColour(form), 0);
+                event.getLightCoords(), OverlayTexture.NO_OVERLAY, null, armColour(form), null, 0);
         poseStack.popPose();
     }
 
@@ -429,8 +429,8 @@ public final class PlayerFormClient {
             float pitch = player.getXRot();
             clampView(form, player); // original eq.a(fp, player) replaces the clamp while she is carried
             if (yaw != player.getYRot() || pitch != player.getXRot()) {
-                event.setYaw(player.getViewYRot(event.getPartialTick())); // the camera took its angles already
-                event.setPitch(player.getViewXRot(event.getPartialTick()));
+                event.setYaw(player.getViewYRot((float) event.getPartialTick())); // the camera took its angles already
+                event.setPitch(player.getViewXRot((float) event.getPartialTick()));
             }
         }
         Bone bone = CompanionRenderer.girlCam(form.getId());

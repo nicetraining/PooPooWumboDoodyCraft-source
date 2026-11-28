@@ -79,7 +79,7 @@ public final class ManglelieBehavior {
                 && !(entity instanceof net.minecraft.world.entity.monster.Creeper)
                 && !(entity instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin)
                 && !(entity instanceof net.minecraft.world.entity.monster.Guardian)
-                && !(entity instanceof net.minecraft.world.entity.monster.Enderman);
+                && !(entity instanceof net.minecraft.world.entity.monster.EnderMan);
     }
 
     public static CompanionEntity find(ServerLevel origin, UUID id) {

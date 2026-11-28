@@ -152,10 +152,10 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         poseStack.scale((float) size, (float) size, (float) size);
         Vector3f tumble = stack == null ? new Vector3f() : TUMBLE.computeIfAbsent(stack, s -> new Vector3f());
         tumble.add(sideways, up, forward);
-        poseStack.rotate(Axis.XP.rotationDegrees(tumble.z * 10.0F));
-        poseStack.rotate(Axis.YP.rotationDegrees(tumble.x * 10.0F));
-        poseStack.rotate(Axis.ZP.rotationDegrees(-tumble.y * 10.0F));
-        poseStack.rotate(Axis.of(new Vector3f(1.0F, 1.0F, 1.0F).normalize()).rotationDegrees((float) (time * 0.1D)));
+        poseStack.mulPose(Axis.XP.rotationDegrees(tumble.z * 10.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(tumble.x * 10.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-tumble.y * 10.0F));
+        poseStack.mulPose(Axis.of(new Vector3f(1.0F, 1.0F, 1.0F).normalize()).rotationDegrees((float) (time * 0.1D)));
         this.renderCrystal(poseStack, buffer, light);
         poseStack.popPose();
 
@@ -170,13 +170,13 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
         Quaternionf tilt = new Quaternionf().setAngleAxis((float) (Math.PI / 3.0D), SIN_45, 0.0F, SIN_45);
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.rotate(tilt);
+        poseStack.mulPose(tilt);
         buffer.submitModelPart(this.glass, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.scale(0.875F, 0.875F, 0.875F);
-        poseStack.rotate(tilt);
+        poseStack.mulPose(tilt);
         buffer.submitModelPart(this.glass, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.scale(0.875F, 0.875F, 0.875F);
-        poseStack.rotate(tilt);
+        poseStack.mulPose(tilt);
         buffer.submitModelPart(this.cube, poseStack, vertices, light, OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
     }
@@ -213,7 +213,7 @@ public class DragonStaffRenderer extends GeoItemRenderer<DragonStaffItem> {
             } else {
                 along += step;
                 float speed = (float) Mth.lerp((double) i / members.size(), 0.8D, 1.2D);
-                poseStack.rotate(Axis.of(new Vector3f(0.0F, 1.0F - along, along).normalize())
+                poseStack.mulPose(Axis.of(new Vector3f(0.0F, 1.0F - along, along).normalize())
                         .rotationDegrees((float) (time * 8.0D * speed)));
                 poseStack.translate(6.0D, 0.0D, 0.0D);
             }

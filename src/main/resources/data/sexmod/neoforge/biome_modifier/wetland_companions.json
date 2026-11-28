@@ -5,6 +5,6 @@
     "minecraft:mangrove_swamp"
   ],
   "spawners": [
-    { "type": "sexmod:slime", "weight": 10, "count": 1 }
+    { "type": "sexmod:slime", "weight": 10, "minCount": 1, "maxCount": 1 }
   ]
 }

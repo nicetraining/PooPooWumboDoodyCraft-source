@@ -363,7 +363,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         poseStack.translate(target.x - self.x, target.y - self.y, target.z - self.z);
         if (tilt != 0.0F) {
             double yawRad = Math.toRadians(minecraft.player.getYRot());
-            poseStack.rotate(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
+            poseStack.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(tilt),
                     (float) Math.cos(yawRad), 0.0F, (float) Math.sin(yawRad)));
         }
         refreshYaw(renderState, goblin, partial);
@@ -391,7 +391,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
 
     @Override
     public boolean shouldRender(CompanionEntity entity, net.minecraft.client.renderer.culling.Frustum frustum,
-                                double camX, double camY, double camZ, float partialTicks) {
+                                double camX, double camY, double camZ) {
         if (entity.goblin() != null && entity.goblinCarrier().isPresent() && Minecraft.getInstance().player != null
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson()
                 && entity.goblinCarrier().get().equals(Minecraft.getInstance().player.getUUID())) {
@@ -405,7 +405,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             // the view stayed on an empty field (tamed Galath cowgirl)
             return true;
         }
-        return super.shouldRender(entity, frustum, camX, camY, camZ, partialTicks);
+        return super.shouldRender(entity, frustum, camX, camY, camZ);
     }
 
     // ---- the render pass --------------------------------------------------------------------------------------------
@@ -538,7 +538,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         }
         float ticks = owner.getFallFlyingTicks() + partialTick;
         float amount = net.minecraft.util.Mth.clamp(ticks * ticks / 100.0F, 0.0F, 1.0F);
-        poseStack.rotate(com.mojang.math.Axis.XP.rotationDegrees(amount * (-90.0F - owner.getXRot())));
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(amount * (-90.0F - owner.getXRot())));
         net.minecraft.world.phys.Vec3 look = owner.getViewVector(partialTick);
         net.minecraft.world.phys.Vec3 motion = owner.getDeltaMovement();
         double speed = motion.x * motion.x + motion.z * motion.z;
@@ -546,7 +546,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
         if (speed > 0.0D && facing > 0.0D) {
             double cos = (motion.x * look.x + motion.z * look.z) / (Math.sqrt(speed) * Math.sqrt(facing));
             double side = motion.x * look.z - motion.z * look.x;
-            poseStack.rotate(com.mojang.math.Axis.YP.rotation((float) (Math.signum(side) * Math.acos(Math.min(1.0D, cos)))));
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) (Math.signum(side) * Math.acos(Math.min(1.0D, cos)))));
         }
     }
 
@@ -792,13 +792,13 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
                 float rotY = geo.baseRotY() + (snapshot == null ? 0.0F : snapshot.getRotY());
                 float rotZ = geo.baseRotZ() + (snapshot == null ? 0.0F : snapshot.getRotZ());
                 if (rotZ != 0.0F) {
-                    poseStack.rotate(com.mojang.math.Axis.ZP.rotation(rotZ));
+                    poseStack.mulPose(com.mojang.math.Axis.ZP.rotation(rotZ));
                 }
                 if (rotY != 0.0F) {
-                    poseStack.rotate(com.mojang.math.Axis.YP.rotation(rotY));
+                    poseStack.mulPose(com.mojang.math.Axis.YP.rotation(rotY));
                 }
                 if (rotX != 0.0F) {
-                    poseStack.rotate(com.mojang.math.Axis.XP.rotation(rotX));
+                    poseStack.mulPose(com.mojang.math.Axis.XP.rotation(rotX));
                 }
                 if (snapshot != null) {
                     snapshot.scale(poseStack);

@@ -47,7 +47,7 @@ public final class ModelIconRenderer extends PictureInPictureRenderer<ModelIconR
         Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         // the old screen pose was scale(s, -s, s); the texture's is scale(s, s, -s)
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - state.angle()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.angle()));
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture()), (pose, buffer) -> {
             PoseStack at = new PoseStack();
             at.last().set(pose);

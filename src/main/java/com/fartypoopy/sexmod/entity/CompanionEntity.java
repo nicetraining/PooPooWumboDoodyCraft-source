@@ -365,7 +365,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         if (technicalProxy) {
             this.setPersistenceRequired();
             this.setNoAi(true);
-            this.setPermanentlyInvulnerable(true);
+            this.setInvulnerable(true);
         }
     }
 
@@ -612,7 +612,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.setNoAi(true);
             this.setNoGravity(true);
             this.noPhysics = true;
-            this.setPermanentlyInvulnerable(true);
+            this.setInvulnerable(true);
             if (this.boss != null) {
                 this.boss.bar().removeAllPlayers(); // the form never runs the boss tick that would hide it
                 this.boss.bar().setVisible(false);
@@ -1189,11 +1189,11 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public boolean swing(InteractionHand hand, net.minecraft.world.item.component.SwingAnimation animation, boolean updateSelf) {
+    public void swing(InteractionHand hand, boolean updateSelf) {
         if (this.level().isClientSide()) {
             this.attackFinished = false; // the next hit starts the next attack animation
         }
-        return super.swing(hand, animation, updateSelf);
+        super.swing(hand, updateSelf);
     }
 
     @Override
@@ -2348,7 +2348,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         ItemStack old = player.getMainHandItem().copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, coin);
         if (!old.isEmpty() && !player.getInventory().add(old)) {
-            player.drop(old, false, net.minecraft.util.Prediction.PREDICTED);
+            player.drop(old, false);
         }
         player.sendSystemMessage(Component.translatable("message.sexmod.galath_coin_lore")
                 .withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -6093,7 +6093,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (distance < 1.9D && self.swingCooldown <= 0) {
                 self.setAction(CompanionAction.ATTACK);
                 self.attackAnimTicks = 10;
-                self.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+                self.swing(InteractionHand.MAIN_HAND);
                 self.doHurtTarget((net.minecraft.server.level.ServerLevel) self.level(), target);
                 self.sweep(target);
                 self.swingCooldown = self.weaponSwingDelay();

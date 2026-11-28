@@ -99,7 +99,7 @@ public class PyrocinicalRenderer extends EntityRenderer<PyrocinicalEntity, Entit
 
         pose.pushPose();
         pose.translate(0.0D, bob, 0.0D);
-        pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.mainCamera().yRot()));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - mc.gameRenderer.mainCamera().yRot()));
         pose.scale(scale, scale, scale);
         int full = 15728880;
         float shown = alpha;
