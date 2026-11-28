@@ -4824,9 +4824,6 @@
 					}
 				},
 				"body": {
-					"relative_to": {
-						"rotation": "entity"
-					},
 					"rotation": {
 						"0.0": {
 							"vector": [0, 200, -3.45]
