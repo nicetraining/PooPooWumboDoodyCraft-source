@@ -1,5 +1,10 @@
 # Test builds (not public)
 
+`NeoJenny-neoforge-1.21.1-1.1.3-TEST.jar`: the public **1.21.1** v1.1.3 with one fix: in the Kobold mating press the
+meter now fills while Shift is held, so the scene can be finished (before, it rose about once every 30 seconds and the
+scene effectively never ended). Needs NeoForge 21.1.242 or newer for 1.21.1; GeckoLib 4.9.3 is bundled. Built from
+branch `port/1.21.1` (one commit on top of `main`; `main` itself is unchanged). Not on the website.
+
 `NeoJenny-neoforge-1.21-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 1.21** (not 1.21.1). Needs NeoForge 21.0.167 or
 newer for 1.21; GeckoLib 4.5.8 is bundled. Built from branch `port/1.21`. Not on the website yet.
 
@@ -32,12 +37,14 @@ payment arm now uses the player's own arm in a forward pose instead of a separat
 
 `NeoJenny-neoforge-26.3-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 26.3**. Needs NeoForge 26.3.0.118 or newer for
 26.3 and Java 25; GeckoLib 5.5.7 is bundled. Galath bindings and Kobold tribes saved by an older version are not carried
-over into a 26.3 world (the saved-data files were renamed). Built from branch `port/26.3`. Not on the website yet.
+over into a 26.3 world (the saved-data files were renamed). Rebuilt with the fix for a crash when opening the wardrobe (wand) or the
+potion form picker. Built from branch `port/26.3`. Not on the website yet.
 
 `NeoJenny-neoforge-26.2-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 26.2**. Needs NeoForge 26.2.0.95 or newer for
 26.2 and Java 25; GeckoLib 5.5.7 is bundled (5.5.8 cannot read three of the animation files). Galath bindings and Kobold
 tribes saved by an older version are not carried over into a 26.2 world (the saved-data files were renamed). Built from
-branch `port/26.2`. Not on the website yet.
+branch `port/26.2`, rebuilt with the fix for a crash when opening the wardrobe (wand) or the potion form picker. Not on
+the website yet.
 
 `NeoJenny-neoforge-26.1.2-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 26.1.2** (not 26.1). Needs NeoForge 26.1.2.130
 or newer for 26.1.2 and Java 25; GeckoLib 5.5.3 is bundled (on launch NeoForge may warn that GeckoLib itself uses the old
