@@ -38,3 +38,9 @@ over into a 26.3 world (the saved-data files were renamed). Built from branch `p
 26.2 and Java 25; GeckoLib 5.5.7 is bundled (5.5.8 cannot read three of the animation files). Galath bindings and Kobold
 tribes saved by an older version are not carried over into a 26.2 world (the saved-data files were renamed). Built from
 branch `port/26.2`. Not on the website yet.
+
+`NeoJenny-neoforge-26.1.2-1.1.3-TEST.jar`: v1.1.3 ported to **Minecraft 26.1.2** (not 26.1). Needs NeoForge 26.1.2.130
+or newer for 26.1.2 and Java 25; GeckoLib 5.5.3 is bundled (on launch NeoForge may warn that GeckoLib itself uses the old
+`logoFile` property; that is GeckoLib's, not this mod's). Galath bindings and Kobold tribes saved by an older version are
+not carried over into a 26.1.2 world (the saved-data files were renamed). Built from branch `port/26.1.2`. Not on the
+website yet.
