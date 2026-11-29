@@ -354,7 +354,7 @@ public final class ClientGameplayEvents {
         if (minecraft.level == null || minecraft.player == null) {
             return;
         }
-        if (minecraft.gui.screen() != null) {
+        if (minecraft.screen != null) {
             allieMenuDelay = 10;
             return;
         }

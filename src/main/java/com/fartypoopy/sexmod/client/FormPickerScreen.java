@@ -59,7 +59,7 @@ public final class FormPickerScreen extends Screen {
     }
 
     public static void open(Map<String, String> specifics) {
-        Minecraft.getInstance().gui.setScreen(new FormPickerScreen(specifics));
+        Minecraft.getInstance().setScreen(new FormPickerScreen(specifics));
     }
 
     @Override

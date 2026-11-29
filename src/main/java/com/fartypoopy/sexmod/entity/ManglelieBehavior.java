@@ -302,7 +302,7 @@ public final class ManglelieBehavior {
         if (target == null || mother == null) {
             return;
         }
-        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityTypes.ARROW, level);
+        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityType.ARROW, level);
         arrow.setOwner(self);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         Vec3 from = mother.position().add(0.0D, 3.5D, 0.0D);

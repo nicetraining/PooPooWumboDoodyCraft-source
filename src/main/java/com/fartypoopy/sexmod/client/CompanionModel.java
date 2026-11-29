@@ -603,7 +603,7 @@ public final class CompanionModel extends GeoModel<CompanionEntity> {
         if (CompanionRenderer.goblinFirstPersonShoulder) {
             // original dy.a(em, bone) and dy.a(u, bone, ...): in her first-person shoulder pass she tilts with the view and sways
             body.setPivotY(8.0F);
-            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.mainCamera().xRot()));
+            body.setRotX(body.getRotX() + (float) Math.toRadians(-Minecraft.getInstance().gameRenderer.getMainCamera().xRot()));
             this.sway("LegR", 25.0F, 25.0F);
             this.sway("boobR", 30.0F, 30.0F);
             this.sway("boobR1", 10.0F, 15.0F);

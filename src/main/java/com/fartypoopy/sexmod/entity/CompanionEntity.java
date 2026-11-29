@@ -1924,7 +1924,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         // The throw animation fires its "pearl" event at 0.96 s and again at 2.88 s.
         boolean bee = this.kind == CompanionKind.BEE;
         if (this.goHomeTicks == (bee ? 26 : 19)) {
-            ThrownEnderpearl pearl = new ThrownEnderpearl(net.minecraft.world.entity.EntityTypes.ENDER_PEARL, serverLevel);
+            ThrownEnderpearl pearl = new ThrownEnderpearl(net.minecraft.world.entity.EntityType.ENDER_PEARL, serverLevel);
             pearl.setPos(this.getX(), this.getEyeY() - 0.1D, this.getZ());
             Vec3 aim = target.subtract(this.position());
             pearl.shoot(aim.x, aim.y, aim.z, (float) Math.min(4.0D, aim.length() * 0.1D), 0.0F);
@@ -4592,7 +4592,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         net.minecraft.world.entity.projectile.arrow.Arrow arrow =
-                new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityTypes.ARROW, serverLevel);
+                new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityType.ARROW, serverLevel);
         arrow.setOwner(this);
         arrow.setPos(this.getX(), this.getEyeY() - 0.1D, this.getZ());
         arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
@@ -4640,7 +4640,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 continue;
             }
             other.knockback(0.4D, Mth.sin(this.getYRot() * ((float) Math.PI / 180.0F)),
-                    -Mth.cos(this.getYRot() * ((float) Math.PI / 180.0F)), this.damageSources().mobAttack(this), damage * factor);
+                    -Mth.cos(this.getYRot() * ((float) Math.PI / 180.0F)));
             other.hurt(this.damageSources().mobAttack(this), damage * factor);
         }
     }
@@ -4734,7 +4734,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             // Original e0 death: 0..3 brown wool on top of the loot table.
             int wool = this.random.nextInt(4);
             if (wool > 0) {
-                this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(net.minecraft.world.item.Items.WOOL.pick(net.minecraft.world.item.DyeColor.BROWN), wool));
+                this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(net.minecraft.world.item.Items.BROWN_WOOL, wool));
             }
         }
     }

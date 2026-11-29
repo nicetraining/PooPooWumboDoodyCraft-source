@@ -206,8 +206,8 @@ final class FormRenderExtras {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && form.formOwner().filter(minecraft.player.getUUID()::equals).isPresent()
                 && minecraft.options.getCameraType().isFirstPerson()
-                && !(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)
-                && !(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
+                && !(minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)
+                && !(minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
                 && !PlayerFormClient.drawingPickerPlayer;
     }
 

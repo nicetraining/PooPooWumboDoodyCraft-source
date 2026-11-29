@@ -76,7 +76,7 @@ public final class ClientModEvents {
     /** 1.12 EntityRenderer: the in-game overlay (and every RenderGameOverlayEvent HUD) is skipped while F1 hides the GUI. */
     private static boolean overlayShown() {
         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-        return !minecraft.gui.hud.isHidden() || minecraft.gui.screen() != null;
+        return !minecraft.options.hideGui || minecraft.screen != null;
     }
 
     @SubscribeEvent

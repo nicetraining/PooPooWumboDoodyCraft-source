@@ -103,7 +103,7 @@ public final class WardrobeScreen extends Screen {
     /** Original a.a(em): opens the wardrobe, unless a multiplayer server is not whitelisted. */
     public static void open(CompanionEntity girl) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gui.screen() instanceof WardrobeScreen || minecraft.player == null) {
+        if (minecraft.screen instanceof WardrobeScreen || minecraft.player == null) {
             return;
         }
         if (CustomModelClient.serverHost() != null && !CustomModelClient.serverWhitelisted()) {
@@ -111,7 +111,7 @@ public final class WardrobeScreen extends Screen {
                     .append(Component.literal("/whitelistserver").withStyle(ChatFormatting.YELLOW)));
             return;
         }
-        minecraft.execute(() -> minecraft.gui.setScreen(new WardrobeScreen(girl)));
+        minecraft.execute(() -> minecraft.setScreen(new WardrobeScreen(girl)));
     }
 
     /** Original a.e() and the constructor: the rows, then the girl's current choices. */

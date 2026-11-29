@@ -25,7 +25,7 @@ public final class EntityDraw {
 
     /** The camera of the frame being drawn. */
     public static CameraRenderState camera() {
-        return Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+        return Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
     }
 
     /** The camera's orientation (EntityRenderDispatcher.cameraOrientation() before 1.21.9). */

@@ -73,7 +73,7 @@ public final class AgeGateScreen extends Screen {
 
     private void confirm() {
         mark(DONT_ASK_AGAIN);
-        this.minecraft.gui.setScreen(this.next);
+        this.minecraft.setScreen(this.next);
     }
 
     private void refuse() {

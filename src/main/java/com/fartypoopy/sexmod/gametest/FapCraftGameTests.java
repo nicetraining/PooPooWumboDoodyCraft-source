@@ -720,7 +720,7 @@ public final class FapCraftGameTests {
 
         net.minecraft.core.BlockPos foot = new net.minecraft.core.BlockPos(3, 1, 2);
         net.minecraft.core.BlockPos head = new net.minecraft.core.BlockPos(3, 1, 3);
-        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
+        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
         helper.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT));
@@ -767,7 +767,7 @@ public final class FapCraftGameTests {
             }
             helper.fail(net.minecraft.network.chat.Component.literal("with no bed Jenny refuses and does not walk (jenny " + origin.toShortString() + ", beds " + beds + ")"));
         }
-        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
+        net.minecraft.world.level.block.state.BlockState bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
         helper.setBlock(new net.minecraft.core.BlockPos(3, 1, 2), bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT));
@@ -1072,7 +1072,7 @@ public final class FapCraftGameTests {
         galath.snapTo(helper.absoluteVec(new Vec3(8.5, 262.0, 4.5)));
         galath.setMaster(player.getUUID());
         var daughter = com.fartypoopy.sexmod.entity.ManglelieBehavior.spawnDaughter(level, galath);
-        var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         zombie.snapTo(helper.absoluteVec(new Vec3(12.5, 262.0, 4.5)));
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
@@ -1955,7 +1955,7 @@ public final class FapCraftGameTests {
             galath.yBodyRot = face;
             galath.yHeadRot = face;
             // a hostile mob in front of Galath within 15 blocks is shot
-            var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             double yaw = Math.toRadians(galath.getYRot());
             zombie.snapTo(galath.getX() - Math.sin(yaw) * 8.0D, galath.getY(), galath.getZ() + Math.cos(yaw) * 8.0D);
             zombie.setNoAi(true);
@@ -2264,7 +2264,7 @@ public final class FapCraftGameTests {
         kobold.setTribeId(tribe.id);
         tribe.members.put(kobold.getUUID(), kobold.blockPosition());
         tribe.leader = kobold.getUUID();
-        net.minecraft.world.entity.animal.cow.Cow cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        net.minecraft.world.entity.animal.cow.Cow cow = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         cow.setNoAi(true);
         cow.snapTo(helper.absoluteVec(new Vec3(4.5, 211.0, 2.5)));
         level.addFreshEntity(cow);

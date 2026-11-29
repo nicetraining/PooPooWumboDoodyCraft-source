@@ -285,7 +285,7 @@ public final class PlayerFormClient {
         poseStack.translate(0.44F, 1.3F, 1.0F);
         poseStack.scale(2.8F, 2.8F, 2.8F); // original render scale 0.175 instead of 1/16
         event.getSubmitNodeCollector().submitModelPart(arm(form.kind()), poseStack, RenderTypes.entityCutout(armTexture(form)),
-                event.getLightCoords(), OverlayTexture.NO_OVERLAY, null, armColour(form), null, 0);
+                event.getPackedLight(), OverlayTexture.NO_OVERLAY, null, false, false, armColour(form), null, 0);
         poseStack.popPose();
     }
 
@@ -312,14 +312,14 @@ public final class PlayerFormClient {
                 return;
             }
             UUID male = minecraft.player.getUUID();
-            minecraft.gui.setScreen(new CompanionActionScreen(theirs, com.fartypoopy.sexmod.entity.PlayerForms.actions(theirs.kind()),
+            minecraft.setScreen(new CompanionActionScreen(theirs, com.fartypoopy.sexmod.entity.PlayerForms.actions(theirs.kind()),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, male, target.getUUID(), true))));
             return;
         }
         if (mine != null && theirs == null) {
             event.setCanceled(true);
             UUID girl = minecraft.player.getUUID();
-            minecraft.gui.setScreen(new CompanionActionScreen(mine, com.fartypoopy.sexmod.entity.PlayerForms.actions(mine.kind()),
+            minecraft.setScreen(new CompanionActionScreen(mine, com.fartypoopy.sexmod.entity.PlayerForms.actions(mine.kind()),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Request(action, target.getUUID(), girl, false))));
         }
     }
@@ -402,9 +402,9 @@ public final class PlayerFormClient {
             askedFollowUp = false;
             return;
         }
-        if (!askedFollowUp && minecraft.gui.screen() == null) {
+        if (!askedFollowUp && minecraft.screen == null) {
             askedFollowUp = true;
-            minecraft.gui.setScreen(new CompanionActionScreen(form, ellie ? java.util.List.of("action.names.cowgirl", "action.names.missionary")
+            minecraft.setScreen(new CompanionActionScreen(form, ellie ? java.util.List.of("action.names.cowgirl", "action.names.missionary")
                     : java.util.List.of("anal", "doggy"),
                     action -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.FollowUp(action))));
         }
@@ -611,7 +611,7 @@ public final class PlayerFormClient {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); // original: view from the front
             net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerFormNetwork.Strip());
-            minecraft.gui.setScreen(null);
+            minecraft.setScreen(null);
         }).bounds((int) (screen.width * 0.5D - 35.0D), (int) (screen.height * 0.87D), 70, 20).build());
     }
 }

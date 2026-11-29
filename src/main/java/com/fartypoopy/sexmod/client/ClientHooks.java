@@ -28,24 +28,24 @@ public final class ClientHooks {
                 scenes.add(scene);
             }
         }
-        minecraft.gui.setScreen(new CompanionActionScreen(companion, scenes, false));
+        minecraft.setScreen(new CompanionActionScreen(companion, scenes, false));
     }
 
     /** The Dragon Staff's menu exists only for players that have a tribe (original: list of members not empty). */
     public static void openStaffMenu() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gui.screen() == null && TribeClient.hasTribe()) {
-            minecraft.gui.setScreen(new StaffRadialScreen());
+        if (minecraft.screen == null && TribeClient.hasTribe()) {
+            minecraft.setScreen(new StaffRadialScreen());
             TribeClient.request();
         }
     }
 
     public static void openNameTribe(java.util.UUID tribeId) {
-        Minecraft.getInstance().gui.setScreen(new NameTribeScreen(tribeId));
+        Minecraft.getInstance().setScreen(new NameTribeScreen(tribeId));
     }
 
     public static void openBeeScreen(CompanionEntity bee) {
-        Minecraft.getInstance().gui.setScreen(new BeeScreen(bee));
+        Minecraft.getInstance().setScreen(new BeeScreen(bee));
     }
 
     /** A baked animation of this kind's animation file (null until GeckoLib has loaded it). */
@@ -64,7 +64,7 @@ public final class ClientHooks {
     }
 
     public static void openActionPanel(CompanionEntity companion) {
-        Minecraft.getInstance().gui.setScreen(new CompanionActionScreen(companion));
+        Minecraft.getInstance().setScreen(new CompanionActionScreen(companion));
     }
 
     /** Animation choice: the carrier sees the first-person catch/pick-up/throw animations, everybody else the third-person ones. */

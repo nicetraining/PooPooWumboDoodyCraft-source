@@ -143,7 +143,7 @@ public final class EnergyBallEntity extends Entity {
             this.armed = false;
             return;
         }
-        WitherSkeleton skeleton = net.minecraft.world.entity.EntityTypes.WITHER_SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        WitherSkeleton skeleton = net.minecraft.world.entity.EntityType.WITHER_SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (skeleton == null) {
             return;
         }

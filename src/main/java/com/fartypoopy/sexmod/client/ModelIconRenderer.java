@@ -22,7 +22,8 @@ public final class ModelIconRenderer extends PictureInPictureRenderer<ModelIconR
                         @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements PictureInPictureRenderState {
     }
 
-    public ModelIconRenderer() {
+    public ModelIconRenderer(net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers) {
+        super(buffers);
     }
 
     /** Her model with its origin at (x, y), scale pixels per block, turned by angle; the box reaches half out each way. */
@@ -43,16 +44,13 @@ public final class ModelIconRenderer extends PictureInPictureRenderer<ModelIconR
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector) {
-        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+    protected void renderToTexture(State state, PoseStack poseStack) {
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         // the old screen pose was scale(s, -s, s); the texture's is scale(s, s, -s)
         poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.angle()));
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture()), (pose, buffer) -> {
-            PoseStack at = new PoseStack();
-            at.last().set(pose);
-            CustomModelRender.drawModel(at, state.model(), buffer, LightCoordsUtil.FULL_BRIGHT);
-        });
+        CustomModelRender.drawModel(poseStack, state.model(), this.bufferSource.getBuffer(RenderTypes.entityCutout(state.texture())),
+                LightCoordsUtil.FULL_BRIGHT);
     }
 
     /** Her origin in the middle of the box, as submit places it (the default is the bottom edge). */
