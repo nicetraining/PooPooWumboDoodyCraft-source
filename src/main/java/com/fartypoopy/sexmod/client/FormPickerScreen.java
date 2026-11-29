@@ -42,6 +42,7 @@ public final class FormPickerScreen extends Screen {
             if (preview == null) {
                 continue;
             }
+            GuiEntities.withPreviewId(preview);
             String values = specifics.get(kind.name());
             if (values != null) {
                 var parsed = CustomModels.parseValues(values);

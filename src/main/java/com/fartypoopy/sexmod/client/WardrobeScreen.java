@@ -94,6 +94,7 @@ public final class WardrobeScreen extends Screen {
         CompanionEntity copy = ModEntities.get(girl.kind()).create(girl.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         this.preview = copy == null ? girl : copy;
         if (copy != null) {
+            GuiEntities.withPreviewId(copy);
             copy.applyGirlSpecific(girl.girlSpecificValues());
             copy.setModelCode(girl.modelCode());
         }

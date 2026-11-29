@@ -27,6 +27,8 @@ public final class GuiEntities {
 
     private static boolean capturing;
     private static boolean capturingPicker;
+    /** Ids for the screens' own copies, below the ones the server hands out, so no copy shares a real entity's id. */
+    private static int nextPreviewId = -1;
 
     private GuiEntities() {
     }
@@ -64,6 +66,18 @@ public final class GuiEntities {
         }
         graphics.entity(state, scale, translation, pose, camera, Math.round(x) - halfWidth,
                 Math.round(y) - halfHeight, Math.round(x) + halfWidth, Math.round(y) + halfHeight);
+    }
+
+    /**
+     * A screen's preview girl is never added to the level, so she has no id; since 26.2 asking for it throws, and the
+     * item model resolver asks while her render state is captured.
+     */
+    public static <T extends Entity> T withPreviewId(T entity) {
+        entity.setId(nextPreviewId--);
+        if (nextPreviewId > -1) {
+            nextPreviewId = -1; // wrapped round after two billion screens
+        }
+        return entity;
     }
 
     public static boolean inGui(EntityRenderState state) {
