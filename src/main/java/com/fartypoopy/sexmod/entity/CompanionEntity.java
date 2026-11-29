@@ -5265,7 +5265,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             int serial = this.entityData.get(DATA_PHASE_SERIAL);
             if (serial != this.seenPhaseSerial) {
                 this.seenPhaseSerial = serial;
+                this.flushLoopToReady(state.getController());
                 state.getController().forceAnimationReset(); // a Ready restart of the same animation
+                this.lastKeyframeTick = -1.0D; // the loop starts over: its keyframes are unplayed again
                 this.restartHold = true; // original N() only rewinds tickOffset: no first-frame hold
             }
             return state.setAndContinue(sceneAnimation.rawAnimation(this.isPlayerForm()));
@@ -5478,6 +5480,40 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         double from = animation.length() - (this.mainHoldTicks + 4);
         for (var keyframe : animation.keyFrames().sounds()) {
             if (keyframe.getStartTick() > fired && keyframe.getStartTick() >= from) {
+                this.lastKeyframeAnimation = animation.name();
+                this.lastKeyframeTick = keyframe.getStartTick();
+                com.fartypoopy.sexmod.client.KeyframeEvents.handle(this, keyframe.getSound());
+            }
+        }
+    }
+
+    /**
+     * In the original a loop's "...Ready" keyframe is what restarted it (fast held), so that keyframe and the ones before
+     * it always ran. Here the server restarts the loop by ticks, and the animation lags behind by a tick or two, so the
+     * restart often lands just before the Ready keyframe and it never plays (Kobold mating_press_hardReady at 18.3 of 19
+     * ticks: the keyframe that fills the meter, so with Shift held the meter hardly moved). On a restart the unplayed
+     * keyframes of the loop up to its Ready keyframe are fired now.
+     */
+    private void flushLoopToReady(software.bernie.geckolib.animation.AnimationController<?> controller) {
+        var queued = controller.getCurrentAnimation();
+        if (queued == null || queued.loopType() != software.bernie.geckolib.animation.Animation.LoopType.LOOP) {
+            return;
+        }
+        software.bernie.geckolib.animation.Animation animation = queued.animation();
+        double ready = -1.0D;
+        for (var keyframe : animation.keyFrames().sounds()) {
+            if (keyframe.getSound().endsWith("Ready") && (ready < 0.0D || keyframe.getStartTick() < ready)) {
+                ready = keyframe.getStartTick();
+            }
+        }
+        if (ready < 0.0D) {
+            return;
+        }
+        double fired = animation.name().equals(this.lastKeyframeAnimation) ? this.lastKeyframeTick : -1.0D;
+        var keyframes = new java.util.ArrayList<>(java.util.List.of(animation.keyFrames().sounds()));
+        keyframes.sort(java.util.Comparator.comparingDouble(k -> k.getStartTick()));
+        for (var keyframe : keyframes) {
+            if (keyframe.getStartTick() > fired && keyframe.getStartTick() <= ready) {
                 this.lastKeyframeAnimation = animation.name();
                 this.lastKeyframeTick = keyframe.getStartTick();
                 com.fartypoopy.sexmod.client.KeyframeEvents.handle(this, keyframe.getSound());
