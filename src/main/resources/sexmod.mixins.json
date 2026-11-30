@@ -6,6 +6,9 @@
   "mixins": [
     "TreeFeatureMixin"
   ],
+  "client": [
+    "AnimationPointMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
