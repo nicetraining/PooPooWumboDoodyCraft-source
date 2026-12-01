@@ -80,7 +80,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
     public RenderType getRenderType(R renderState, Identifier texture) {
         // original d_: every girl is drawn with blending on (SRC_ALPHA, ONE_MINUS_SRC_ALPHA), so half transparent
         // texels stay half transparent (the slime's hat and bed slime, wing membranes) instead of GeckoLib's cutout
-        return RenderTypes.entityTranslucent(texture);
+        return UnlitTypes.translucent(texture);
     }
 
     /** Her body yaw as the renderer turns her, after the tweaks the render makes to it (GeckoLib 5 reads it from the state). */
@@ -647,15 +647,15 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             if (bone.getName().equalsIgnoreCase("steve")) {
                 // original d_.a(GeoModel, ...): the steve bone always wears a player skin (the partner's, else the local
                 // player's), also outside a scene such as the payment arm-up
-                style = style.with(RenderTypes.entityTranslucent(partnerSkin(entity).body().texturePath()));
+                style = style.with(UnlitTypes.translucent(partnerSkin(entity).body().texturePath()));
             }
             if (isPartnerProp(bone)) {
                 // original d_: the skin gets two painted patches (0,0,4,3 skin tone; 4,0,3,3 pink) that this mesh samples
-                style = style.with(RenderTypes.entityCutout(propTexture()));
+                style = style.with(UnlitTypes.cutout(propTexture()));
             }
             if (bone.getName().equals("body2") && CompanionModel.combinedModel(entity)) {
                 // original da: in the combined model the daughter's half (body2) is drawn with her own texture
-                style = style.with(RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(
+                style = style.with(UnlitTypes.cutout(Identifier.fromNamespaceAndPath(
                         "sexmod", "textures/entity/manglelie/manglelie.png")));
             }
             if (entity.allieFadeStart >= 0L && entity.level() != null) {
@@ -663,7 +663,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
                 if (fade <= 0.0F) {
                     return;
                 }
-                style = style.with(RenderTypes.entityTranslucent(getTextureLocation(this.info.renderState())))
+                style = style.with(UnlitTypes.translucent(getTextureLocation(this.info.renderState())))
                         .colour((Math.min(255, (int) (fade * 255.0F)) << 24) | (style.colour() & 0xFFFFFF));
             }
             if (entity.kind() == CompanionKind.GALATH && Minecraft.getInstance().options.getCameraType().isFirstPerson()
@@ -674,7 +674,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
                 if (animation.equals("animation.galath.corrupt_slow") || animation.equals("animation.galath.corrupt_soft")
                         || animation.equals("animation.galath.corrupt_hard") || animation.equals("animation.galath.corrupt_cum")
                         || (animation.equals("animation.galath.corrupt_intro") && entity.galathCorruptCam)) {
-                    style = style.with(RenderTypes.entityTranslucent(underBone(bone, "steve", "steve")
+                    style = style.with(UnlitTypes.translucent(underBone(bone, "steve", "steve")
                                     ? partnerSkin(entity).body().texturePath()
                                     : Identifier.fromNamespaceAndPath("sexmod", "textures/entity/manglelie/manglelie.png")))
                             .colour(0x80000000 | (style.colour() & 0xFFFFFF));
@@ -731,7 +731,7 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
             }
             if (entity.goblin() != null && entity.goblinFade() < 1.0F) {
                 // original dy.a(GeoModel, e3, ...): a vanishing robber is drawn with alpha e3.ar (-0.05 per tick)
-                style = style.with(RenderTypes.entityTranslucent(getTextureLocation(this.info.renderState())))
+                style = style.with(UnlitTypes.translucent(getTextureLocation(this.info.renderState())))
                         .colour(((int) (Math.max(0.0F, entity.goblinFade()) * 255.0F) << 24) | (style.colour() & 0xFFFFFF));
             }
             if (entity.kind() == CompanionKind.GALATH && entity.isPlayerForm()) {
@@ -842,8 +842,8 @@ public final class CompanionRenderer<R extends LivingEntityRenderState & GeoRend
 
     /**
      * The deferred drawing of what a walk found (original d_ quad loop with gx.a(this, bone, colour, normal): the light tint
-     * per quad). GL_LIGHTING was off while a girl was drawn, so only gx's tint shades her; 1.21's entity shaders light by
-     * the vertex normal, and an upward normal is fully lit by both level lights.
+     * per quad). GL_LIGHTING was off while a girl was drawn, so only gx's tint shades her; her render types (UnlitTypes)
+     * have the entity shader's own lighting switched off, the normal is only there for the vertex format.
      */
     private static void draw(List<Quads> list, PoseStack.Pose submitted, VertexConsumer consumer, int overlay, Vector3f shadeLight) {
         Matrix3f toModel = new Matrix3f(submitted.normal()).invert();
