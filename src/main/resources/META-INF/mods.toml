@@ -94,7 +94,7 @@ Homage to the original FapCraft developers: ShnurriTV, who created it, and Trolm
     modId="geckolib"
     mandatory=true
     reason="FapCraft character models and animations use GeckoLib."
-    versionRange="[${geckolib_version}]" # bundled (jar-in-jar), pinned: see build.gradle
+    versionRange="[${geckolib_version},5)" # bundled (jar-in-jar); a newer 4.x in the pack is fine, see build.gradle
     ordering="AFTER"
     side="BOTH"
 

@@ -1346,6 +1346,27 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
         return true;
     }
 
+    /**
+     * Getting off a flying Galath puts the rider on the ground below her, not on top of her (the vanilla default), which
+     * dropped the player from her flying height and hurt them on landing. Nothing to stand on within 64 blocks: vanilla.
+     */
+    @Override
+    public Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity passenger) {
+        if (this.kind == CompanionKind.GALATH) {
+            BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
+            int bottom = Math.max(this.level().getMinBuildHeight(), pos.getY() - 64);
+            for (; pos.getY() >= bottom; pos.move(Direction.DOWN)) {
+                Vec3 spot = net.minecraft.world.entity.vehicle.DismountHelper.findSafeDismountLocation(
+                        passenger.getType(), this.level(), pos, true);
+                if (spot != null) {
+                    passenger.resetFallDistance();
+                    return spot;
+                }
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
     public Player galathRider() {
         return this.kind == CompanionKind.GALATH && this.getFirstPassenger() instanceof Player rider ? rider : null;
     }

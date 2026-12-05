@@ -61,10 +61,10 @@ public final class ClientModEvents {
         CustomModelClient.install();
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.NPC_EDITOR_WAND.get(),
-                new net.minecraft.resources.ResourceLocation("active"), WandClient::activeProperty));
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "active"), WandClient::activeProperty));
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                 com.fartypoopy.sexmod.registry.ModItems.LUNA_ROD.get(),
-                new net.minecraft.resources.ResourceLocation("cast"),
+                new net.minecraft.resources.ResourceLocation(FapCraft.MOD_ID, "cast"),
                 (stack, level, entity, seed) -> entity instanceof com.fartypoopy.sexmod.entity.CompanionEntity companion
                         && companion.fishCast() ? 1.0F : 0.0F));
     }

@@ -73,11 +73,11 @@ dependencies {
     modImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
     // GeckoLib 4.x on 1.20.1 keeps its Molang maths in mclib, which it bundles itself
     compileOnly "com.eliotlash.mclib:mclib:20"
-    // GeckoLib ships inside the mod jar (jar-in-jar), pinned to the tested version. Players need no separate GeckoLib
-    // jar; another one in the mods folder must be this exact version, or the loader reports the conflict.
-    jarJar("software.bernie.geckolib:geckolib-forge-${minecraft_version}:[${geckolib_version}]") {
+    // GeckoLib ships inside the mod jar (jar-in-jar), so players need no separate GeckoLib jar. Most 1.20.1 packs carry
+    // their own GeckoLib, which then wins, so any 4.x from the tested version up is accepted rather than this exact one.
+    jarJar("software.bernie.geckolib:geckolib-forge-${minecraft_version}:[${geckolib_version},5)") {
         version {
-            strictly "[${geckolib_version}]"
+            strictly "[${geckolib_version},5)"
             prefer geckolib_version
         }
     }
