@@ -29,6 +29,12 @@ public final class BeeScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        super.removed();
+        PacketDistributor.sendToServer(new CompanionActionPayload(this.bee.getId(), CompanionActionPayload.MENU_CLOSED));
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
