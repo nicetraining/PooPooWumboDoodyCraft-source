@@ -16,6 +16,8 @@ import com.fartypoopy.sexmod.network.compat.IPayloadContext;
 public record CompanionActionPayload(int entityId, String action) implements CustomPacketPayload {
     /** Pseudo action sent when the panel closes. */
     public static final String CLOSE = "__close";
+    /** Pseudo action sent whenever a girl's menu closes: she may walk again. */
+    public static final String MENU_CLOSED = "__menu_closed";
     public static final Type<CompanionActionPayload> TYPE = new Type<>(
             new ResourceLocation(FapCraft.MOD_ID, "companion_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CompanionActionPayload> CODEC = StreamCodec.composite(
@@ -38,6 +40,12 @@ public record CompanionActionPayload(int entityId, String action) implements Cus
                 return;
             }
             Entity entity = player.level().getEntity(payload.entityId());
+            if (MENU_CLOSED.equals(payload.action())) {
+                if (entity instanceof CompanionEntity companion) {
+                    companion.releaseMenuHold(player);
+                }
+                return;
+            }
             if (CLOSE.equals(payload.action())) {
                 if (entity instanceof CompanionEntity companion) {
                     companion.endKoboldInteraction(player);

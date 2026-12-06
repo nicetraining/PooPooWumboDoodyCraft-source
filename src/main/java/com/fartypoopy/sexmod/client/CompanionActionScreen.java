@@ -116,6 +116,7 @@ public final class CompanionActionScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
+        PacketDistributor.sendToServer(new CompanionActionPayload(this.companion.getId(), CompanionActionPayload.MENU_CLOSED));
         // original ff.ac / e0.ac (menu closed): the Kobold ends the interaction; Bia, closed without a choice while she
         // waits in her talk, ends the scene
         if (this.labels == null && (this.companion.kind() == com.fartypoopy.sexmod.entity.CompanionKind.KOBOLD

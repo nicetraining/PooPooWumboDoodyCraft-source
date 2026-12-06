@@ -258,6 +258,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     private float forcedSceneAnchorYaw;
     int attackAnimTicks;
     private boolean pinned;
+    /** Not in the original: the player whose action menu is open on her; she stands still and faces them meanwhile. */
+    private UUID menuHolder;
+    private int menuHoldTicks;
     private Vec3 pinPosition;
     private float pinYaw;
     private int goHomeTicks = -1;
@@ -1805,6 +1808,42 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     /** Client menu closed: a frozen Kobold walks on again. */
+    /** Not in the original: right-clicking her opens her menu, and she stops walking until it closes. */
+    public void holdForMenu(Player player) {
+        if (this.isInScene() || this.isPassenger() || this.isVehicle()) {
+            return;
+        }
+        this.menuHolder = player.getUUID();
+        this.menuHoldTicks = 0;
+        this.getNavigation().stop();
+        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
+    }
+
+    public void releaseMenuHold(Player player) {
+        if (this.menuHolder != null && this.menuHolder.equals(player.getUUID())) {
+            this.menuHolder = null;
+        }
+    }
+
+    /** Keeps a girl whose menu is open in place, turned to the player; ends after 60 s or once he is 8 blocks away. */
+    private void tickMenuHold(ServerLevel level) {
+        if (this.menuHolder == null) {
+            return;
+        }
+        Player holder = level.getPlayerByUUID(this.menuHolder);
+        if (holder == null || !holder.isAlive() || this.isInScene() || this.approachScene != null
+                || ++this.menuHoldTicks > 1200 || holder.distanceToSqr(this) > 64.0D) {
+            this.menuHolder = null;
+            return;
+        }
+        this.getNavigation().stop();
+        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
+        float yaw = (float) (Mth.atan2(holder.getZ() - this.getZ(), holder.getX() - this.getX()) * 57.29578D) - 90.0F;
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.getLookControl().setLookAt(holder, 30.0F, 30.0F);
+    }
+
     public void endKoboldInteraction(Player player) {
         if (this.koboldBehavior != null) {
             this.koboldBehavior.endInteract(player.getUUID());
@@ -1977,6 +2016,7 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     /** Handles an entry of the right-click action panel; every check is repeated here because the client is not trusted. */
     public void performAction(ServerPlayer player, String action) {
+        this.releaseMenuHold(player);
         if (this.performBeeAction(player, action)) {
             return;
         }
@@ -2542,8 +2582,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                 : scene.anchorsOnBed() ? this.bedSceneAnchor(serverLevel).orElse(null) : null;
         if (anchor == null) {
             float yaw = Mth.wrapDegrees(this.getYRot());
-            if (scene == CompanionScene.BIA_TALK || scene.isPayment()) {
-                // she faces the player while she talks / takes the payment
+            if (player.distanceToSqr(this.getX(), player.getY(), this.getZ()) > 1.0E-4D) {
+                // not in the original: she turns to the player before any scene. Her own facing swung the partner
+                // round her (he is placed in front of her by this yaw) and turned his body with it
                 yaw = Mth.wrapDegrees((float) (Mth.atan2(player.getZ() - this.getZ(), player.getX() - this.getX())
                         * 57.2957763671875D) - 90.0F);
             }
@@ -3304,6 +3345,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
                     return;
                 }
             }
+        }
+        if (!this.isPlayerForm() && this.level() instanceof ServerLevel holdLevel) {
+            this.tickMenuHold(holdLevel);
         }
         if (this.isPlayerForm()) {
             if (this.level() instanceof ServerLevel formLevel) {
@@ -4835,6 +4879,8 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (this.isBeeTamed()) {
                 if (this.level().isClientSide) {
                     com.fartypoopy.sexmod.client.ClientHooks.openBeeScreen(this);
+                } else {
+                    this.holdForMenu(player);
                 }
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
@@ -4865,6 +4911,9 @@ public final class CompanionEntity extends PathfinderMob implements GeoEntity {
             com.fartypoopy.sexmod.registry.ModSounds.find("girls.galath.huh.huh" + this.getRandom().nextInt(3)).ifPresent(sound ->
                     this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound.get(),
                             net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F, false));
+        }
+        if (!this.level().isClientSide && !this.isInScene() && this.mayUseSceneActions(player)) {
+            this.holdForMenu(player);
         }
         if (this.level().isClientSide) {
             if (!this.isInScene() && this.mayUseSceneActions(player)) {
